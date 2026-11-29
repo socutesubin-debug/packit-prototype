@@ -6,6 +6,7 @@ import { CreateTrip } from '@/screens/CreateTrip'
 import { Home } from '@/screens/Home'
 import { Login } from '@/screens/Login'
 import { LoginBelt } from '@/screens/LoginBelt'
+import { LoginTag } from '@/screens/LoginTag'
 import { useState } from 'react'
 import { MapScreen, StoreDetail } from '@/screens/MapScreen'
 import { PlanPanel, Swipe } from '@/screens/Priority'
@@ -62,13 +63,13 @@ function OverlayView({ o, depth }: { o: Overlay; depth: number }) {
 }
 
 /** 프로토타입 비교용: 로그인 시안 고르기 (왼쪽 위 칩) */
-type LoginVer = 'belt' | 'cloud'
+type LoginVer = 'tag' | 'belt' | 'cloud'
 function LoginPick() {
   const [v, setV] = useState<LoginVer>(() => {
     try {
-      return (localStorage.getItem('pk-login') as LoginVer) || 'belt'
+      return (localStorage.getItem('pk-login') as LoginVer) || 'tag'
     } catch {
-      return 'belt'
+      return 'tag'
     }
   })
   const pick = (n: LoginVer) => {
@@ -81,11 +82,11 @@ function LoginPick() {
   }
   return (
     <>
-      {v === 'belt' ? <LoginBelt /> : <Login />}
+      {v === 'tag' ? <LoginTag /> : v === 'belt' ? <LoginBelt /> : <Login />}
       <div className="pk fixed top-[max(12px,env(safe-area-inset-top))] left-4 z-50 flex h-10 items-center gap-1 rounded-full bg-white/80 p-1">
-        {(['belt', 'cloud'] as const).map((n) => (
+        {(['tag', 'belt', 'cloud'] as const).map((n) => (
           <button key={n} onClick={() => pick(n)} className={`t-cap h-8 rounded-full px-3 ${v === n ? 'bg-[#24222D] text-white' : 'text-[#24222D]'}`}>
-            {n === 'belt' ? '벨트' : '구름'}
+            {n === 'tag' ? '이름택' : n === 'belt' ? '벨트' : '구름'}
           </button>
         ))}
       </div>
