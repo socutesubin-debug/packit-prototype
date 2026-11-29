@@ -1,13 +1,15 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import carrierImg from '@/assets/onb/carrier.png'
 import tokyoImg from '@/assets/onb/city-tokyo.jpg'
 import { CityArt } from '@/components/art/Scenes'
 import { CITIES, REGIONS, SUITCASE_COLORS } from '@/lib/data'
 import { useApp } from '@/lib/store'
-import { cn, TODAY } from '@/lib/utils'
+import { cn } from '@/lib/utils'
 import { PillButton } from './Login'
+import { TripRangeCalendar, rangeLabel } from '@/v2/TripRangeCalendar'
+import { Sheet2 } from '@/v2/ui'
 
 /*
  * 피그마 시안2 · 여행 생성 1~3 (480:3376 / 480:3377 / 480:3378)
@@ -27,8 +29,6 @@ const C = {
   line: '#EDEDED',
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
 export function CreateTrip({ first }: { first?: boolean }) {
   const { addTrip, close, setTab, notify } = useApp()
@@ -38,7 +38,7 @@ export function CreateTrip({ first }: { first?: boolean }) {
   const [cityId, setCityId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [range, setRange] = useState<{ start?: string; end?: string }>({})
-  const [budget, setBudget] = useState(100) // 만원
+  const [budget, setBudget] = useState(0) // 만원 · 0 = 아직 미정(건너뛸 수 있음)
   const [colorIdx, setColorIdx] = useState(0)
 
   const city = CITIES.find((c) => c.id === cityId)
@@ -180,7 +180,7 @@ function StepInfo({
   budget: number
   setBudget: (v: number) => void
 }) {
-  const nights = range.start && range.end ? Math.round((+new Date(range.end) - +new Date(range.start)) / 864e5) : null
+  const [budgetOpen, setBudgetOpen] = useState(false)
   return (
     <div className="flex flex-1 flex-col px-5">
       <h1 className="t-h3 px-5">여행 정보를 입력해주세요.</h1>
@@ -204,156 +204,98 @@ function StepInfo({
       {/* 여행 일정 */}
       <div className="flex h-[60px] items-end justify-between px-4 pb-3">
         <span className="t-body-m">여행 일정</span>
-        <button onClick={() => setRange({})} className="t-label" style={{ color: range.start ? C.ink : C.sub }}>
-          {range.start ? `${range.start.slice(5).replace('-', '.')}${range.end ? ` – ${range.end.slice(5).replace('-', '.')} · ${nights}박 ${(nights ?? 0) + 1}일` : ''}` : '아직 미정'}
-        </button>
+        {range.start ? (
+          <button onClick={() => setRange({})} className="t-label -mr-2 flex h-10 items-center px-2" style={{ color: C.sub }} aria-label="일정 지우기">
+            지우기
+          </button>
+        ) : (
+          <span className="t-label" style={{ color: C.ter }}>
+            아직 미정
+          </span>
+        )}
       </div>
-      <RangeCalendar value={range} onChange={setRange} />
+      <TripRangeCalendar value={range} onChange={setRange} />
+      <p className="t-label mt-2 h-5 px-4" aria-live="polite" style={{ color: range.start ? C.ink : C.ter }}>
+        {rangeLabel(range) ?? '출발하는 날을 눌러 주세요. 끌어서 한 번에 골라도 돼요'}
+      </p>
 
-      {/* 쇼핑 예산 */}
-      <div className="mt-6 flex items-center gap-1 px-4 pb-2">
-        <span className="t-body-m">쇼핑예산</span>
-        <span className="t-label" style={{ color: C.sub }}>
-          {budget ? `${budget}만원` : '아직 미정'}
+      {/* 쇼핑 예산: 한 줄 → 누르면 시트 */}
+      <button onClick={() => setBudgetOpen(true)} className="mt-6 flex h-14 items-center justify-between rounded-xl bg-white px-5 text-left">
+        <span className="t-body-m">쇼핑 예산</span>
+        <span className="flex items-center gap-1">
+          <span className="t-body-m" style={budget ? { fontWeight: 600 } : { color: C.ter }}>
+            {budget ? `${budget.toLocaleString('ko-KR')}만원` : '아직 미정'}
+          </span>
+          <ChevronRight className="size-5" strokeWidth={1.6} style={{ color: C.ter }} />
         </span>
-      </div>
-      <BudgetSlider value={budget} onChange={setBudget} />
+      </button>
+      <BudgetSheet open={budgetOpen} value={budget} onClose={() => setBudgetOpen(false)} onSave={setBudget} />
       <div className="h-6" />
     </div>
   )
 }
 
-const WEEK = ['월', '화', '수', '목', '금', '토', '일']
+/* ───────── 예산 시트: 큰 숫자 + 빠른 금액 칩 ───────── */
+const QUICK = [10, 50, 100] // 만원
+const MAX = 9999 // 만원
 
-function RangeCalendar({ value, onChange }: { value: { start?: string; end?: string }; onChange: (v: { start?: string; end?: string }) => void }) {
-  const [month, setMonth] = useState(() => new Date(TODAY.getFullYear(), TODAY.getMonth(), 1))
-  const today = iso(TODAY)
-  const cells = useMemo(() => {
-    const lead = (month.getDay() + 6) % 7 // 월요일 시작
-    const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-    const out: (string | null)[] = Array(lead).fill(null)
-    for (let d = 1; d <= days; d++) out.push(iso(new Date(month.getFullYear(), month.getMonth(), d)))
-    while (out.length % 7) out.push(null)
-    return out
-  }, [month])
-  const weeks = Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7))
-  const pick = (d: string) => {
-    if (!value.start || value.end || d < value.start) onChange({ start: d })
-    else if (d === value.start) onChange({})
-    else onChange({ start: value.start, end: d })
-  }
-  const canPrev = month > new Date(TODAY.getFullYear(), TODAY.getMonth(), 1)
-  return (
-    <div className="flex flex-col items-center gap-2 rounded-xl bg-white py-2 shadow-[0_4px_16px_rgba(0,0,0,0.07)]">
-      <div className="flex w-full max-w-[354px] items-center justify-between px-2">
-        <button aria-label="이전 달" disabled={!canPrev} onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="grid size-8 place-items-center disabled:opacity-30">
-          <ChevronLeft className="size-6" strokeWidth={1.6} />
-        </button>
-        <p className="t-body-l" style={{ color: '#131A29' }}>
-          {month.getFullYear()}년 {month.getMonth() + 1}월
-        </p>
-        <button aria-label="다음 달" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} className="grid size-8 place-items-center">
-          <ChevronRight className="size-6" strokeWidth={1.6} />
-        </button>
-      </div>
-      <div className="grid grid-cols-7 gap-x-2">
-        {WEEK.map((w) => (
-          <span key={w} className="t-body-l grid h-10 w-[38px] place-items-center" style={{ color: '#C4C4C4' }}>
-            {w}
-          </span>
-        ))}
-      </div>
-      <div className="flex flex-col gap-[14px] pb-2">
-        {weeks.map((wk, i) => (
-          <div key={i} className="grid grid-cols-7 gap-x-2">
-            {wk.map((d, j) => {
-              if (!d) return <span key={j} className="h-10 w-[38px]" />
-              const past = d < today
-              const isEnd = d === value.start || d === value.end
-              const inRange = !!value.start && !!value.end && d > value.start && d < value.end
-              return (
-                <button
-                  key={j}
-                  disabled={past}
-                  onClick={() => pick(d)}
-                  aria-pressed={isEnd}
-                  aria-label={d}
-                  className="t-body-l grid h-10 w-[38px] place-items-center rounded-lg transition"
-                  style={isEnd ? { background: C.btn, color: '#fff' } : inRange ? { background: '#F2F2F4', color: C.ink } : { color: past ? C.g4 : C.sub }}
-                >
-                  {Number(d.slice(8))}
-                </button>
-              )
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** 0~50만원은 왼쪽 절반(5만원 단위), 50~300만원은 오른쪽 절반(10만원 단위) — 시안의 0 · 50 · 300 눈금 그대로 */
-const toT = (v: number) => (v <= 50 ? (v / 50) * 0.5 : 0.5 + ((v - 50) / 250) * 0.5)
-const toV = (t: number) => (t <= 0.5 ? Math.round((t / 0.5) * 10) * 5 : 50 + Math.round(((t - 0.5) / 0.5) * 25) * 10)
-
-function BudgetSlider({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const track = useRef<HTMLDivElement>(null)
-  const [drag, setDrag] = useState(false)
-  const t = toT(value)
-  const set = (clientX: number) => {
-    const r = track.current?.getBoundingClientRect()
-    if (!r) return
-    onChange(toV(Math.min(1, Math.max(0, (clientX - r.left) / r.width))))
-  }
+function BudgetSheet({ open, value, onClose, onSave }: { open: boolean; value: number; onClose: () => void; onSave: (v: number) => void }) {
+  const { rate } = useApp()
+  const [draft, setDraft] = useState(value)
   useEffect(() => {
-    if (!drag) return
-    const mv = (e: PointerEvent) => set(e.clientX)
-    const up = () => setDrag(false)
-    window.addEventListener('pointermove', mv)
-    window.addEventListener('pointerup', up)
-    return () => {
-      window.removeEventListener('pointermove', mv)
-      window.removeEventListener('pointerup', up)
-    }
-  })
+    if (open) setDraft(value)
+  }, [open, value])
+  const yen = Math.round((draft * 10000 * 100) / rate / 100) * 100
+  const save = (v: number) => {
+    onSave(v)
+    onClose()
+  }
   return (
-    <div className="px-5">
-      {/* 말풍선 h24 */}
-      <div className="relative h-7">
-        <span className="t-cap2 absolute top-0 -translate-x-1/2 rounded-lg border px-2 py-1 whitespace-nowrap" style={{ left: `${t * 100}%`, color: C.gray, borderColor: C.g4, background: C.bg }}>
-          {value}만원
+    <Sheet2 open={open} onClose={onClose} title="쇼핑 예산">
+      <p className="t-label -mt-4" style={{ color: C.sub, fontWeight: 400 }}>
+        이번 여행에서 쇼핑에 쓸 금액이에요. 나중에 바꿀 수 있어요.
+      </p>
+      {/* 큰 숫자: 직접 입력도 가능 */}
+      <label className="mt-6 flex items-baseline gap-1">
+        <input
+          inputMode="numeric"
+          aria-label="쇼핑 예산(만원)"
+          value={draft ? draft.toLocaleString('ko-KR') : ''}
+          placeholder="0"
+          onChange={(e) => setDraft(Math.min(MAX, Number(e.target.value.replace(/[^0-9]/g, '')) || 0))}
+          className="min-w-0 bg-transparent text-[40px] leading-[48px] font-bold tracking-[-0.03em] tabular outline-none placeholder:text-[#C7C7CC]"
+          style={{ width: `${Math.max(1, (draft ? draft.toLocaleString('ko-KR') : '0').length) * 0.62 + 0.2}em` }}
+        />
+        <span className="t-h3" style={{ fontWeight: 700 }}>
+          만원
         </span>
+      </label>
+      <p className="t-label mt-1 h-5 tabular" style={{ color: C.ter, fontWeight: 400 }}>
+        {draft ? `${(draft * 10000).toLocaleString('ko-KR')}원 · 약 ¥${yen.toLocaleString('ko-KR')}` : '금액을 입력하거나 아래 버튼으로 더해 보세요'}
+      </p>
+      <div className="mt-6 flex gap-2">
+        {QUICK.map((q) => (
+          <button key={q} onClick={() => setDraft((d) => Math.min(MAX, d + q))} className="t-label h-11 flex-1 rounded-full font-semibold" style={{ background: '#EBEBEB', color: C.ink }}>
+            +{q}만
+          </button>
+        ))}
       </div>
-      <div
-        ref={track}
-        role="slider"
-        tabIndex={0}
-        aria-label="쇼핑 예산"
-        aria-valuemin={0}
-        aria-valuemax={300}
-        aria-valuenow={value}
-        aria-valuetext={`${value}만원`}
-        onPointerDown={(e) => {
-          setDrag(true)
-          set(e.clientX)
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowRight') onChange(toV(Math.min(1, t + (t < 0.5 ? 0.05 : 0.02))))
-          if (e.key === 'ArrowLeft') onChange(toV(Math.max(0, t - (t <= 0.5 ? 0.05 : 0.02))))
-        }}
-        className="relative h-5 cursor-pointer touch-none outline-none"
-      >
-        <span className="absolute inset-x-0 top-[6px] h-2 rounded-full" style={{ background: C.g5 }} />
-        <span className="absolute top-[6px] left-0 h-2 rounded-full" style={{ width: `${t * 100}%`, background: C.gray }} />
-        <span className="absolute top-0 -left-2.5 size-5 rounded-full" style={{ background: C.gray }} />
-        <span className="absolute top-0 size-5 -translate-x-1/2 rounded-full shadow-[0_2px_6px_rgba(0,0,0,0.16)]" style={{ left: `${t * 100}%`, background: C.gray }} />
+      <div className="mt-2 flex h-11 justify-end">
+        {draft > 0 && (
+          <button onClick={() => setDraft(0)} className="t-label px-2" style={{ color: C.sub }}>
+            처음부터 다시
+          </button>
+        )}
       </div>
-      <div className="t-cap relative mt-1 h-4" style={{ color: C.sub }}>
-        <span className="absolute left-0 -translate-x-1/2">0</span>
-        <span className="absolute left-1/2 -translate-x-1/2">50</span>
-        <span className="absolute right-0 translate-x-1/2">300</span>
+      <div className="mt-4 flex gap-2">
+        <button onClick={() => save(0)} className="t-body-l h-12 shrink-0 rounded-full px-5" style={{ background: '#EBEBEB', color: C.ink }}>
+          나중에 정할게요
+        </button>
+        <PillButton onClick={() => save(draft)} disabled={!draft} style={{ background: draft ? C.btn : C.g3 }}>
+          {draft ? '확인' : '금액을 입력해 주세요'}
+        </PillButton>
       </div>
-    </div>
+    </Sheet2>
   )
 }
 
