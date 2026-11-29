@@ -5,6 +5,8 @@ import { Carry, CarryDetail } from '@/screens/Carry'
 import { CreateTrip } from '@/screens/CreateTrip'
 import { Home } from '@/screens/Home'
 import { Login } from '@/screens/Login'
+import { LoginBelt } from '@/screens/LoginBelt'
+import { useState } from 'react'
 import { MapScreen, StoreDetail } from '@/screens/MapScreen'
 import { PlanPanel, Swipe } from '@/screens/Priority'
 import { AuthorPanel, CollectionPanel, Magazine, SeriesPanel, StoryArticle, TravelerSeriesPanel } from '@/screens/Magazine'
@@ -59,12 +61,44 @@ function OverlayView({ o, depth }: { o: Overlay; depth: number }) {
   }
 }
 
+/** 프로토타입 비교용: 로그인 시안 고르기 (왼쪽 위 칩) */
+type LoginVer = 'belt' | 'cloud'
+function LoginPick() {
+  const [v, setV] = useState<LoginVer>(() => {
+    try {
+      return (localStorage.getItem('pk-login') as LoginVer) || 'belt'
+    } catch {
+      return 'belt'
+    }
+  })
+  const pick = (n: LoginVer) => {
+    setV(n)
+    try {
+      localStorage.setItem('pk-login', n)
+    } catch {
+      /* 저장 안 돼도 그만 */
+    }
+  }
+  return (
+    <>
+      {v === 'belt' ? <LoginBelt /> : <Login />}
+      <div className="pk fixed top-[max(12px,env(safe-area-inset-top))] left-4 z-50 flex h-10 items-center gap-1 rounded-full bg-white/80 p-1">
+        {(['belt', 'cloud'] as const).map((n) => (
+          <button key={n} onClick={() => pick(n)} className={`t-cap h-8 rounded-full px-3 ${v === n ? 'bg-[#24222D] text-white' : 'text-[#24222D]'}`}>
+            {n === 'belt' ? '벨트' : '구름'}
+          </button>
+        ))}
+      </div>
+    </>
+  )
+}
+
 function Root() {
   const { authed, tab, overlays } = useApp()
   if (!authed)
     return (
       <>
-        <Login />
+        <LoginPick />
         <AnimatePresence>{overlays.map((o, i) => <OverlayView key={`${o.type}-${i}`} o={o} depth={i} />)}</AnimatePresence>
       </>
     )
