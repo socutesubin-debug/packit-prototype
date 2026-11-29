@@ -212,6 +212,8 @@ const Ctx = createContext<AppStore | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const value = useAppState()
+  // 개발 서버에서만: 화면 캡처 스크립트가 상태를 바꿀 수 있게
+  if (import.meta.env.DEV) (window as unknown as { __pk: typeof value }).__pk = value
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
