@@ -2,12 +2,13 @@ import { useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import board from '@/assets/onb/board/board.webp'
 import { useApp } from '@/lib/store'
+import { PillButton } from './Login'
 
 /**
  * 로그인 · 출발 안내판 버전 (아트 디렉션 §5.6 예외)
  * 2줄×7칸 플랩 안내판(사용자 제공 렌더) 위에 앰버 LED 글자를 코드로 얹는다.
  * 도시 + 상태가 플랩처럼 파라락 넘어가다 PACKIT / READY에서 멈춘다.
- * 헤드라인·로그인 버튼 위치는 보류 상태라 아직 넣지 않았다.
+ * 로그인 버튼은 다른 시안과 같이 맨 아래. 헤드라인 위치는 보류.
  *
  * 칸 위치(원본 1520×2688에서 잰 값 → % 좌표)
  */
@@ -35,7 +36,11 @@ const fit = (s: string) => {
 }
 
 export function LoginBoard() {
-  const { setAuthed } = useApp()
+  const { setAuthed, open } = useApp()
+  const start = () => {
+    setAuthed(true)
+    open({ type: 'create', first: true })
+  }
   const reduce = useReducedMotion() ?? false
   const [step, setStep] = useState(reduce ? STEPS.length - 1 : -1)
 
@@ -63,11 +68,20 @@ export function LoginBoard() {
         </div>
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[480px] flex-col px-5 pt-[env(safe-area-inset-top)]">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[env(safe-area-inset-top)] pb-[max(36px,env(safe-area-inset-bottom))]">
         <div className="flex h-16 items-center justify-end">
           <button onClick={() => setAuthed(true)} className="t-label h-10 rounded-full bg-white/80 px-4 text-[#24222D]">
             둘러보기
           </button>
+        </div>
+        {/* 어두운 바닥 위라 애플 버튼은 흰색 */}
+        <div className="mt-auto flex flex-col gap-3">
+          <PillButton onClick={start} className="bg-white text-[#24222D]">
+            애플로 시작하기
+          </PillButton>
+          <PillButton onClick={start} className="bg-[#FEE500] text-black/85">
+            카카오톡으로 시작하기
+          </PillButton>
         </div>
       </div>
     </div>
