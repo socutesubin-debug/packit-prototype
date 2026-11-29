@@ -10,11 +10,10 @@ import { LoginTag } from '@/screens/LoginTag'
 import { LoginBoard } from '@/screens/LoginBoard'
 import { useState } from 'react'
 import { MapScreen, StoreDetail } from '@/screens/MapScreen'
-import { PlanPanel, Swipe } from '@/screens/Priority'
-import { AuthorPanel, CollectionPanel, Magazine, SeriesPanel, StoryArticle, TravelerSeriesPanel } from '@/screens/Magazine'
+import { Swipe } from '@/screens/Priority'
+import { AuthorPanel, Magazine } from '@/screens/Magazine'
 import { AskCard, ProductDetail } from '@/screens/ProductDetail'
 import { Analyze, SaveSheet } from '@/screens/Save'
-import { Benefits } from '@/screens/Finds'
 import { Analyze2, Home2, SaveSheet2, Swipe2 } from '@/v2/Home2'
 import { Product2 } from '@/v2/Product2'
 import { FindDetail2, Magazine2, Profile2, Write2 } from '@/v2/Magazine2'
@@ -22,6 +21,7 @@ import { Map2, Store2 } from '@/v2/Map2'
 import { Carry2, CarryDetail2 } from '@/v2/Carry2'
 import { BottomNav2 } from '@/v2/ui'
 import { CelebrationLayer } from '@/v2/celebrate'
+import { Benefits2, Collection2, Plan2, Series2, Story2, TravelerSeries2 } from '@/v2/Editorial2'
 
 function OverlayView({ o, depth }: { o: Overlay; depth: number }) {
   const z = 50 + depth
@@ -47,17 +47,17 @@ function OverlayView({ o, depth }: { o: Overlay; depth: number }) {
     case 'post':
       return <Write2 />
     case 'benefits':
-      return <Benefits z={z} />
+      return <Benefits2 z={z} />
     case 'plan':
-      return <PlanPanel z={z} />
+      return <Plan2 z={z} />
     case 'story':
-      return <StoryArticle id={o.id} z={z} />
+      return <Story2 id={o.id} z={z} />
     case 'collection':
-      return <CollectionPanel id={o.id} z={z} />
+      return <Collection2 id={o.id} z={z} />
     case 'series':
-      return <SeriesPanel id={o.id} z={z} />
+      return <Series2 id={o.id} z={z} />
     case 'tseries':
-      return <TravelerSeriesPanel id={o.id} z={z} />
+      return <TravelerSeries2 id={o.id} z={z} />
     case 'author':
       return <Profile2 name={o.name} z={z} />
   }

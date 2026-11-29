@@ -251,7 +251,7 @@ export function PriorityPill({ p, onClick }: { p: Product; onClick?: () => void 
   )
 }
 
-function ListCard({ p }: { p: Product }) {
+export function ListCard({ p }: { p: Product }) {
   const { open, setPriority } = useApp()
   return (
     <li className="flex h-[92px] items-center gap-4 rounded-2xl bg-white pr-3 pl-4">
