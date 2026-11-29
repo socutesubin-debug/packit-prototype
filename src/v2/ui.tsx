@@ -34,6 +34,19 @@ export const C = {
   bad: '#FF8D28',
 }
 
+/** 움직임 토큰 (아트 디렉션 §10.1). spring은 스와이프·캐리어 담기 같은 작은 기쁨에만 직접 쓴다 */
+const EASE_ENTER = [0, 0, 0.2, 1] as const
+const EASE_EXIT = [0.4, 0, 1, 1] as const
+const EASE_STANDARD = [0.4, 0, 0.2, 1] as const
+export const MOTION = {
+  fast: { duration: 0.15, ease: EASE_STANDARD },
+  standard: { duration: 0.25, ease: EASE_STANDARD },
+  enter: { duration: 0.25, ease: EASE_ENTER },
+  exit: { duration: 0.15, ease: EASE_EXIT },
+  /** 화면이 밀려 들어오고 나가는 전환 */
+  page: { duration: 0.35, ease: EASE_ENTER },
+}
+
 export const yenStr = (n: number) => `¥${n.toLocaleString('ko-KR')}`
 export const wonStr = (n: number, rate: number) => `약 ${Math.round((n * rate) / 100).toLocaleString('ko-KR')}원`
 
@@ -41,8 +54,10 @@ export const wonStr = (n: number, rate: number) => `약 ${Math.round((n * rate) 
 export function Price({ yen, size = 'm', className }: { yen: number; size?: 's' | 'm' | 'l'; className?: string }) {
   const { rate } = useApp()
   const big = size === 'l' ? 't-price-l' : size === 's' ? 't-label font-semibold' : 't-body-m font-semibold'
+  // 기준선 정렬로 높이가 21px 같은 홀수가 되지 않게 큰 글자 줄 높이로 고정 (§6.2)
+  const h = size === 'l' ? 'h-8' : size === 's' ? 'h-5' : 'h-[22px]'
   return (
-    <span className={cn('inline-flex items-baseline gap-1 whitespace-nowrap', className)}>
+    <span className={cn('flex w-fit items-baseline gap-1 overflow-visible whitespace-nowrap', h, className)}>
       <span className={big}>{yenStr(yen)}</span>
       <span className={size === 'l' ? 't-label' : 't-cap'} style={{ color: C.ter }}>
         {wonStr(yen, rate)}
@@ -87,7 +102,7 @@ export function BackButton({ onClick, circle, label = '뒤로' }: { onClick: () 
 /** 프로필 동그라미 (이니셜) */
 export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   return (
-    <span className="grid shrink-0 place-items-center rounded-full font-medium" style={{ width: size, height: size, background: C.line, color: C.ter, fontSize: Math.round((size * 0.4) / 2) * 2 }}>
+    <span className="grid shrink-0 place-items-center rounded-full font-medium" style={{ width: size, height: size, background: C.line, color: C.ter, fontSize: Math.round((size * 0.4) / 2) * 2, lineHeight: `${Math.round((size * 0.4) / 2) * 2 + 4}px` }}>
       {name.slice(0, 1)}
     </span>
   )
@@ -100,7 +115,7 @@ export const ME_NAME = '수빈'
 export function PointBadge() {
   const { points, open } = useApp()
   return (
-    <button onClick={() => open({ type: 'author', name: ME_NAME })} className="flex items-center gap-2" aria-label={`내 프로필 · 포인트 ${points}P`}>
+    <button onClick={() => open({ type: 'author', name: ME_NAME })} className="hit flex items-center gap-2" aria-label={`내 프로필 · 포인트 ${points}P`}>
       <Avatar name={ME_NAME} size={26} />
       <span className="t-cap2 font-semibold tabular">{points.toLocaleString()}P</span>
     </button>
@@ -147,11 +162,7 @@ export function BottomNav2() {
           })}
         </nav>
         <div className="pointer-events-auto flex flex-col items-end gap-2">
-          {tab === 'magazine' && (
-            <button onClick={fab.act} className="t-body-m h-11 rounded-full px-5 whitespace-nowrap text-white shadow-[0_4px_12px_rgba(0,0,0,0.16)]" style={{ background: C.ink }}>
-              발견 올리기
-            </button>
-          )}
+          {/* 강조는 한 화면에 하나 (§10.2): 매거진 탭도 + 버튼만 두고 말풍선은 두지 않는다 */}
           <button aria-label={fab.label} onClick={fab.act} className="grid size-[52px] place-items-center rounded-full text-white shadow-[0_4px_12px_rgba(134,130,242,0.4)] transition active:scale-95" style={{ background: C.fab }}>
             {fab.icon}
           </button>
@@ -184,7 +195,7 @@ export function Sheet2({ open, onClose, title, children }: { open: boolean; onCl
 /** 흰 동그라미 검색 버튼 (40) */
 export function SearchCircle({ onClick }: { onClick?: () => void }) {
   return (
-    <button aria-label="검색" onClick={onClick} className="grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+    <button aria-label="검색" onClick={onClick} className="grid size-11 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
       <Search className="size-5" strokeWidth={1.6} />
     </button>
   )
@@ -196,7 +207,7 @@ export function Chip2({ active, onClick, children, dark, className }: { active?:
     <button
       onClick={onClick}
       aria-pressed={active}
-      className={cn('t-label flex h-9 shrink-0 items-center gap-1 rounded-full px-3 whitespace-nowrap transition', className)}
+      className={cn('hit t-label flex h-9 shrink-0 items-center gap-1 rounded-full px-3 whitespace-nowrap transition', className)}
       style={active ? { background: dark ? C.gray : C.btn, color: '#fff' } : { background: '#fff', color: C.sub }}
     >
       {children}

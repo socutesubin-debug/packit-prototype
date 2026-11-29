@@ -11,7 +11,7 @@ import type { Find, Product, Store } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { FlagIcon } from './Magazine2'
 import { celebrateCarry } from './celebrate'
-import { BackButton, C, IconBtn, PillButton, Price, ProductImg, SearchCircle } from './ui'
+import { BackButton, C, IconBtn, PillButton, Price, ProductImg, SearchCircle, MOTION } from './ui'
 
 const ME: [number, number] = [35.659, 139.7006]
 /** 미리 그려 담은 OpenFreeMap Positron 타일 범위 (넓은 범위 z12–14, 시부야 z15–17) */
@@ -118,7 +118,7 @@ export function Map2() {
       {/* 상단: 위치 · 검색 · 필터 */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] px-4 pt-[env(safe-area-inset-top)] [&>*]:pointer-events-auto">
         <div className="flex h-[60px] items-center justify-between">
-          <button className="t-body-m flex h-10 items-center gap-2 rounded-full bg-white px-4 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+          <button className="t-body-m flex h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
             <MapPin className="size-5" strokeWidth={1.6} />
             도쿄 • 시부야
           </button>
@@ -168,7 +168,7 @@ export function Map2() {
 
 function MapChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} aria-pressed={on} className="t-label flex h-8 items-center gap-1 rounded-full px-3 shadow-[0_2px_6px_rgba(0,0,0,0.04)] transition" style={on ? { background: C.gray, color: '#fff' } : { background: '#fff', color: C.sub }}>
+    <button onClick={onClick} aria-pressed={on} className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 shadow-[0_2px_6px_rgba(0,0,0,0.04)] transition" style={on ? { background: C.gray, color: '#fff' } : { background: '#fff', color: C.sub }}>
       {children}
     </button>
   )
@@ -202,10 +202,10 @@ function StoreCard({ s }: { s: Store }) {
         </span>
       </button>
       <div className="flex gap-2">
-        <button onClick={() => open({ type: 'store', id: s.id })} className="t-body-m h-9 flex-1 rounded-full font-semibold" style={{ background: C.line }}>
+        <button onClick={() => open({ type: 'store', id: s.id })} className="t-body-m h-11 flex-1 rounded-full font-semibold" style={{ background: C.line }}>
           상세보기
         </button>
-        <button onClick={() => notify(`${s.name}까지 도보 ${Math.max(1, Math.round(s.distance / 80))}분이에요`)} className="t-body-m flex h-9 flex-1 items-center justify-center gap-2 rounded-full font-semibold text-white" style={{ background: C.gray }}>
+        <button onClick={() => notify(`${s.name}까지 도보 ${Math.max(1, Math.round(s.distance / 80))}분이에요`)} className="t-body-m flex h-11 flex-1 items-center justify-center gap-2 rounded-full font-semibold text-white" style={{ background: C.gray }}>
           <Route className="size-5" strokeWidth={1.6} /> 길찾기
         </button>
       </div>
@@ -230,7 +230,7 @@ export function Store2({ id, z }: { id: string; z: number }) {
     }
   }
   return (
-    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 32, stiffness: 320 }}>
+    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="relative mx-auto w-full max-w-[480px]">
         <div className="relative h-[364px]">
           <StoreThumb s={s} big className="absolute inset-0 size-full" />
@@ -311,7 +311,7 @@ function StoreSection({ title, list, empty, onToggle, onOpen }: { title: string;
                 <Price yen={p.price} size="s" className="mt-1" />
               </span>
             </button>
-            <button role="checkbox" aria-checked={p.purchased} aria-label={`${p.name} 샀어요`} onClick={() => onToggle(p)} className="grid size-6 shrink-0 place-items-center rounded-full transition" style={{ background: p.purchased ? C.btn : C.g4 }}>
+            <button role="checkbox" aria-checked={p.purchased} aria-label={`${p.name} 샀어요`} onClick={() => onToggle(p)} className="hit grid size-6 shrink-0 place-items-center rounded-full transition" style={{ background: p.purchased ? C.btn : C.g4 }}>
               {p.purchased && <span className="block size-2 rounded-full bg-white" />}
             </button>
           </li>

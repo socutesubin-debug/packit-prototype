@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, Luggage, MapPin, MessageSquareText, Pencil, Share2, ThumbsDown, ThumbsUp, X } from 'lucide-react'
+import { ChevronRight, Luggage, MapPin, MessageSquareText, Pencil, Share2, ThumbsDown, ThumbsUp, X, Check } from 'lucide-react'
 import { useState } from 'react'
 import tokyoHero from '@/assets/products/tokyobanana-hero.png'
 import { PHRASES } from '@/lib/data'
@@ -7,7 +7,7 @@ import { useApp } from '@/lib/store'
 import type { Product, Review } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
-import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr } from './ui'
+import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION } from './ui'
 
 const HERO: Record<string, string> = { p1: tokyoHero }
 
@@ -31,7 +31,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
   if (!p) return null
   const hero = HERO[p.id.replace(/^o-/, '').split('-')[0]]
   return (
-    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: '#fff' }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 32, stiffness: 320 }}>
+    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: '#fff' }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="relative mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)]">
         {/* 상단 사진 364 */}
         <div className="relative h-[364px] bg-white">
@@ -64,7 +64,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
           </div>
           <div className="t-cap mt-3 flex items-center justify-between" style={{ color: C.ter }}>
             <span>환율 기준 100엔 = {rate}원</span>
-            <button onClick={() => notify('환율은 매일 아침 자동으로 바뀌어요')} className="flex items-center gap-1" style={{ color: C.sub }}>
+            <button onClick={() => notify('환율은 매일 아침 자동으로 바뀌어요')} className="hit flex items-center gap-1" style={{ color: C.sub }}>
               <Pencil className="size-4" strokeWidth={1.6} /> 환율 수정
             </button>
           </div>
@@ -73,7 +73,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
             {p.desc}
           </p>
           {!more && (
-            <button onClick={() => setMore(true)} className="t-label mt-1 underline underline-offset-4">
+            <button onClick={() => setMore(true)} className="hit t-label mt-1 underline underline-offset-4">
               더보기
             </button>
           )}
@@ -87,7 +87,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
             style={{ fontWeight: 400 }}
           />
 
-          <button className="t-body-m mt-8 flex items-center gap-1 font-semibold">
+          <button className="hit t-body-m mt-8 flex items-center gap-1 font-semibold">
             구매 후기 <ChevronRight className="size-5" strokeWidth={1.6} />
           </button>
           {p.reviews.length ? (
@@ -114,13 +114,13 @@ export function Product2({ id, z }: { id: string; z: number }) {
               아직 후기가 없어요
             </p>
           )}
-          <button className="t-label mt-4 h-10 w-full rounded-lg font-semibold" style={{ background: C.line }}>
+          <button className="t-label mt-4 h-11 w-full rounded-lg font-semibold" style={{ background: C.line }}>
             후기 모두보기
           </button>
         </div>
 
         {/* 하단 바 */}
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t bg-white" style={{ borderColor: C.line }}>
+        <div className="fixed inset-x-0 bottom-0 z-10 bg-white shadow-[inset_0_1px_0_#EDEDED]">
           <div className="mx-auto flex max-w-[480px] items-center gap-2 px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
             <IconBtn label="현지어 카드" onClick={() => setLang(true)} className="rounded-lg border bg-white" style={{ borderColor: C.g4 }}>
               <MessageSquareText className="size-5" strokeWidth={1.6} />
@@ -144,11 +144,12 @@ export function Product2({ id, z }: { id: string; z: number }) {
                 notify(p.purchased ? '구매를 취소했어요' : '캐리어에 담았어요')
               }}
               aria-pressed={p.purchased}
-              className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-lg text-white transition"
-              style={{ background: p.purchased ? '#B9B9BB' : C.btn }}
+              aria-label={p.purchased ? '구매 완료 · 누르면 구매 취소' : '샀어요'}
+              className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-lg transition"
+              style={p.purchased ? { background: C.soft, color: C.ink } : { background: C.btn, color: '#fff' }}
             >
-              <Luggage className="size-5" strokeWidth={1.6} />
-              샀어요
+              {p.purchased ? <Check className="size-5" strokeWidth={2} /> : <Luggage className="size-5" strokeWidth={1.6} />}
+              {p.purchased ? '구매 완료' : '샀어요'}
             </button>
           </div>
         </div>
@@ -206,7 +207,7 @@ function LangCard({ p, onClose }: { p: Product; onClose: () => void }) {
         </motion.div>
         <div className="flex flex-wrap justify-center gap-2 rounded-3xl px-4 py-4" style={{ background: C.bg }}>
           {PHRASES.map((x, k) => (
-            <button key={x.ko} onClick={() => setI(k)} aria-pressed={i === k} className="t-label h-9 rounded-full px-3" style={i === k ? { background: C.ink, color: '#fff' } : { background: C.line, color: C.ink }}>
+            <button key={x.ko} onClick={() => setI(k)} aria-pressed={i === k} className="hit t-label h-9 rounded-full px-3" style={i === k ? { background: C.ink, color: '#fff' } : { background: C.line, color: C.ink }}>
               {x.ko}
             </button>
           ))}

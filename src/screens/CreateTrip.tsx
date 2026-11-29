@@ -107,7 +107,7 @@ function StepCity({ first, q, setQ, region, setRegion, cities, cityId, setCityId
       {!first && <h1 className="t-h2 px-6 pb-4">어디로 떠나시나요?</h1>}
       <div className="px-5">
         {/* 검색 h40 */}
-        <label className="flex h-10 items-center gap-3 rounded-full bg-white px-4">
+        <label className="flex h-11 items-center gap-3 rounded-full bg-white px-4">
           <Search className="size-5 shrink-0" style={{ color: C.gray }} strokeWidth={1.6} />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="여행지를 검색해보세요" className="t-label min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
         </label>
@@ -117,7 +117,7 @@ function StepCity({ first, q, setQ, region, setRegion, cities, cityId, setCityId
         {REGIONS.map((r) => {
           const on = region === r
           return (
-            <button key={r} onClick={() => setRegion(r)} aria-pressed={on} className="t-label h-9 shrink-0 rounded-full px-3 transition" style={on ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.gray }}>
+            <button key={r} onClick={() => setRegion(r)} aria-pressed={on} className="hit t-label h-9 shrink-0 rounded-full px-3 transition" style={on ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.gray }}>
               {r}
             </button>
           )
@@ -142,7 +142,7 @@ function StepCity({ first, q, setQ, region, setRegion, cities, cityId, setCityId
                     </span>
                   </span>
                 </span>
-                <span className="grid size-6 shrink-0 place-items-center rounded-full transition" style={{ background: on ? C.btn : '#AEAEB2' }}>
+                <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 transition" style={on ? { background: C.btn, borderColor: C.btn } : { borderColor: C.g4 }}>
                   {on && <Check className="size-4 text-white" strokeWidth={3} />}
                 </span>
               </button>
@@ -191,7 +191,7 @@ function StepInfo({
           <MapPin className="size-5" strokeWidth={1.6} />
           <span className="t-body-l">{city.name}</span>
         </span>
-        <button onClick={onChangeCity} className="t-label -mr-2 h-10 px-2">
+        <button onClick={onChangeCity} className="hit t-label -mr-2 h-11 px-2">
           변경
         </button>
       </div>
@@ -205,7 +205,7 @@ function StepInfo({
       <div className="flex h-[60px] items-end justify-between px-4 pb-3">
         <span className="t-body-m">여행 일정</span>
         {range.start ? (
-          <button onClick={() => setRange({})} className="t-label -mr-2 flex h-10 items-center px-2" style={{ color: C.sub }} aria-label="일정 지우기">
+          <button onClick={() => setRange({})} className="t-label -mr-2 flex h-11 items-center px-2" style={{ color: C.sub }} aria-label="일정 지우기">
             지우기
           </button>
         ) : (

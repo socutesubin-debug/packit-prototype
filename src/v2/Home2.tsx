@@ -103,19 +103,19 @@ export function Home2() {
       ) : (
         <>
           {/* 검색 · 우선순위 다시 고르기 */}
-          <div className="mt-4 flex h-10 items-center justify-between gap-3 px-5">
+          <div className="mt-4 flex h-11 items-center justify-between gap-3 px-5">
             {q === null ? (
               <SearchCircle onClick={() => setQ('')} />
             ) : (
-              <label className="flex h-10 flex-1 items-center gap-2 rounded-full bg-white px-4">
+              <label className="flex h-11 flex-1 items-center gap-2 rounded-full bg-white px-4">
                 <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="담은 상품 검색" className="t-label min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
-                <button aria-label="검색 닫기" onClick={() => setQ(null)}>
+                <button aria-label="검색 닫기" onClick={() => setQ(null)} className="hit">
                   <X className="size-4" style={{ color: C.gray }} />
                 </button>
               </label>
             )}
             {q === null && (
-              <button onClick={() => open({ type: 'swipe' })} className="t-label underline underline-offset-4" style={{ color: C.sub, textDecorationColor: C.g3 }}>
+              <button onClick={() => open({ type: 'swipe' })} className="hit t-label underline underline-offset-4" style={{ color: C.sub, textDecorationColor: C.g3 }}>
                 우선순위 다시 고르기
               </button>
             )}
@@ -146,7 +146,7 @@ export function Home2() {
                             setSort(s)
                             setSortOpen(false)
                           }}
-                          className="t-label flex h-8 w-full items-center px-3 text-left"
+                          className="t-label flex h-11 w-full items-center px-3 text-left"
                           style={{ color: s === sort ? C.ink : C.gray, fontWeight: s === sort ? 600 : 500 }}
                         >
                           {s}
@@ -168,7 +168,7 @@ export function Home2() {
             </span>
             <div className="flex h-10 w-20 items-center gap-1 rounded-full p-1" style={{ background: C.g3 }} role="radiogroup" aria-label="보기 방식">
               {(['grid', 'list'] as const).map((v) => (
-                <button key={v} role="radio" aria-checked={view === v} aria-label={v === 'grid' ? '그리드' : '리스트'} onClick={() => setView(v)} className="grid h-8 flex-1 place-items-center rounded-full transition" style={{ background: view === v ? '#fff' : 'transparent', color: view === v ? C.ink : '#fff' }}>
+                <button key={v} role="radio" aria-checked={view === v} aria-label={v === 'grid' ? '그리드' : '리스트'} onClick={() => setView(v)} className="hit grid h-8 flex-1 place-items-center rounded-full transition" style={{ background: view === v ? '#fff' : 'transparent', color: view === v ? C.ink : '#fff' }}>
                   {v === 'grid' ? <LayoutGrid className="size-5" strokeWidth={1.6} /> : <List className="size-5" strokeWidth={1.6} />}
                 </button>
               ))}
@@ -199,24 +199,18 @@ export function Home2() {
   )
 }
 
+/** 빈 화면 (아트 디렉션 §10.2): 따뜻한 한 줄 + 설명 한 줄 + 다음 행동 버튼 하나 */
 function EmptyHome() {
+  const { open } = useApp()
   return (
-    <div className="relative flex min-h-[calc(100dvh-78px-120px)] flex-col items-center justify-center text-center">
-      <p className="t-h2">
-        사고 싶은 물건을
-        <br />
-        모아볼까요?
+    <div className="flex min-h-[calc(100dvh-78px-120px)] flex-col items-center justify-center px-8 text-center">
+      <p className="t-body-l">아직 담은 물건이 없어요</p>
+      <p className="t-label mt-2" style={{ color: C.sub, fontWeight: 400 }}>
+        스크린샷이나 링크로 사고 싶은 물건을 담아 보세요
       </p>
-      <p className="t-body-m mt-3" style={{ color: C.sub, fontWeight: 400 }}>
-        아래 + 버튼을 통해서
-        <br />
-        저장해둔 물건을 불러와요
-      </p>
-      {/* FAB를 가리키는 손그림 화살표 */}
-      <svg aria-hidden viewBox="0 0 28 60" className="fixed right-[max(64px,calc(50%-176px))] bottom-[calc(98px+max(34px,env(safe-area-inset-bottom)))] z-40 h-[60px] w-7" fill="none" stroke={C.fab} strokeWidth="2" strokeLinecap="round">
-        <path d="M4 2c-2 18 2 40 20 54" />
-        <path d="M12 56l12 0 -2 -12" />
-      </svg>
+      <button onClick={() => open({ type: 'save' })} className="t-body-m mt-6 h-11 rounded-full px-6 font-semibold text-white" style={{ background: C.btn }}>
+        첫 상품 담기
+      </button>
     </div>
   )
 }
@@ -234,7 +228,7 @@ function GridCard({ p }: { p: Product }) {
         </span>
         <Price yen={p.price} size="s" className="mt-1" />
       </button>
-      <button aria-label={p.favorite ? '찜 해제' : '찜하기'} aria-pressed={p.favorite} onClick={() => update(p.id, { favorite: !p.favorite })} className="absolute top-0 right-2 grid size-8 place-items-center">
+      <button aria-label={p.favorite ? '찜 해제' : '찜하기'} aria-pressed={p.favorite} onClick={() => update(p.id, { favorite: !p.favorite })} className="hit absolute top-0 right-2 grid size-8 place-items-center">
         <Heart className="size-5" style={{ color: C.pinkLine, fill: p.favorite ? C.pink : 'transparent' }} strokeWidth={1.6} />
       </button>
     </li>
@@ -244,7 +238,7 @@ function GridCard({ p }: { p: Product }) {
 export function PriorityPill({ p, onClick }: { p: Product; onClick?: () => void }) {
   const must = p.priority === 'must'
   return (
-    <button onClick={onClick} className="t-label flex h-8 shrink-0 items-center gap-1 rounded-full border bg-white px-3" style={{ borderColor: C.g4 }}>
+    <button onClick={onClick} className="hit t-label flex h-9 shrink-0 items-center gap-1 rounded-full border bg-white px-3" style={{ borderColor: C.g4 }}>
       {must ? <Heart className="size-5" style={{ color: C.pinkLine, fill: C.pink }} /> : <Bookmark className="size-5" style={{ color: C.gray, fill: C.gray }} />}
       {must ? '꼭 살래' : '고민'}
     </button>

@@ -8,7 +8,7 @@ import { cn, toWon, won } from '@/lib/utils'
 import { ShibuyaMap } from '@/screens/MapScreen'
 import { ListCard } from './Home2'
 import { FindImage } from './Magazine2'
-import { Avatar, BackButton, C, IconBtn, PillButton, ProductImg, SectionHead, yenStr } from './ui'
+import { Avatar, BackButton, C, IconBtn, PillButton, ProductImg, SectionHead, yenStr, MOTION } from './ui'
 
 /*
  * 예전 디자인으로 남아 있던 화면 6개를 시안2 규칙으로 옮긴 것.
@@ -25,7 +25,7 @@ function Page({ z, children, dark }: { z: number; children: ReactNode; dark?: bo
       initial={{ x: '100%' }}
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
-      transition={{ type: 'spring', damping: 32, stiffness: 320 }}
+      transition={MOTION.page}
     >
       <div className="mx-auto w-full max-w-[480px] pb-[calc(48px+env(safe-area-inset-bottom))]">{children}</div>
     </motion.div>
@@ -55,7 +55,7 @@ function Collage({ finds }: { finds: Find[] }) {
           style={{ left: ['4%', '50%', '28%'][i], top: ['10%', '4%', '38%'][i], zIndex: i === 2 ? 3 : 1 }}
           initial={{ y: 20, opacity: 0, rotate: 0 }}
           animate={{ y: 0, opacity: 1, rotate: [-6, 6, -2][i] }}
-          transition={{ delay: 0.1 + i * 0.08, type: 'spring', damping: 30, stiffness: 320 }}
+          transition={{ ...MOTION.enter, delay: 0.1 + i * 0.08 }}
         >
           <FindImage f={f} className="aspect-square w-full rounded-xl" />
         </motion.div>
@@ -175,7 +175,7 @@ export function TravelerSeries2({ id, z }: { id: string; z: number }) {
         title={ts.title}
         cover={<SeriesCover ts={ts} />}
         meta={
-          <button onClick={() => open({ type: 'author', name: ts.author })} className="flex items-center gap-2">
+          <button onClick={() => open({ type: 'author', name: ts.author })} className="hit flex items-center gap-2">
             <Avatar name={ts.author} size={24} /> {ts.author} · {ts.eps.length}화 · 구독자 {ts.subs}
           </button>
         }
@@ -266,7 +266,7 @@ export function Story2({ id, z }: { id: string; z: number }) {
       initial={{ x: '100%' }}
       animate={{ x: 0 }}
       exit={{ x: '100%' }}
-      transition={{ type: 'spring', damping: 32, stiffness: 320 }}
+      transition={MOTION.page}
     >
       <div className="mx-auto w-full max-w-[480px] pb-[calc(48px+env(safe-area-inset-bottom))]">
         {/* 표지: 사진 위 글자는 아래 어두운 그라데이션 위 흰 글자 (§7.2) */}
@@ -274,7 +274,7 @@ export function Story2({ id, z }: { id: string; z: number }) {
           <Collage finds={list} />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-6 pt-28 pb-8 text-white">
             {se && (
-              <button onClick={() => open({ type: 'series', id: se.id })} className="t-cap font-medium text-white/80">
+              <button onClick={() => open({ type: 'series', id: se.id })} className="hit t-cap font-medium text-white/80">
                 {se.title} · {s.ep}화
               </button>
             )}
@@ -302,7 +302,7 @@ export function Story2({ id, z }: { id: string; z: number }) {
                 ['map', '지도'],
               ] as const
             ).map(([k, l]) => (
-              <button key={k} role="tab" aria-selected={tab === k} onClick={() => jump(k)} className="t-body-m relative h-10" style={{ color: tab === k ? C.ink : C.ter, fontWeight: tab === k ? 600 : 500 }}>
+              <button key={k} role="tab" aria-selected={tab === k} onClick={() => jump(k)} className="hit t-body-m relative h-11" style={{ color: tab === k ? C.ink : C.ter, fontWeight: tab === k ? 600 : 500 }}>
                 {l}
                 {tab === k && <motion.span layoutId="storytab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
               </button>
@@ -332,7 +332,7 @@ export function Story2({ id, z }: { id: string; z: number }) {
                   </button>
                   <p className="t-cap mt-2" style={{ color: C.ter }}>
                     {f.place} · {f.area} · 사진{' '}
-                    <button onClick={() => open({ type: 'author', name: f.author })} className="underline underline-offset-2">
+                    <button onClick={() => open({ type: 'author', name: f.author })} className="hit underline underline-offset-2">
                       {f.author}
                     </button>
                   </p>
@@ -373,7 +373,7 @@ export function Story2({ id, z }: { id: string; z: number }) {
               <div className="relative aspect-[6/5] w-full">
                 <ShibuyaMap />
                 {list.map((f, i) => (
-                  <button key={f.id} onClick={() => toMap(f)} aria-label={f.title} className="t-cap absolute grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-semibold text-white ring-2 ring-white tabular" style={{ left: `${f.x}%`, top: `${f.y}%`, background: C.btn }}>
+                  <button key={f.id} onClick={() => toMap(f)} aria-label={f.title} className="hit t-cap absolute grid size-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-semibold text-white ring-2 ring-white tabular" style={{ left: `${f.x}%`, top: `${f.y}%`, background: C.btn }}>
                     {i + 1}
                   </button>
                 ))}
@@ -423,7 +423,7 @@ function PostCard2({ f }: { f: Find }) {
   return (
     <article className="rounded-2xl bg-white p-4">
       <div className="flex items-center gap-2">
-        <button onClick={() => open({ type: 'author', name: f.author })} className="flex min-w-0 flex-1 items-center gap-2 text-left">
+        <button onClick={() => open({ type: 'author', name: f.author })} className="hit flex min-w-0 flex-1 items-center gap-2 text-left">
           <Avatar name={f.author} size={28} />
           <span className="t-label truncate font-semibold">{f.author}</span>
           <span className="t-cap shrink-0" style={{ color: C.ter }}>
@@ -431,7 +431,7 @@ function PostCard2({ f }: { f: Find }) {
           </span>
         </button>
         {!f.mine && (
-          <button onClick={() => toggleFollow(f.author)} aria-pressed={sub} className="t-label h-11 shrink-0 px-2 font-semibold" style={{ color: sub ? C.ter : C.brandStrong }}>
+          <button onClick={() => toggleFollow(f.author)} aria-pressed={sub} className="hit t-label h-11 shrink-0 px-2 font-semibold" style={{ color: sub ? C.ter : C.brandStrong }}>
             {sub ? '구독 중' : '구독'}
           </button>
         )}
@@ -454,7 +454,7 @@ function PostCard2({ f }: { f: Find }) {
           )}
         </p>
       </button>
-      <div className="mt-2 flex items-center border-t pt-1" style={{ borderColor: C.line, color: C.sub }}>
+      <div className="mt-2 flex items-center pt-1 shadow-[inset_0_1px_0_#EDEDED]" style={{ color: C.sub }}>
         <button onClick={() => !f.mine && toggleThank(f.id)} aria-pressed={liked} aria-label={`고마워요 ${f.thanks}`} className="t-label flex h-11 items-center gap-1 pr-4">
           <Heart className="size-5" strokeWidth={1.6} style={liked ? { color: C.pinkLine, fill: C.pink } : undefined} /> <span className="tabular">{f.thanks}</span>
         </button>
@@ -592,7 +592,7 @@ export function Benefits2({ z }: { z: number }) {
                 <span className="min-w-0 flex-1">
                   <span className="t-label block truncate font-semibold">{f.title}</span>
                   <span className="t-cap mt-1 block" style={{ color: C.ter }}>
-                    저장 {f.saves} · 고마워요 {f.thanks}
+                    {f.station ?? f.area} · 저장 {f.saves} · 고마워요 {f.thanks}
                   </span>
                 </span>
                 <span className="t-label font-semibold tabular">+{50 + f.saves * 10 + f.thanks * 5}P</span>
@@ -620,7 +620,7 @@ export function Benefits2({ z }: { z: number }) {
                     redeem(r.id, r.cost)
                     notify(`${r.title}을(를) 받았어요`)
                   }}
-                  className="t-label flex h-10 shrink-0 items-center gap-1 rounded-full px-4 font-semibold"
+                  className="t-label flex h-11 shrink-0 items-center gap-1 rounded-full px-4 font-semibold"
                   style={got ? { background: C.soft, color: C.sub } : can ? { background: C.btn, color: '#fff' } : { background: C.g3, color: '#fff' }}
                 >
                   {got ? (
@@ -666,7 +666,7 @@ export function Plan2({ z }: { z: number }) {
       <TopBar
         onBack={close}
         right={
-          <button onClick={() => open({ type: 'swipe' })} disabled={!tripProducts.length} className="t-label flex h-10 items-center gap-1 rounded-full bg-white px-4 font-semibold">
+          <button onClick={() => open({ type: 'swipe' })} disabled={!tripProducts.length} className="t-label flex h-11 items-center gap-1 rounded-full bg-white px-4 font-semibold">
             <RotateCcw className="size-4" strokeWidth={1.6} /> 다시 고르기
           </button>
         }
@@ -736,7 +736,7 @@ export function Plan2({ z }: { z: number }) {
         {/* 꼭 살래 · 고민 · 안 살래 — 캐리어 꾸미기의 겉면/내부 토글과 같은 모양 */}
         <div className="mt-8 flex h-11 gap-1 rounded-full bg-white p-1" role="tablist">
           {COLS.map((c) => (
-            <button key={c.v} role="tab" aria-selected={tab === c.v} onClick={() => setTab(c.v)} className={cn('t-label h-9 flex-1 rounded-full font-semibold transition')} style={{ background: tab === c.v ? C.line : 'transparent', color: tab === c.v ? C.ink : C.sub }}>
+            <button key={c.v} role="tab" aria-selected={tab === c.v} onClick={() => setTab(c.v)} className={cn('hit t-label h-9 flex-1 rounded-full font-semibold transition')} style={{ background: tab === c.v ? C.line : 'transparent', color: tab === c.v ? C.ink : C.sub }}>
               {c.label} {by(c.v).length}
             </button>
           ))}

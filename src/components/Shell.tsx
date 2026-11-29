@@ -185,5 +185,18 @@ export function Toaster() {
   useEffect(() => {
     if (t) toast(t.text)
   }, [t])
-  return <SonnerToaster position="bottom-center" offset={{ bottom: 32 }} mobileOffset={{ bottom: 112 }} toastOptions={{ className: 'justify-center font-medium', style: { fontFamily: 'var(--font-sans)' } }} />
+  // 아트 디렉션 §10.2: 진한 바탕 + 흰 글자 한 문장, 3초, 아이콘 없음, 하단 네비(34+60) 위 16px → 아래에서 112
+  return (
+    <SonnerToaster
+      position="bottom-center"
+      duration={3000}
+      offset={{ bottom: 112 }}
+      mobileOffset={{ bottom: 112 }}
+      icons={{ success: null, info: null, warning: null, error: null, loading: null }}
+      toastOptions={{
+        className: 'pk justify-center',
+        style: { background: '#24222D', color: '#FFFFFF', border: 'none', borderRadius: 12, padding: '12px 16px', fontSize: 14, lineHeight: '20px', fontWeight: 500, boxShadow: '0 4px 16px rgba(0,0,0,0.06)' },
+      }}
+    />
+  )
 }

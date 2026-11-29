@@ -124,7 +124,7 @@ export function Login() {
       {/* 글자·버튼 */}
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[env(safe-area-inset-top)] pb-[max(36px,env(safe-area-inset-bottom))]">
         <div className="flex h-16 items-center justify-end">
-          <button onClick={() => setAuthed(true)} className="t-label h-10 rounded-full bg-white/70 px-4 text-[#24222D]">
+          <button onClick={() => setAuthed(true)} className="t-label h-11 rounded-full bg-white/70 px-4 text-[#24222D]">
             둘러보기
           </button>
         </div>

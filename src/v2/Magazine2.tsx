@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { FormatPanel, PlaceSheet, RichEditor, useFormatState } from '@/screens/Finds'
 import { htmlToText, sanitize } from '@/lib/rich'
 import { celebrateReward } from './celebrate'
-import { Avatar, BackButton, C, IconBtn, ME_NAME, Screen, SectionHead, Sheet2, wonStr, yenStr } from './ui'
+import { Avatar, BackButton, C, IconBtn, ME_NAME, Screen, SectionHead, Sheet2, wonStr, yenStr, MOTION } from './ui'
 
 const TABS = [
   { id: 'all', label: 'ALL' },
@@ -40,7 +40,7 @@ export function Magazine2() {
       {/* 텍스트 탭 */}
       <nav className="flex h-10 items-end gap-6 px-4" role="tablist">
         {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
+          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
             {t.label}
             {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
           </button>
@@ -108,7 +108,7 @@ export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
       </button>
       {!hideMeta && (
         <p className="t-cap mt-2" style={{ color: C.ter }}>
-          <button onClick={() => open({ type: 'author', name: f.author })} className="hover:underline">
+          <button onClick={() => open({ type: 'author', name: f.author })} className="hit hover:underline">
             {f.author}
           </button>
           {f.price != null && ` · ${yenStr(f.price)}`}
@@ -135,7 +135,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   const body = lines.filter((l) => !l.trim().startsWith('#')).join('\n').trim()
   const kindLabel = { find: '발견', tip: '팁', course: '코스', ask: '질문' }[kindOf(f)]
   return (
-    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 32, stiffness: 320 }}>
+    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
         <header className="relative flex h-[60px] items-center px-5">
           <BackButton onClick={close} />
@@ -143,7 +143,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
         </header>
 
         {/* 작성자 */}
-        <div className="mt-2 flex h-10 items-center justify-between px-6">
+        <div className="mt-2 flex h-11 items-center justify-between px-6">
           <button onClick={() => open({ type: 'author', name: f.author })} className="flex items-center gap-2 text-left">
             <Avatar name={f.author} />
             <span>
@@ -154,7 +154,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
             </span>
           </button>
           {!f.mine && (
-            <button onClick={() => toggleFollow(f.author)} className="t-cap2 h-7 rounded-md px-3 font-semibold text-white" style={{ background: fol ? C.btn : C.g3 }}>
+            <button onClick={() => toggleFollow(f.author)} aria-pressed={fol} className="hit t-label h-9 rounded-full px-4 font-semibold" style={fol ? { background: C.soft, color: C.sub } : { background: C.btn, color: '#fff' }}>
               {fol ? '팔로잉' : '팔로우'}
             </button>
           )}
@@ -263,15 +263,15 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
             }}
             className="mt-5"
           >
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="댓글을 남겨 주세요" aria-label="댓글" className="t-label h-10 w-full rounded-xl border bg-white px-5 outline-none" style={{ borderColor: C.line }} />
+            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="댓글을 남겨 주세요" aria-label="댓글" className="t-label h-11 w-full rounded-xl border bg-white px-5 outline-none" style={{ borderColor: C.line }} />
           </form>
         </section>
       </div>
 
       {/* 하단: 좋아요 · 댓글 · 공유 · 내 여행에 저장 */}
-      <div className="fixed inset-x-0 bottom-0 z-10 rounded-t-3xl border-t bg-white" style={{ borderColor: C.line }}>
+      <div className="fixed inset-x-0 bottom-0 z-10 rounded-t-3xl bg-white shadow-[inset_0_1px_0_#EDEDED]">
         <div className="mx-auto flex h-[74px] max-w-[480px] items-center gap-4 px-10 pb-[env(safe-area-inset-bottom)]">
-          <button onClick={() => toggleThank(f.id)} aria-pressed={liked} className="t-label flex items-center gap-1" style={{ color: C.sub }}>
+          <button onClick={() => toggleThank(f.id)} aria-pressed={liked} className="hit t-label flex items-center gap-1" style={{ color: C.sub }}>
             <Heart className="size-5" strokeWidth={1.6} style={liked ? { fill: C.pink, color: C.pinkLine } : undefined} />
             {f.thanks}
           </button>
@@ -279,7 +279,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
             <MessageCircle className="size-5" strokeWidth={1.6} />
             {cs.length}
           </span>
-          <button aria-label="공유" onClick={() => notify('링크를 복사했어요')} style={{ color: C.sub }}>
+          <button aria-label="공유" onClick={() => notify('링크를 복사했어요')} className="hit" style={{ color: C.sub }}>
             <Share2 className="size-5" strokeWidth={1.6} />
           </button>
           <button
@@ -334,7 +334,7 @@ export function Profile2({ name, z }: { name: string; z: number }) {
   const posts = finds.filter((f) => f.author === name && (f.photo || f.mine))
   const sub = following.has(name)
   return (
-    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 32, stiffness: 320 }}>
+    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
         <header className="flex h-[60px] items-center px-5">
           <BackButton onClick={close} circle />
@@ -478,7 +478,7 @@ export function Write2() {
             <FormatPanel fs={fs} onClose={() => setFmt(false)} />
           ) : (
             <div className={cn('flex h-12 items-center gap-2 rounded-full border bg-white px-3 transition', focused && 'shadow-[0_2px_12px_rgba(0,0,0,0.08)]')} style={{ borderColor: C.g4 }}>
-              <IconBtn label="사진" onClick={() => file.current?.click()} className="size-10">
+              <IconBtn label="사진" onClick={() => file.current?.click()} className="size-11">
                 <ImageIcon className="size-6" strokeWidth={1.6} />
               </IconBtn>
               <IconBtn
@@ -495,13 +495,13 @@ export function Write2() {
                   }
                   setFmt(true)
                 }}
-                className="size-10"
+                className="size-11"
               >
                 <span className="text-[20px] leading-none" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
                   Aa
                 </span>
               </IconBtn>
-              <IconBtn label="더 보기" onClick={() => notify('연재에 묶기는 곧 열려요')} className="size-10">
+              <IconBtn label="더 보기" onClick={() => notify('연재에 묶기는 곧 열려요')} className="size-11">
                 <MoreHorizontal className="size-6" strokeWidth={1.6} />
               </IconBtn>
               <button
@@ -509,7 +509,7 @@ export function Write2() {
                   DRAFT_COUNT = 1
                   notify('임시저장했어요')
                 }}
-                className="t-label ml-auto flex h-10 items-center gap-2 px-2"
+                className="t-label ml-auto flex h-11 items-center gap-2 px-2"
                 style={{ color: C.gray }}
               >
                 임시저장 <span className="tabular">{DRAFT_COUNT}</span>
@@ -529,7 +529,7 @@ export function Write2() {
                 setCat(c)
                 setSheet(null)
               }}
-              className="t-label h-10 rounded-full px-4"
+              className="t-label h-11 rounded-full px-4"
               style={cat === c ? { background: C.btn, color: '#fff' } : { background: C.line }}
             >
               {c}
@@ -567,7 +567,7 @@ export function Write2() {
 function WriteRow({ icon, label, on, onClick }: { icon: React.ReactNode; label: string; on: boolean; onClick: () => void }) {
   return (
     <li>
-      <button onClick={onClick} className="flex h-[38px] w-full items-center gap-2 px-2 text-left">
+      <button onClick={onClick} className="flex h-11 w-full items-center gap-2 px-2 text-left">
         <span style={{ color: C.sub }}>{icon}</span>
         <span className="t-label flex-1 truncate font-semibold" style={{ color: on ? C.ink : C.ink }}>
           {label}

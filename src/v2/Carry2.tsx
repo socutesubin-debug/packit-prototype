@@ -8,7 +8,7 @@ import type { Product, Review, StickerKind } from '@/lib/types'
 import { cn, shortRange, uid } from '@/lib/utils'
 import { TintedCarrier } from '@/screens/CreateTrip'
 import { MOOD, MoodIcon } from './Product2'
-import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr } from './ui'
+import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION } from './ui'
 
 const tintOf = (hex: string) => SUITCASE_COLORS.find((c) => c.value.toLowerCase() === hex.toLowerCase())?.tint ?? null
 
@@ -59,7 +59,7 @@ export function CarryDetail2({ tripId, z }: { tripId: string; z: number }) {
   const [side, setSide] = useState<'out' | 'in'>('out')
   if (!t) return null
   return (
-    <motion.div className="pk fixed inset-0 overflow-hidden" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 32, stiffness: 320 }}>
+    <motion.div className="pk fixed inset-0 overflow-hidden" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="relative mx-auto flex h-dvh w-full max-w-[480px] flex-col pt-[env(safe-area-inset-top)]">
         <header className="flex h-[60px] shrink-0 items-center justify-between px-5 pt-2">
           <BackButton onClick={close} />
@@ -78,7 +78,7 @@ export function CarryDetail2({ tripId, z }: { tripId: string; z: number }) {
         <div className="mt-4 flex justify-center">
           <div className="flex h-11 gap-1 rounded-full bg-white p-1" role="tablist">
             {(['out', 'in'] as const).map((k) => (
-              <button key={k} role="tab" aria-selected={side === k} onClick={() => setSide(k)} className="t-label h-9 w-[60px] rounded-full font-semibold transition" style={{ background: side === k ? C.line : 'transparent' }}>
+              <button key={k} role="tab" aria-selected={side === k} onClick={() => setSide(k)} className="hit t-label h-9 w-[60px] rounded-full font-semibold transition" style={{ background: side === k ? C.line : 'transparent' }}>
                 {k === 'out' ? '겉면' : '내부'}
               </button>
             ))}
@@ -134,7 +134,7 @@ function Outside({ tripId }: { tripId: string }) {
         className="absolute inset-x-0 bottom-0 z-10 rounded-t-[32px] bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.06)]"
         animate={{ y: up ? 0 : 334 }}
         initial={false}
-        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+        transition={MOTION.enter}
         drag="y"
         dragControls={drag}
         dragListener={false}
@@ -143,10 +143,10 @@ function Outside({ tripId }: { tripId: string }) {
         onDragEnd={(_, i) => setUp(i.offset.y < -30 ? true : i.offset.y > 30 ? false : up)}
         style={{ height: 440 }}
       >
-        <button onPointerDown={(e) => drag.start(e)} onClick={() => setUp((v) => !v)} aria-label={up ? '스티커 접기' : '스티커 펼치기'} className="flex h-8 w-full touch-none items-center justify-center">
+        <button onPointerDown={(e) => drag.start(e)} onClick={() => setUp((v) => !v)} aria-label={up ? '스티커 접기' : '스티커 펼치기'} className="flex h-11 w-full touch-none items-center justify-center">
           <span className="h-1 w-10 rounded-full bg-[#D9D9DC]" />
         </button>
-        <ul className="grid grid-cols-3 gap-y-6 px-6 pt-4">
+        <ul className="grid grid-cols-3 gap-y-6 px-6 pt-1">
           {SHEET_STICKERS.map((k) => (
             <li key={k} className="grid place-items-center">
               <button onClick={() => add(k)} aria-label={`${k} 스티커 붙이기`} className="w-[84px] transition active:scale-95">
@@ -180,6 +180,7 @@ function Inside({ tripId }: { tripId: string }) {
   return (
     <>
       <div className="relative flex-1">
+        {!bought.length && <EmptyInside />}
         {!list ? (
           bought.slice(0, SPOTS.length).map((p, i) => {
             const sp = SPOTS[i]
@@ -218,13 +219,6 @@ function Inside({ tripId }: { tripId: string }) {
               </li>
             ))}
           </ul>
-        )}
-        {!bought.length && (
-          <p className="t-label absolute inset-x-0 top-1/3 text-center" style={{ color: C.ter }}>
-            상품 상세에서 ‘샀어요’를 누르면
-            <br />
-            캐리어 안에 담겨요
-          </p>
         )}
       </div>
       <div className="flex shrink-0 items-end justify-between px-6 pb-[max(34px,env(safe-area-inset-bottom))]">
@@ -286,5 +280,17 @@ function ReviewPop({ p, onClose }: { p: Product; onClose: () => void }) {
         </div>
       </motion.div>
     </motion.div>
+  )
+}
+
+/** 빈 캐리어 내부 (아트 디렉션 §10.2): 한 줄 + 설명 + 다음 행동 버튼 */
+function EmptyInside() {
+  const { closeAll, setTab } = useApp()
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
+      <p className="t-body-l" style={{ fontWeight: 600 }}>아직 산 물건이 없어요</p>
+      <p className="t-label mt-2" style={{ color: C.sub, fontWeight: 400 }}>구매 후보에서 ‘샀어요’를 누르면 여기에 담겨요</p>
+      <button onClick={() => { closeAll(); setTab('home') }} className="t-body-m mt-6 h-11 rounded-full px-6 font-semibold text-white" style={{ background: C.btn }}>구매 후보 보기</button>
+    </div>
   )
 }

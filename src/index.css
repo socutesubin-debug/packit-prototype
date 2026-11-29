@@ -192,6 +192,8 @@
   font-family: ui-monospace, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace;
   font-weight: 800;
   font-size: 7.6cqw;
+  /* 짝수 규칙: 화면 폭 비례 크기를 2px 단위로 내림 */
+  font-size: round(down, 7.6cqw, 2px);
   line-height: 1;
   color: #ffb547;
   text-shadow: 0 0 1.2cqw rgba(255, 160, 50, 0.85), 0 0 0.4cqw rgba(255, 200, 120, 0.9);
@@ -208,4 +210,21 @@
 @keyframes flapBottom {
   from { transform: rotateX(90deg); }
   to { transform: rotateX(0deg); }
+}
+
+/* 누르는 영역 넓히기 (아트 디렉션 §6.4): 보이는 모양은 그대로, 최소 44×44를 투명하게 확보 */
+/* base 레이어에 두어 .absolute 같은 위치 유틸리티가 이기게 한다 */
+@layer base {
+  .hit {
+    position: relative;
+  }
+}
+.hit::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }

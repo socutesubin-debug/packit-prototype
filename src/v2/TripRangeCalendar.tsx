@@ -9,7 +9,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from 'react'
 import { TODAY } from '@/lib/utils'
-import { C } from './ui'
+import { C, MOTION } from './ui'
 
 const DAY_MS = 86_400_000
 const WEEK = ['월', '화', '수', '목', '금', '토', '일']
@@ -163,7 +163,7 @@ export function TripRangeCalendar({ value, onChange }: { value: Range; onChange:
   }
 
   const segments = segmentsFor(start, shownEnd, first, daysIn, lead)
-  const spring = reduce ? { duration: 0 } : { type: 'spring' as const, duration: 0.35, bounce: 0 }
+  const spring = reduce ? { duration: 0 } : MOTION.standard
   const fade = { duration: reduce ? 0 : 0.18 }
   const tabDay = start !== null && start >= first && start < first + daysIn ? start : Math.max(first, today)
 
