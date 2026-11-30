@@ -224,6 +224,7 @@ function StepCity({ q, setQ, region, setRegion, cities, cityId, setCityId }: { q
 
 /* ───────── 2/3 일정 및 예산 ───────── */
 
+/* 일정·예산(11/30 확정): 칸마다 이름표 + 달력 위 고른 기간 요약 줄 — 21st Two-Month Range Picker 벤치마킹 */
 function StepInfo({
   city,
   onChangeCity,
@@ -244,53 +245,49 @@ function StepInfo({
   setBudget: (v: number) => void
 }) {
   const [budgetOpen, setBudgetOpen] = useState(false)
+  const budgetLabel = budget ? `${budget.toLocaleString('ko-KR')}만원` : null
   return (
     <div className="flex flex-1 flex-col px-5">
-      <h1 className="t-h2">여행 정보를 입력해주세요.</h1>
-
-      {/* 여행지 h52 */}
-      <div className="mt-4 flex h-[52px] items-center justify-between rounded-xl bg-white px-5">
-        <span className="flex items-center gap-2">
-          <MapPin className="size-5" strokeWidth={1.6} />
-          <span className="t-body-l">{city.name}</span>
-        </span>
-        <button onClick={onChangeCity} className="hit t-label -mr-2 h-11 px-2">
-          변경
-        </button>
+      <h1 className="t-h2">여행 정보를 알려주세요</h1>
+      <p className="t-cap mt-6 mb-2 px-1 font-semibold" style={{ color: C.sub }}>
+        여행지 · 이름
+      </p>
+      <div className="overflow-hidden rounded-2xl bg-white">
+        <div className="flex h-14 items-center justify-between px-4">
+          <span className="flex items-center gap-2">
+            <MapPin className="size-5" strokeWidth={1.6} />
+            <span className="t-body-m font-semibold">{city.name}</span>
+          </span>
+          <button onClick={onChangeCity} className="hit t-label -mr-2 h-11 px-2 underline underline-offset-4" style={{ color: C.sub }}>
+            변경
+          </button>
+        </div>
+        <label className="flex h-14 items-center px-4" style={{ borderTop: `1px solid ${C.line}` }}>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={`예: ${city.name} 쇼핑 왕창 하는 여행`} aria-label="여행 이름" className="t-body-m min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#949490]" />
+        </label>
       </div>
-
-      {/* 여행 이름 h52 */}
-      <label className="mt-4 flex h-[52px] items-center rounded-xl bg-white px-5">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={`예: ${city.name} 쇼핑 왕창 하는 여행`} aria-label="여행 이름" className="t-body-l min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
-      </label>
-
-      {/* 여행 일정 */}
-      <div className="flex h-[60px] items-end justify-between px-4 pb-3">
-        <span className="t-body-m">여행 일정</span>
-        {range.start ? (
-          <button onClick={() => setRange({})} className="t-label -mr-2 flex h-11 items-center px-2" style={{ color: C.sub }} aria-label="일정 지우기">
+      <p className="t-cap mt-6 mb-2 px-1 font-semibold" style={{ color: C.sub }}>
+        여행 일정
+      </p>
+      <div className="mb-2 flex h-11 items-center justify-between rounded-xl px-4" style={{ background: range.start ? C.btn : '#fff', boxShadow: range.start ? undefined : 'inset 0 0 0 1px #DCDCDA' }}>
+        <span className="t-label" aria-live="polite" style={{ color: range.start ? '#fff' : C.ter, fontWeight: range.start ? 600 : 400 }}>
+          {rangeLabel(range) ?? '출발하는 날을 눌러 주세요 · 끌어서 골라도 돼요'}
+        </span>
+        {range.start && (
+          <button onClick={() => setRange({})} className="hit t-cap text-white/70 underline underline-offset-4">
             지우기
           </button>
-        ) : (
-          <span className="t-label" style={{ color: C.ter }}>
-            아직 미정
-          </span>
         )}
       </div>
       <TripRangeCalendar value={range} onChange={setRange} />
-      <p className="t-label mt-2 h-5 px-4" aria-live="polite" style={{ color: range.start ? C.ink : C.ter }}>
-        {rangeLabel(range) ?? '출발하는 날을 눌러 주세요. 끌어서 한 번에 골라도 돼요'}
+      <p className="t-cap mt-6 mb-2 px-1 font-semibold" style={{ color: C.sub }}>
+        쇼핑 예산
       </p>
-
-      {/* 쇼핑 예산: 한 줄 → 누르면 시트 */}
-      <button onClick={() => setBudgetOpen(true)} className="mt-6 flex h-14 items-center justify-between rounded-xl bg-white px-5 text-left">
-        <span className="t-body-m">쇼핑 예산</span>
-        <span className="flex items-center gap-1">
-          <span className="t-body-m" style={budget ? { fontWeight: 600 } : { color: C.ter }}>
-            {budget ? `${budget.toLocaleString('ko-KR')}만원` : '아직 미정'}
-          </span>
-          <ChevronRight className="size-5" strokeWidth={1.6} style={{ color: C.ter }} />
+      <button onClick={() => setBudgetOpen(true)} className="flex h-14 items-center justify-between rounded-2xl bg-white px-4 text-left">
+        <span className="t-body-m" style={budgetLabel ? { fontWeight: 600 } : { color: C.ter }}>
+          {budgetLabel ?? '아직 미정 · 나중에 정해도 돼요'}
         </span>
+        <ChevronRight className="size-5" strokeWidth={1.6} style={{ color: C.ter }} />
       </button>
       <BudgetSheet open={budgetOpen} value={budget} onClose={() => setBudgetOpen(false)} onSave={setBudget} />
       <div className="h-6" />
