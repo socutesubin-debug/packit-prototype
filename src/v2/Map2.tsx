@@ -67,6 +67,37 @@ function Locate({ tick }: { tick: number }) {
   return null
 }
 
+/** 발견 글 정보 카드용 작은 지도: 그 발견의 실제 위치를 가운데 깃발로. 움직이지 않는 그림처럼 쓴다 */
+export function MiniMap({ f, className }: { f: Find; className?: string }) {
+  const at = findLatLng(f)
+  // 자세한 타일(z15–17)은 시부야 주변에만 있다. 그 밖(도쿄역·긴자 등)은 넓은 범위 z14로 보여 준다
+  const detail = at[0] > 35.651 && at[0] < 35.668 && at[1] > 139.69 && at[1] < 139.709
+  return (
+    <div className={cn('pointer-events-none relative isolate', className)} aria-hidden>
+      <MapContainer
+        center={at}
+        zoom={detail ? 16 : 14}
+        minZoom={12}
+        maxZoom={17}
+        zoomControl={false}
+        attributionControl={false}
+        dragging={false}
+        scrollWheelZoom={false}
+        doubleClickZoom={false}
+        touchZoom={false}
+        boxZoom={false}
+        keyboard={false}
+        className="size-full"
+        style={{ background: '#F4F4F4' }}
+      >
+        <TileLayer url={TILE_URL} bounds={BOUNDS} maxNativeZoom={detail ? 17 : 14} />
+      </MapContainer>
+      {/* 깃발 끝(아래 왼쪽)이 위치를 가리키게 */}
+      <FlagIcon className="absolute top-1/2 left-1/2 z-[500] h-6 w-6 -translate-y-full" />
+    </div>
+  )
+}
+
 export function Map2() {
   const { finds, open, mapFocus, setMapFocus, notify } = useApp()
   const [showFinds, setShowFinds] = useState(true)

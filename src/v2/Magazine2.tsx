@@ -4,7 +4,6 @@ import { useRef, useState } from 'react'
 import cover from '@/assets/photos/mag-cover.jpg'
 import cups1 from '@/assets/photos/cups1.jpg'
 import cups2 from '@/assets/photos/cups2.jpg'
-import mapImg from '@/assets/photos/map-shibuya.png'
 import { ProductArt } from '@/components/art/ProductArt'
 import { AUTHORS } from '@/lib/data'
 import { useApp } from '@/lib/store'
@@ -14,6 +13,7 @@ import { FormatPanel, PlaceSheet, RichEditor, useFormatState } from '@/screens/F
 import { htmlToText, sanitize } from '@/lib/rich'
 import { celebrateReward } from './celebrate'
 import { Avatar, BackButton, C, IconBtn, ME_NAME, Screen, SectionHead, Sheet2, wonStr, yenStr, MOTION } from './ui'
+import { MiniMap } from './Map2'
 
 const TABS = [
   { id: 'all', label: 'ALL' },
@@ -213,12 +213,11 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
                 closeAll()
                 setTab('map')
               }}
-              className="relative block h-[130px] w-full overflow-hidden rounded-xl"
+              className="relative isolate block h-[130px] w-full overflow-hidden rounded-xl"
               style={{ background: '#F4F4F4' }}
             >
-              <img src={mapImg} alt="" className="absolute inset-0 size-full object-cover object-[50%_40%]" />
-              <FlagIcon className="absolute top-[42%] left-[48%] h-6 w-6" />
-              <span className="t-label absolute right-2 bottom-2 flex h-9 items-center gap-1 rounded-full bg-white px-4">
+              <MiniMap f={f} className="absolute inset-0" />
+              <span className="t-label absolute right-2 bottom-2 z-[500] flex h-9 items-center gap-1 rounded-full bg-white px-4">
                 지도보기 <ChevronRight className="size-5" strokeWidth={1.6} />
               </span>
             </button>
