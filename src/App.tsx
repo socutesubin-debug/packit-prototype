@@ -4,9 +4,7 @@ import { AppProvider, useApp, type Overlay } from '@/lib/store'
 import { Carry, CarryDetail } from '@/screens/Carry'
 import { CreateTrip } from '@/screens/CreateTrip'
 import { Home } from '@/screens/Home'
-import { Login } from '@/screens/Login'
 import { LoginBelt } from '@/screens/LoginBelt'
-import { LoginTag } from '@/screens/LoginTag'
 import { LoginBoard } from '@/screens/LoginBoard'
 import { useState } from 'react'
 import { MapScreen, StoreDetail } from '@/screens/MapScreen'
@@ -67,11 +65,11 @@ function OverlayView({ o, depth }: { o: Overlay; depth: number }) {
 }
 
 /** 프로토타입 비교용: 로그인 시안 고르기 (왼쪽 위 칩) */
-type LoginVer = 'board' | 'tag' | 'belt' | 'cloud'
+type LoginVer = 'board' | 'belt'
 function LoginPick() {
   const [v, setV] = useState<LoginVer>(() => {
     try {
-      return (localStorage.getItem('pk-login') as LoginVer) || 'board'
+      return localStorage.getItem('pk-login') === 'belt' ? 'belt' : 'board'
     } catch {
       return 'board'
     }
@@ -86,11 +84,11 @@ function LoginPick() {
   }
   return (
     <>
-      {v === 'board' ? <LoginBoard /> : v === 'tag' ? <LoginTag /> : v === 'belt' ? <LoginBelt /> : <Login />}
+      {v === 'board' ? <LoginBoard /> : <LoginBelt />}
       <div className="pk fixed top-[max(12px,env(safe-area-inset-top))] left-4 z-50 flex h-10 items-center gap-1 rounded-full bg-white/80 p-1">
-        {(['board', 'tag', 'belt', 'cloud'] as const).map((n) => (
+        {(['board', 'belt'] as const).map((n) => (
           <button key={n} onClick={() => pick(n)} className={`t-cap h-8 rounded-full px-3 ${v === n ? 'bg-[#24222D] text-white' : 'text-[#24222D]'}`}>
-            {n === 'board' ? '안내판' : n === 'tag' ? '이름택' : n === 'belt' ? '벨트' : '구름'}
+            {n === 'board' ? '안내판' : '벨트'}
           </button>
         ))}
       </div>

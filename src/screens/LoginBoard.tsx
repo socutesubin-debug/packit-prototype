@@ -2,7 +2,7 @@ import { useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import board from '@/assets/onb/board/board.webp'
 import { useApp } from '@/lib/store'
-import { PillButton } from './Login'
+import { PillButton } from './LoginButton'
 
 /**
  * 로그인 · 출발 안내판 버전 (아트 디렉션 §5.6 예외)
