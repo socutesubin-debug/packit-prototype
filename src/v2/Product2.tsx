@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
 import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION } from './ui'
 import { TalkCard } from './TalkCard'
+import { MEMO_V, MemoCallout, MemoSticky, PRICE_V, PriceCard, RateEdit, REV_V, ReviewStack, ReviewSummary } from './ProductParts'
 
 const PRI_LABEL: Record<Priority, string> = { must: '꼭 살래', maybe: '고민', skip: '안 살래' }
 
@@ -104,16 +105,21 @@ export function Product2({ id, z }: { id: string; z: number }) {
             {p.ja}
           </p>
 
-          <div className="mt-6 grid grid-cols-2 gap-4">
-            <PriceBox label="현지 가격" value={yenStr(p.price)} />
-            <PriceBox label="원화로" value={wonStr(p.price, rate)} />
-          </div>
-          <div className="t-cap mt-3 flex items-center justify-between" style={{ color: C.ter }}>
-            <span>환율 기준 100엔 = {rate}원</span>
-            <button onClick={() => notify('환율은 매일 아침 자동으로 바뀌어요')} className="hit flex items-center gap-1" style={{ color: C.sub }}>
-              <Pencil className="size-4" strokeWidth={1.6} /> 환율 수정
-            </button>
-          </div>
+          {PRICE_V ? (
+            <PriceCard p={p} swap={PRICE_V === 'b'} />
+          ) : (
+            <>
+              <div className="mt-6 grid grid-cols-2 gap-4">
+                <PriceBox label="현지 가격" value={yenStr(p.price)} />
+                <PriceBox label="원화로" value={wonStr(p.price, rate)} />
+              </div>
+              {/* 환율: 그 자리에서 고치기 (11/30 확정) */}
+              <div className="t-cap mt-2 flex items-center justify-between" style={{ color: C.ter }}>
+                <span>환율 기준</span>
+                <RateEdit />
+              </div>
+            </>
+          )}
 
           <p className={cn('t-body-m mt-6', !more && 'line-clamp-3')} style={{ color: C.ter, fontWeight: 400, lineHeight: '26px' }}>
             {p.desc}
@@ -124,35 +130,54 @@ export function Product2({ id, z }: { id: string; z: number }) {
             </button>
           )}
 
-          <textarea value={p.memo} onChange={(e) => update(p.id, { memo: e.target.value })} placeholder="메모를 남겨보세요." rows={1} className="t-body-m field-sizing-content mt-6 min-h-[52px] w-full resize-none rounded-xl bg-white px-5 py-4 outline-none placeholder:text-[#737370]" style={{ fontWeight: 400 }} />
+          {MEMO_V === 'a' ? (
+            <MemoSticky p={p} />
+          ) : MEMO_V === 'b' ? (
+            <MemoCallout p={p} />
+          ) : (
+            <textarea value={p.memo} onChange={(e) => update(p.id, { memo: e.target.value })} placeholder="메모를 남겨보세요." rows={1} className="t-body-m field-sizing-content mt-6 min-h-[52px] w-full resize-none rounded-xl bg-white px-5 py-4 outline-none placeholder:text-[#737370]" style={{ fontWeight: 400 }} />
+          )}
 
           {/* 후기 제목은 글자만, 전체 보기는 아래 버튼 하나로 */}
           <h2 className="t-body-m mt-8 font-semibold">
             구매 후기 <span style={{ color: C.ter }}>{p.reviews.length}</span>
           </h2>
-          {p.reviews.length ? (
-            <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
-              {p.reviews.map((r, i) => (
-                <div key={i} className="w-[226px] shrink-0 rounded-xl bg-white p-4">
-                  <div className="t-cap flex items-center gap-2" style={{ color: C.ter }}>
-                    <span className="flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 whitespace-nowrap" style={{ borderColor: C.line, color: C.sub }}>
-                      <MoodIcon mood={r.mood} className="size-3.5" />
-                      {MOOD[r.mood].label}
-                    </span>
-                    <span className="truncate">
-                      {r.trip} | {r.user}
-                    </span>
-                  </div>
-                  <p className="t-label mt-3 line-clamp-3" style={{ fontWeight: 500 }}>
-                    {r.text}
-                  </p>
-                </div>
-              ))}
-            </div>
+          {REV_V === 'b' && <ReviewSummary reviews={p.reviews} />}
+          {REV_V === 'a' ? (
+            p.reviews.length ? (
+              <ReviewStack reviews={p.reviews} />
+            ) : (
+              <p className="t-label mt-3" style={{ color: C.ter }}>
+                아직 후기가 없어요
+              </p>
+            )
           ) : (
-            <p className="t-label mt-3" style={{ color: C.ter }}>
-              아직 후기가 없어요
-            </p>
+            <>
+              {p.reviews.length ? (
+                <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
+                  {p.reviews.map((r, i) => (
+                    <div key={i} className="w-[226px] shrink-0 rounded-xl bg-white p-4">
+                      <div className="t-cap flex items-center gap-2" style={{ color: C.ter }}>
+                        <span className="flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 whitespace-nowrap" style={{ borderColor: C.line, color: C.sub }}>
+                          <MoodIcon mood={r.mood} className="size-3.5" />
+                          {MOOD[r.mood].label}
+                        </span>
+                        <span className="truncate">
+                          {r.trip} | {r.user}
+                        </span>
+                      </div>
+                      <p className="t-label mt-3 line-clamp-3" style={{ fontWeight: 500 }}>
+                        {r.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="t-label mt-3" style={{ color: C.ter }}>
+                  아직 후기가 없어요
+                </p>
+              )}
+            </>
           )}
           {!!p.reviews.length && (
             <button onClick={() => notify('후기 전체 화면은 곧 열려요')} className="t-label mt-4 h-11 w-full rounded-lg font-semibold" style={{ background: C.line }}>
