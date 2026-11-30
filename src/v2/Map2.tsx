@@ -100,6 +100,8 @@ export function MiniMap({ f, className }: { f: Find; className?: string }) {
 
 /** 지도 카드 비교용: ?mapcard=photo 이면 사진 위 카드(트리플식), 아니면 지금 카드 */
 const PHOTO_CARD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapcard') === 'photo'
+/** 길찾기 자리 비교용: ?route=a(사진 위 아이콘) | b(이름 옆 아이콘) | c(아래 한 줄) */
+const ROUTE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('route')) || ''
 
 export function Map2() {
   const { finds, open, mapFocus, setMapFocus, notify } = useApp()
@@ -173,12 +175,12 @@ export function Map2() {
       </div>
 
       {/* 지도 출처 표기 */}
-      <p className={`t-cap2 absolute left-5 z-[10] ${PHOTO_CARD ? 'bottom-[calc(352px+env(safe-area-inset-bottom))]' : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
+      <p className={`t-cap2 absolute left-5 z-[10] ${PHOTO_CARD ? (ROUTE === 'c' ? 'bottom-[calc(390px+env(safe-area-inset-bottom))]' : 'bottom-[calc(352px+env(safe-area-inset-bottom))]') : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
         <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
       </p>
 
       {/* 내 위치로 */}
-      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] ${PHOTO_CARD ? 'bottom-[calc(352px+env(safe-area-inset-bottom))]' : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
+      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] ${PHOTO_CARD ? (ROUTE === 'c' ? 'bottom-[calc(390px+env(safe-area-inset-bottom))]' : 'bottom-[calc(352px+env(safe-area-inset-bottom))]') : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
         <Crosshair className="size-6" strokeWidth={1.6} />
       </IconBtn>
 
@@ -252,24 +254,46 @@ function StoreCard({ s }: { s: Store }) {
  * 종류 칩은 사진 위 왼쪽 위에 얹어 높이를 아낌(총 230). 카드 전체를 누르면 상세로.
  */
 function StorePhotoCard({ s }: { s: Store }) {
-  const { open } = useApp()
+  const { open, notify } = useApp()
+  const walk = Math.max(1, Math.round(s.distance / 80))
+  const route = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    notify(`${s.name}까지 도보 ${walk}분이에요`)
+  }
   return (
-    <button onClick={() => open({ type: 'store', id: s.id })} className="w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white text-left shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+    <div role="button" tabIndex={0} onClick={() => open({ type: 'store', id: s.id })} className="w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white text-left shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
       <span className="relative block h-[150px] w-full">
         <StoreThumb s={s} big className="size-full" />
         <span className="t-cap2 absolute top-2 left-2 flex h-6 items-center rounded-full bg-white/90 px-2 font-semibold" style={{ color: C.ink }}>
           {s.kind}
         </span>
+        {ROUTE === 'a' && (
+          <button aria-label="길찾기" onClick={route} className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.16)]" style={{ background: C.gray }}>
+            <Route className="size-5" strokeWidth={1.6} />
+          </button>
+        )}
       </span>
-      <span className="block p-4">
-        <span className="block truncate text-[16px] leading-6 font-semibold">{s.name}</span>
-        <span className="mt-1 flex h-5 gap-2 text-[14px] leading-5" style={{ color: C.sub }}>
-          <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
-          <span>{s.distance}m</span>
-          <span className="tabular">{s.hours.split(' - ')[1]}까지</span>
+      <span className={cn('flex items-center gap-2 p-4', ROUTE === 'c' && 'pb-2')}>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[16px] leading-6 font-semibold">{s.name}</span>
+          <span className="mt-1 flex h-5 gap-2 overflow-hidden text-[14px] leading-5 whitespace-nowrap" style={{ color: C.sub }}>
+            <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
+            <span>{s.distance}m</span>
+            <span className="tabular">{s.hours.split(' - ')[1]}까지</span>
+          </span>
         </span>
+        {ROUTE === 'b' && (
+          <button aria-label="길찾기" onClick={route} className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full" style={{ background: C.line }}>
+            <Route className="size-5" strokeWidth={1.6} />
+          </button>
+        )}
       </span>
-    </button>
+      {ROUTE === 'c' && (
+        <button onClick={route} className="t-label flex h-11 w-full items-center justify-center gap-2 font-semibold shadow-[inset_0_1px_0_#EFEFEF]" style={{ color: C.ink }}>
+          <Route className="size-4" strokeWidth={1.6} /> 도보 {walk}분 · 길찾기
+        </button>
+      )}
+    </div>
   )
 }
 
