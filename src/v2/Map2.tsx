@@ -34,15 +34,11 @@ const meIcon = L.divIcon({
   iconAnchor: [12, 12],
   html: `<span class="relative block size-6"><span class="absolute inset-0 animate-ping rounded-full opacity-40" style="background:${C.me}"></span><span class="absolute inset-0 rounded-full border-2 border-white shadow-[0_0_16px_rgba(79,136,237,0.8)]" style="background:${C.me}"></span></span>`,
 })
-/** 핀 숫자 모양 비교용: ?pin=heart 이면 하트+숫자, 아니면 숫자만 */
-const PIN = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('pin')) || ''
 const storeIcon = (on: boolean, n = 0) => {
   const d = on ? 40 : 32
-  const heart = PIN === 'heart'
+  // 남은 '꼭 살래' 수: 하트 + 숫자 배지 (11/30 결정)
   const badge = n
-    ? heart
-      ? `<span class="font-[family-name:var(--font-noto)] absolute -top-2 -right-3 flex h-5 items-center gap-0.5 rounded-full bg-white pr-1.5 pl-1 text-[12px] leading-5 font-bold" style="color:${C.ink};box-shadow:0 1px 4px rgba(0,0,0,.18)">${renderToStaticMarkup(<Heart className="size-3" style={{ color: C.pinkLine, fill: C.pink }} />)}${n}</span>`
-      : `<span class="font-[family-name:var(--font-noto)] absolute -top-1 -right-2 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[12px] leading-5 font-bold text-white" style="background:${C.btn};box-shadow:0 0 0 2px #fff">${n}</span>`
+    ? `<span class="font-[family-name:var(--font-noto)] absolute -top-2 -right-3 flex h-5 items-center gap-0.5 rounded-full bg-white pr-1.5 pl-1 text-[12px] leading-5 font-bold" style="color:${C.ink};box-shadow:0 1px 4px rgba(0,0,0,.18)">${renderToStaticMarkup(<Heart className="size-3" style={{ color: C.pinkLine, fill: C.pink }} />)}${n}</span>`
     : ''
   return L.divIcon({
     className: '',
@@ -109,7 +105,7 @@ export function MiniMap({ f, className }: { f: Find; className?: string }) {
 /** 지도 카드 비교용: ?mapcard=photo 이면 사진 위 카드(트리플식), 아니면 지금 카드 */
 const PHOTO_CARD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapcard') === 'photo'
 /** 길찾기 자리 비교용: ?route=a(사진 위 아이콘) | b(이름 옆 아이콘) | c(아래 한 줄) */
-/** 내 상품 수 표시 비교용: ?have=1(사진 위 칩) | 2(상품 사진 줄) | 3(지도 핀 숫자) */
+/** 내 상품 수 표시 비교용: ?have=1(사진 위 칩) | 2(상품 사진 줄) — 지도 핀 숫자는 기본으로 확정 */
 const HAVE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('have')) || ''
 const CHIP = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('chip')) || ''
 const ROUTE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('route')) || ''
@@ -158,7 +154,7 @@ export function Map2() {
             <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}`)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />
           ))}
         {stores.map((s) => (
-          <Marker key={s.id + (s.id === sel) + HAVE + tripProducts.filter((p) => !p.purchased).length} position={[s.lat, s.lng]} icon={storeIcon(s.id === sel, HAVE === '3' ? tripProducts.filter((p) => p.priority === 'must' && !p.purchased && p.storeIds.includes(s.id)).length : 0)} title={s.name} zIndexOffset={s.id === sel ? 1000 : 0} eventHandlers={{ click: () => go(s.id) }} />
+          <Marker key={s.id + (s.id === sel) + tripProducts.filter((p) => !p.purchased).length} position={[s.lat, s.lng]} icon={storeIcon(s.id === sel, tripProducts.filter((p) => p.priority === 'must' && !p.purchased && p.storeIds.includes(s.id)).length)} title={s.name} zIndexOffset={s.id === sel ? 1000 : 0} eventHandlers={{ click: () => go(s.id) }} />
         ))}
       </MapContainer>
 
