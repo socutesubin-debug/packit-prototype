@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
-import { Camera, List, X } from 'lucide-react'
+import { ArrowDownUp, Camera, List, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Sticker } from '@/components/art/Stickers'
 import { SUITCASE_COLORS } from '@/lib/data'
@@ -15,6 +15,9 @@ const tintOf = (hex: string) => SUITCASE_COLORS.find((c) => c.value.toLowerCase(
 /* ───────── 나의 캐리어 ───────── */
 export function Carry2() {
   const { trips, products, open } = useApp()
+  // 위아래 전환 아이콘 하나: 기본은 최신(출발일 늦은) 순, 누르면 오래된 순
+  const [newest, setNewest] = useState(true)
+  const list = [...trips].sort((a, b) => (newest ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)))
   return (
     <Screen>
       <header className="flex h-[78px] items-center justify-between px-5 pt-3">
@@ -25,8 +28,17 @@ export function Carry2() {
         </h1>
         <PointBadge />
       </header>
-      <ul className="mt-8 grid grid-cols-2 gap-4 px-5">
-        {trips.map((t) => {
+      {/* 개수 + 순서 바꾸기 아이콘 */}
+      <div className="mt-4 flex h-10 items-center justify-between px-5">
+        <span className="t-label tabular" style={{ color: C.ter }}>
+          여행 {trips.length}개
+        </span>
+        <IconBtn label={newest ? '오래된 순으로 보기' : '최신 순으로 보기'} onClick={() => setNewest((v) => !v)} className="-mr-3">
+          <ArrowDownUp className="size-5" strokeWidth={1.6} style={{ color: C.sub, transform: newest ? 'none' : 'scaleY(-1)', transition: 'transform 250ms' }} />
+        </IconBtn>
+      </div>
+      <ul className="mt-4 grid grid-cols-2 gap-4 px-5">
+        {list.map((t) => {
           const bought = products.filter((p) => p.tripId === t.id && p.purchased).length
           return (
             <li key={t.id}>
@@ -76,7 +88,15 @@ export function CarryDetail2({ tripId, z }: { tripId: string; z: number }) {
           </IconBtn>
         </header>
         <div className="mt-4 flex justify-center">
-          <SegTabs label="캐리어 면" items={[{ v: 'out', label: '겉면' }, { v: 'in', label: '내부' }]} value={side} onChange={setSide} />
+          <SegTabs
+            label="캐리어 면"
+            items={[
+              { v: 'out', label: '겉면' },
+              { v: 'in', label: '내부' },
+            ]}
+            value={side}
+            onChange={setSide}
+          />
         </div>
         {side === 'out' ? <Outside tripId={t.id} /> : <Inside tripId={t.id} />}
       </div>
@@ -273,9 +293,22 @@ function EmptyInside() {
   const { closeAll, setTab } = useApp()
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-      <p className="t-body-l" style={{ fontWeight: 600 }}>아직 산 물건이 없어요</p>
-      <p className="t-label mt-2" style={{ color: C.sub, fontWeight: 400 }}>구매 후보에서 ‘샀어요’를 누르면 여기에 담겨요</p>
-      <button onClick={() => { closeAll(); setTab('home') }} className="t-body-m mt-6 h-11 rounded-full px-6 font-semibold text-white" style={{ background: C.btn }}>구매 후보 보기</button>
+      <p className="t-body-l" style={{ fontWeight: 600 }}>
+        아직 산 물건이 없어요
+      </p>
+      <p className="t-label mt-2" style={{ color: C.sub, fontWeight: 400 }}>
+        구매 후보에서 ‘샀어요’를 누르면 여기에 담겨요
+      </p>
+      <button
+        onClick={() => {
+          closeAll()
+          setTab('home')
+        }}
+        className="t-body-m mt-6 h-11 rounded-full px-6 font-semibold text-white"
+        style={{ background: C.btn }}
+      >
+        구매 후보 보기
+      </button>
     </div>
   )
 }

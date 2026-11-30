@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react'
-import { Bookmark, Check, ChevronDown, ChevronRight, Clipboard, Share, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
+import { Bookmark, Check, Plus, ChevronDown, ChevronRight, Clipboard, Share, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Category, Priority, Product } from '@/lib/types'
@@ -18,11 +18,11 @@ export function TripHeader() {
   const [pick, setPick] = useState(false)
   return (
     <>
-      <header className="flex h-[78px] items-center justify-between px-5 pt-3">
-        <button onClick={() => setPick(true)} className="min-w-0 text-left">
+      <header className="relative flex h-[78px] items-center justify-between px-5 pt-3">
+        <button onClick={() => setPick((v) => !v)} aria-expanded={pick} className="relative z-40 min-w-0 text-left">
           <span className="t-title flex items-center gap-1 truncate">
             {trip.name}
-            <ChevronDown className="size-5 shrink-0" style={{ color: C.ter }} strokeWidth={1.6} />
+            <ChevronDown className={cn('size-5 shrink-0 transition', pick && 'rotate-180')} style={{ color: C.ter }} strokeWidth={1.6} />
           </span>
           <span className="t-label mt-0.5 flex gap-3" style={{ color: C.ter }}>
             <span>{trip.city}</span>
@@ -31,47 +31,95 @@ export function TripHeader() {
         </button>
         <PointBadge />
       </header>
-      <TripSwitch open={pick} onClose={() => setPick(false)} />
+      <TripDropdown open={pick} onClose={() => setPick(false)} />
     </>
   )
 }
 
-function TripSwitch({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { trips, trip, setTripId, open: openO } = useApp()
+/** 여행 바꾸기: 제목 바로 아래 드롭다운(홈 정렬 드롭다운과 같은 모양). 4개 이하면 전부, 5개부터 지난 여행은 한 줄로 접어 캐리어 탭으로 */
+function TripDropdown({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { trips, trip, setTripId, setTab, open: openO } = useApp()
+  const today = new Date().toISOString().slice(0, 10)
+  // 다가오는·진행 중 여행만 위에(시작일 순), 지난 여행은 한 줄로 접어 캐리어 탭으로
+  const upcomingAll = trips.filter((t) => t.end >= today).sort((a, b) => a.start.localeCompare(b.start))
+  const pastAll = trips.filter((t) => t.end < today).sort((a, b) => b.start.localeCompare(a.start))
+  // 여행이 4개 이하면 나누지 않고 전부 보여 줌(다가오는 → 지난 순). 5개부터 지난 여행을 한 줄로 접음
+  const few = trips.length <= 4
+  const upcoming = few ? [...upcomingAll, ...pastAll] : upcomingAll
+  const past = few ? [] : pastAll
+  const pick = (id: string) => {
+    setTripId(id)
+    onClose()
+  }
   return (
-    <Sheet2 open={open} onClose={onClose} title="여행 바꾸기">
-      <ul className="flex flex-col gap-2">
-        {trips.map((t) => (
-          <li key={t.id}>
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.button aria-label="닫기" className="fixed inset-0 z-30 bg-black/15" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+          <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={MOTION.standard} className="absolute top-[78px] right-5 left-5 z-40 rounded-2xl bg-white py-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+            {!few && (
+              <p className="t-cap px-4 pt-1 pb-1" style={{ color: C.ter }}>
+                다가오는 여행
+              </p>
+            )}
+            {/* 4칸 가까이 넘으면 안에서 스크롤. 3.5칸(232)에서 잘라 아래 칸이 반쯤 보이게 해 더 있다는 걸 알림 */}
+            <ul role="listbox" aria-label="여행 목록" className="max-h-[232px] overflow-y-auto">
+              {upcoming.map((t) => (
+                <li key={t.id}>
+                  <button role="option" aria-selected={t.id === trip.id} onClick={() => pick(t.id)} className="flex h-16 w-full items-center gap-3 px-4 text-left">
+                    <span className="min-w-0 flex-1">
+                      <span className="t-body-m flex items-center gap-2" style={{ fontWeight: t.id === trip.id ? 700 : 500 }}>
+                        {/* 그 여행의 캐리어 색 (점 10) */}
+                        <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ background: t.suitcase.color, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)' }} />
+                        <span className="truncate">{t.name}</span>
+                      </span>
+                      <span className="t-cap" style={{ color: C.ter }}>
+                        {t.city} · {shortRange(t.start, t.end)}
+                      </span>
+                    </span>
+                    {t.id === trip.id && <Check className="size-5 shrink-0" />}
+                  </button>
+                </li>
+              ))}
+              {!upcoming.length && (
+                <li className="t-label px-4 py-3" style={{ color: C.ter }}>
+                  다가오는 여행이 없어요
+                </li>
+              )}
+            </ul>
+            <div className="mx-4 my-1 h-px" style={{ background: C.line }} />
+            {past.length > 0 && (
+              <button
+                onClick={() => {
+                  onClose()
+                  setTab('carry')
+                }}
+                className="t-body-m flex h-12 w-full items-center justify-between px-4"
+              >
+                <span>
+                  지난 여행{' '}
+                  <span className="tabular" style={{ color: C.ter }}>
+                    {past.length}개
+                  </span>
+                </span>
+                <span className="t-cap flex items-center gap-1" style={{ color: C.ter }}>
+                  캐리어에서 보기 <ChevronRight className="size-4" strokeWidth={1.8} />
+                </span>
+              </button>
+            )}
             <button
               onClick={() => {
-                setTripId(t.id)
                 onClose()
+                openO({ type: 'create' })
               }}
-              className="flex h-16 w-full items-center justify-between rounded-2xl px-4 text-left"
-              style={{ background: t.id === trip.id ? C.line : C.bg }}
+              className="t-body-m flex h-12 w-full items-center gap-2 px-4 font-semibold"
             >
-              <span>
-                <span className="t-body-m block font-semibold">{t.name}</span>
-                <span className="t-cap" style={{ color: C.ter }}>
-                  {t.city} · {shortRange(t.start, t.end)}
-                </span>
-              </span>
-              {t.id === trip.id && <Check className="size-5" />}
+              <Plus className="size-5" strokeWidth={1.8} /> 새 여행 만들기
             </button>
-          </li>
-        ))}
-      </ul>
-      <PillButton
-        className="mt-4"
-        onClick={() => {
-          onClose()
-          openO({ type: 'create' })
-        }}
-      >
-        새 여행 만들기
-      </PillButton>
-    </Sheet2>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
   )
 }
 
