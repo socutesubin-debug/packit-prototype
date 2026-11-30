@@ -12,6 +12,9 @@ import { TalkCard } from './TalkCard'
 
 const PRI_LABEL: Record<Priority, string> = { must: '꼭 살래', maybe: '고민', skip: '안 살래' }
 
+/** 감도 비교용: ?look=v2 — 10장 감도 기준(물건이 주인공 · 큰 숫자 · 검은 알약 하나)을 적용한 안 */
+const LOOK2 = typeof location !== 'undefined' && new URLSearchParams(location.search).get('look') === 'v2'
+
 const HERO: Record<string, string> = { p1: tokyoHero }
 
 export const MOOD: Record<Review['mood'], { label: string; color: string; up: boolean }> = {
@@ -37,18 +40,26 @@ export function Product2({ id, z }: { id: string; z: number }) {
   return (
     <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: '#fff' }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="relative mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)]">
-        {/* 상단 사진 364 */}
-        <div className="relative h-[364px] bg-white">
+        {/* 상단 사진 364 — v2: 연한 회색 위에 물건이 크게, 살짝 기울어 아래 판으로 걸쳐 나옴 */}
+        <div className={cn('relative h-[364px]', LOOK2 ? 'z-[1]' : 'bg-white')} style={LOOK2 ? { background: C.bg } : undefined}>
           <header className="absolute inset-x-0 top-0 z-10 flex h-[60px] items-center justify-between px-5">
             <BackButton onClick={close} />
             <IconBtn label="공유" onClick={() => notify('링크를 복사했어요')} className="-mr-2">
               <Share2 className="size-6" strokeWidth={1.6} />
             </IconBtn>
           </header>
-          <div className="grid h-full place-items-center pt-10">{hero ? <img src={hero} alt="" className="h-[300px] w-auto object-contain" /> : <ProductImg p={p} className="max-h-[240px] max-w-[260px]" />}</div>
+          {LOOK2 ? (
+            <div className="pointer-events-none absolute inset-x-0 top-[56px] flex h-[300px] justify-center">
+              <motion.div initial={{ y: 24, rotate: 0, opacity: 0 }} animate={{ y: 0, rotate: -4, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.12 }} className="relative flex h-full items-end">
+                {hero ? <img src={hero} alt="" className="h-[280px] w-auto object-contain drop-shadow-[0_24px_24px_rgba(0,0,0,0.12)]" /> : <ProductImg p={p} className="max-h-[272px] max-w-[260px] drop-shadow-[0_24px_24px_rgba(0,0,0,0.12)]" />}
+              </motion.div>
+            </div>
+          ) : (
+            <div className="grid h-full place-items-center pt-10">{hero ? <img src={hero} alt="" className="h-[300px] w-auto object-contain" /> : <ProductImg p={p} className="max-h-[240px] max-w-[260px]" />}</div>
+          )}
         </div>
 
-        <div className="relative -mt-4 rounded-t-[32px] px-5 pt-8 pb-[calc(108px+env(safe-area-inset-bottom))]" style={{ background: C.bg }}>
+        <div className={cn('relative rounded-t-[32px] px-5 pb-[calc(108px+env(safe-area-inset-bottom))]', LOOK2 ? '-mt-8 pt-12' : '-mt-4 pt-8')} style={{ background: LOOK2 ? '#fff' : C.bg }}>
           <div className="flex min-h-9 items-center justify-between gap-3">
             <span className="t-label" style={{ color: C.ter }}>
               {p.brand}
@@ -92,7 +103,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
               </AnimatePresence>
             </div>
           </div>
-          <h1 className="t-h3 mt-1" style={{ fontWeight: 700 }}>
+          <h1 className={cn('mt-1', LOOK2 ? 't-h2' : 't-h3')} style={{ fontWeight: 700 }}>
             {p.name}
           </h1>
           <p className="t-label mt-2 flex items-center gap-1" style={{ color: C.sub, fontWeight: 400 }}>
@@ -104,10 +115,19 @@ export function Product2({ id, z }: { id: string; z: number }) {
             {p.ja}
           </p>
 
-          <div className="mt-6 grid grid-cols-2 gap-4">
-            <PriceBox label="현지 가격" value={yenStr(p.price)} />
-            <PriceBox label="원화로" value={wonStr(p.price, rate)} />
-          </div>
+          {LOOK2 ? (
+            <div className="mt-6 flex items-baseline gap-3">
+              <span className="text-[40px] leading-[48px] font-bold tracking-[-0.04em] tabular">{yenStr(p.price)}</span>
+              <span className="t-body-m tabular" style={{ color: C.sub }}>
+                {wonStr(p.price, rate)}
+              </span>
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-2 gap-4">
+              <PriceBox label="현지 가격" value={yenStr(p.price)} />
+              <PriceBox label="원화로" value={wonStr(p.price, rate)} />
+            </div>
+          )}
           <div className="t-cap mt-3 flex items-center justify-between" style={{ color: C.ter }}>
             <span>환율 기준 100엔 = {rate}원</span>
             <button onClick={() => notify('환율은 매일 아침 자동으로 바뀌어요')} className="hit flex items-center gap-1" style={{ color: C.sub }}>
@@ -124,7 +144,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
             </button>
           )}
 
-          <textarea value={p.memo} onChange={(e) => update(p.id, { memo: e.target.value })} placeholder="메모를 남겨보세요." rows={1} className="t-body-m field-sizing-content mt-6 min-h-[52px] w-full resize-none rounded-xl bg-white px-5 py-4 outline-none placeholder:text-[#737370]" style={{ fontWeight: 400 }} />
+          <textarea value={p.memo} onChange={(e) => update(p.id, { memo: e.target.value })} placeholder="메모를 남겨보세요." rows={1} className="t-body-m field-sizing-content mt-6 min-h-[52px] w-full resize-none rounded-2xl px-5 py-4 outline-none placeholder:text-[#737370]" style={{ fontWeight: 400, background: LOOK2 ? C.bg : '#fff' }} />
 
           {/* 후기 제목은 글자만, 전체 보기는 아래 버튼 하나로 */}
           <h2 className="t-body-m mt-8 font-semibold">
@@ -133,7 +153,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
           {p.reviews.length ? (
             <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
               {p.reviews.map((r, i) => (
-                <div key={i} className="w-[226px] shrink-0 rounded-xl bg-white p-4">
+                <div key={i} className="w-[226px] shrink-0 rounded-2xl p-4" style={{ background: LOOK2 ? C.bg : '#fff' }}>
                   <div className="t-cap flex items-center gap-2" style={{ color: C.ter }}>
                     <span className="flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 whitespace-nowrap" style={{ borderColor: C.line, color: C.sub }}>
                       <MoodIcon mood={r.mood} className="size-3.5" />
@@ -162,9 +182,9 @@ export function Product2({ id, z }: { id: string; z: number }) {
         </div>
 
         {/* 하단 바 */}
-        <div className="fixed inset-x-0 bottom-0 z-10 bg-white shadow-[inset_0_1px_0_#EDEDED]">
+        <div className={cn('fixed inset-x-0 bottom-0 z-10', LOOK2 ? '' : 'bg-white shadow-[inset_0_1px_0_#EDEDED]')} style={LOOK2 ? { background: 'linear-gradient(to top, #fff 72%, rgba(255,255,255,0))' } : undefined}>
           <div className="mx-auto flex max-w-[480px] items-center gap-2 px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
-            <button onClick={() => setLang(true)} className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-lg font-semibold" style={{ background: C.line, color: C.ink }}>
+            <button onClick={() => setLang(true)} className={cn('t-body-l flex h-12 flex-1 items-center justify-center gap-2 font-semibold', LOOK2 ? 'rounded-full bg-white' : 'rounded-lg')} style={LOOK2 ? { color: C.ink, boxShadow: `inset 0 0 0 1px ${C.g4}` } : { background: C.line, color: C.ink }}>
               <MessageSquareText className="size-5" strokeWidth={1.6} /> 현지어 카드
             </button>
             <button
@@ -175,7 +195,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
               }}
               aria-pressed={p.purchased}
               aria-label={p.purchased ? '구매 완료 · 누르면 구매 취소' : '샀어요'}
-              className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-lg transition"
+              className={cn('t-body-l flex h-12 flex-1 items-center justify-center gap-2 transition', LOOK2 ? 'rounded-full' : 'rounded-lg')}
               style={p.purchased ? { background: C.soft, color: C.ink } : { background: C.btn, color: '#fff' }}
             >
               {p.purchased ? <Check className="size-5" strokeWidth={2} /> : <Luggage className="size-5" strokeWidth={1.6} />}
