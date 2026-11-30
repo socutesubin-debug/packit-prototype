@@ -1,6 +1,6 @@
-import { motion } from 'motion/react'
-import { ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { Check, ChevronDown, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -20,13 +20,8 @@ const TILE_URL = `${import.meta.env.BASE_URL}tiles/{z}/{x}/{y}.png`
 /** 좌표가 없는 발견(내가 올린 글)은 x/y를 시부야 화면 범위에 맞춰 둔다 */
 const findLatLng = (f: Find): [number, number] => (f.lat != null && f.lng != null ? [f.lat, f.lng] : [35.665 - (f.y / 100) * 0.012, 139.692 + (f.x / 100) * 0.016])
 
-const hoursLabel = (h: string) => {
-  const m = h.match(/(\d+):(\d+) - (\d+):(\d+)/)
-  if (!m) return h
-  const f = (H: number, M: string) => `${H < 12 ? '오전' : '오후'} ${pad(H <= 12 ? H : H - 12)}:${M}`
-  return `${f(Number(m[1]), m[2])}~${f(Number(m[3]), m[4])}`
-}
-const pad = (n: number) => String(n).padStart(2, '0')
+/** 영업시간은 지도 카드('22:30까지')와 같은 24시간 표기로 (11/30) */
+const hoursLabel = (h: string) => h.replace(' - ', '~')
 
 const meIcon = L.divIcon({
   className: '',
@@ -255,11 +250,14 @@ function StoreCard({ s }: { s: Store }) {
 /* ───────── 매장 상세 ───────── */
 export function Store2({ id, z }: { id: string; z: number }) {
   const { close, tripProducts, open, notify, update } = useApp()
+  const [showBought, setShowBought] = useState(false)
   const s = STORES.find((x) => x.id === id)
   if (!s) return null
   const here = tripProducts.filter((p) => p.storeIds.includes(s.id))
   const must = here.filter((p) => p.priority === 'must')
-  const maybe = here.filter((p) => p.priority === 'maybe')
+  const mustLeft = must.filter((p) => !p.purchased)
+  const maybeLeft = here.filter((p) => p.priority === 'maybe' && !p.purchased)
+  const bought = here.filter((p) => p.purchased && (p.priority === 'must' || p.priority === 'maybe'))
   const nearby = STORES.filter((x) => x.id !== s.id).slice(0, 2)
   const buy = (p: Product) => {
     update(p.id, { purchased: !p.purchased })
@@ -301,8 +299,29 @@ export function Store2({ id, z }: { id: string; z: number }) {
             </p>
           </div>
 
-          <StoreSection title="이 곳에서 찾을 상품" list={must} empty="이 매장에서 살 수 있는 '꼭 살래' 상품이 없어요" onToggle={(p) => buy(p)} onOpen={(p) => open({ type: 'product', id: p.id })} />
-          {!!maybe.length && <StoreSection title="고민 중인 상품" list={maybe} onToggle={(p) => buy(p)} onOpen={(p) => open({ type: 'product', id: p.id })} />}
+          {/* 지도 핀 ♡ 숫자와 같은 기준: 아직 안 산 꼭 살래 */}
+          <StoreSection
+            title={
+              <span className="flex items-center gap-1">
+                <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />
+                {mustLeft.length ? `남은 꼭 살래 ${mustLeft.length}개` : '꼭 살래'}
+              </span>
+            }
+            list={mustLeft}
+            empty={must.length ? '이 매장의 꼭 살래를 다 샀어요' : "이 매장에서 살 수 있는 '꼭 살래' 상품이 없어요"}
+            onToggle={(p) => buy(p)}
+            onOpen={(p) => open({ type: 'product', id: p.id })}
+          />
+          {!!maybeLeft.length && <StoreSection title={`고민 중인 상품 ${maybeLeft.length}개`} list={maybeLeft} onToggle={(p) => buy(p)} onOpen={(p) => open({ type: 'product', id: p.id })} />}
+          {!!bought.length && (
+            <section className="mt-6">
+              <button onClick={() => setShowBought((v) => !v)} aria-expanded={showBought} className="t-label flex h-11 w-full items-center gap-1 px-2" style={{ color: C.sub }}>
+                여기서 산 상품 {bought.length}개
+                <ChevronDown className="size-4 transition" strokeWidth={1.6} style={{ rotate: showBought ? '180deg' : '0deg' }} />
+              </button>
+              {showBought && <StoreSection list={bought} onToggle={(p) => buy(p)} onOpen={(p) => open({ type: 'product', id: p.id })} dim />}
+            </section>
+          )}
 
           <h2 className="t-body-m mt-8 px-2 font-semibold">같이 들리기 좋은 근처 가게</h2>
           <ul className="mt-3 flex flex-col gap-2">
@@ -324,7 +343,7 @@ export function Store2({ id, z }: { id: string; z: number }) {
         </div>
         <div className="fixed inset-x-0 bottom-0 z-10">
           <div className="mx-auto max-w-[480px] px-5 pt-4 pb-[max(34px,env(safe-area-inset-bottom))]" style={{ background: `linear-gradient(to top, ${C.bg} 76%, transparent)` }}>
-            <PillButton dark={false} onClick={() => notify(`${s.name}까지 도보 ${Math.max(1, Math.round(s.distance / 80))}분이에요`)}>
+            <PillButton onClick={() => notify(`${s.name}까지 도보 ${Math.max(1, Math.round(s.distance / 80))}분이에요`)}>
               길 찾기
             </PillButton>
           </div>
@@ -334,27 +353,35 @@ export function Store2({ id, z }: { id: string; z: number }) {
   )
 }
 
-function StoreSection({ title, list, empty, onToggle, onOpen }: { title: string; list: Product[]; empty?: string; onToggle: (p: Product) => void; onOpen: (p: Product) => void }) {
+function StoreSection({ title, list, empty, onToggle, onOpen, dim }: { title?: ReactNode; list: Product[]; empty?: string; onToggle: (p: Product) => void; onOpen: (p: Product) => void; dim?: boolean }) {
   return (
-    <section className="mt-8">
-      <h2 className="t-body-m px-2 font-semibold">{title}</h2>
-      <ul className="mt-3 flex flex-col gap-2">
-        {list.map((p) => (
-          <li key={p.id} className="flex h-[92px] items-center gap-4 rounded-2xl bg-white pr-3 pl-4">
-            <button onClick={() => onOpen(p)} className="flex min-w-0 flex-1 items-center gap-6 text-left">
-              <span className="grid size-[72px] shrink-0 place-items-center">
-                <ProductImg p={p} className="max-h-[72px] max-w-[72px]" />
-              </span>
-              <span className="min-w-0">
-                <span className="t-label line-clamp-2">{p.name}</span>
-                <Price yen={p.price} size="s" className="mt-1" />
-              </span>
-            </button>
-            <button role="checkbox" aria-checked={p.purchased} aria-label={`${p.name} 샀어요`} onClick={() => onToggle(p)} className="hit grid size-6 shrink-0 place-items-center rounded-full transition" style={{ background: p.purchased ? C.btn : C.g4 }}>
-              {p.purchased && <span className="block size-2 rounded-full bg-white" />}
-            </button>
-          </li>
-        ))}
+    <section className={title ? 'mt-8' : 'mt-1'}>
+      {title && <h2 className="t-body-m px-2 font-semibold">{title}</h2>}
+      <ul className={cn('flex flex-col gap-2', title && 'mt-3')}>
+        <AnimatePresence initial={false}>
+          {list.map((p) => (
+            <motion.li key={p.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0 }} transition={MOTION.standard} className="flex h-[92px] items-center gap-4 overflow-hidden rounded-2xl bg-white pr-4 pl-4">
+              <button onClick={() => onOpen(p)} className={cn('flex min-w-0 flex-1 items-center gap-6 text-left', dim && 'opacity-50')}>
+                <span className="grid size-[72px] shrink-0 place-items-center">
+                  <ProductImg p={p} className="max-h-[72px] max-w-[72px]" />
+                </span>
+                <span className="min-w-0">
+                  <span className={cn('t-label line-clamp-2', dim && 'line-through')}>{p.name}</span>
+                  <Price yen={p.price} size="s" className="mt-1" />
+                </span>
+              </button>
+              {/* 구매 체크: 네모 체크 상자 + '샀어요' 글자 (라디오처럼 보이지 않게) */}
+              <button role="checkbox" aria-checked={p.purchased} aria-label={`${p.name} 샀어요`} onClick={() => onToggle(p)} className="hit flex shrink-0 flex-col items-center gap-1">
+                <span className="grid size-6 place-items-center rounded-[6px] transition" style={p.purchased ? { background: C.btn } : { boxShadow: `inset 0 0 0 2px ${C.g4}` }}>
+                  {p.purchased && <Check className="size-4 text-white" strokeWidth={2.4} />}
+                </span>
+                <span className="t-cap2" style={{ color: p.purchased ? C.ink : C.ter }}>
+                  샀어요
+                </span>
+              </button>
+            </motion.li>
+          ))}
+        </AnimatePresence>
         {!list.length && empty && (
           <li className="t-label px-2 py-4" style={{ color: C.ter }}>
             {empty}
