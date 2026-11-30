@@ -228,3 +228,8 @@
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
 }
+
+/* 스켈레톤 빛 지나가기 (Layro preetsuthar17 Skeleton 참고) — 1.6s, 움직임 줄이기 설정이면 멈춤 */
+.pk-skel::after { content: ''; position: absolute; inset: 0; translate: -100% 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .6), transparent); animation: pkShimmer 1.6s ease-in-out infinite; }
+@keyframes pkShimmer { to { translate: 100% 0; } }
+@media (prefers-reduced-motion: reduce) { .pk-skel::after { animation: none; } }

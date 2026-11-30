@@ -1,6 +1,6 @@
 import { ChevronLeft, Compass, House, Luggage, Map as MapIcon, Plus, Search, Sticker, X } from 'lucide-react'
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { ProductArt } from '@/components/art/ProductArt'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
 import { useApp, type Tab } from '@/lib/store'
@@ -84,7 +84,7 @@ export function PillButton({ className, disabled, dark = true, ...p }: React.But
   )
 }
 
-export function IconBtn({ label, onClick, children, className, style }: { label: string; onClick?: () => void; children: ReactNode; className?: string; style?: React.CSSProperties }) {
+export function IconBtn({ label, onClick, children, className, style }: { label: string; onClick?: () => void; children: ReactNode; className?: string; style?: CSSProperties }) {
   return (
     <button aria-label={label} title={label} onClick={onClick} className={cn('grid size-11 shrink-0 place-items-center rounded-full transition active:scale-95', className)} style={style}>
       {children}
@@ -249,4 +249,31 @@ export function SectionHead({ children, className }: { children: ReactNode; clas
       <h2 className="t-label font-semibold">{children}</h2>
     </div>
   )
+}
+
+
+/**
+ * 세그먼트 탭 — preetsuthar17 Tabs(Layro, MIT)의 '미끄러지는 표시'만 가져와 Packit 규격으로 다시 씀.
+ * 바깥 44 · 안쪽 36 · 표시가 0.25s(MOTION.standard)로 옮겨 감. 색은 기존 토큰(C.line) 그대로.
+ */
+export function SegTabs<T extends string>({ items, value, onChange, fill, className, label }: { items: { v: T; label: ReactNode }[]; value: T; onChange: (v: T) => void; fill?: boolean; className?: string; label?: string }) {
+  const id = useId()
+  return (
+    <div className={cn('flex h-11 gap-1 rounded-full bg-white p-1', fill && 'w-full', className)} role="tablist" aria-label={label}>
+      {items.map((it) => {
+        const on = it.v === value
+        return (
+          <button key={it.v} role="tab" aria-selected={on} onClick={() => onChange(it.v)} className={cn('hit t-label relative h-9 rounded-full font-semibold', fill ? 'flex-1' : 'w-[60px]')} style={{ color: on ? C.ink : C.sub, transition: 'color .15s' }}>
+            {on && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-full" style={{ background: C.line }} transition={MOTION.standard} />}
+            <span className="relative">{it.label}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** 스켈레톤 — preetsuthar17 Skeleton(Layro, MIT)의 빛 지나가기(shimmer)만 옮김. 모서리·크기는 쓰는 곳에서 정함 */
+export function Skeleton({ className, style }: { className?: string; style?: CSSProperties }) {
+  return <span aria-hidden className={cn('pk-skel relative block overflow-hidden', className)} style={{ background: C.line, ...style }} />
 }

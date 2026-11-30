@@ -8,7 +8,8 @@ import { cn, toWon, won } from '@/lib/utils'
 import { ShibuyaMap } from '@/screens/MapScreen'
 import { ListCard } from './Home2'
 import { FindImage } from './Magazine2'
-import { Avatar, BackButton, C, IconBtn, PillButton, ProductImg, SectionHead, yenStr, MOTION } from './ui'
+import { Avatar, BackButton, C, IconBtn, PillButton, ProductImg, SectionHead, yenStr, MOTION, SegTabs } from './ui'
+import { NumberFlow } from './kit/NumberFlow'
 
 /*
  * 예전 디자인으로 남아 있던 화면 6개를 시안2 규칙으로 옮긴 것.
@@ -537,7 +538,9 @@ export function Benefits2({ z }: { z: number }) {
               <p className="t-label" style={{ color: C.ter, fontWeight: 400 }}>
                 보유 포인트
               </p>
-              <p className="t-h1 mt-1 tabular">{points.toLocaleString('ko-KR')}P</p>
+              <p className="t-h1 mt-1 tabular">
+                <NumberFlow value={points} suffix="P" locales="ko-KR" />
+              </p>
             </div>
             <span className="t-cap inline-flex h-8 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.soft }}>
               <Trophy className="size-4" strokeWidth={1.6} /> {lv.name}
@@ -707,7 +710,9 @@ export function Plan2({ z }: { z: number }) {
               <p className="t-label" style={{ color: C.ter, fontWeight: 400 }}>
                 꼭 살래 예상 합계
               </p>
-              <p className="t-h1 mt-1 tabular">{yenStr(mustYen)}</p>
+              <p className="t-h1 mt-1 tabular">
+                <NumberFlow value={mustYen} prefix="¥" locales="ko-KR" />
+              </p>
               <p className="t-cap tabular" style={{ color: C.ter }}>
                 약 {won(mustWon)}
               </p>
@@ -734,13 +739,7 @@ export function Plan2({ z }: { z: number }) {
         </section>
 
         {/* 꼭 살래 · 고민 · 안 살래 — 캐리어 꾸미기의 겉면/내부 토글과 같은 모양 */}
-        <div className="mt-8 flex h-11 gap-1 rounded-full bg-white p-1" role="tablist">
-          {COLS.map((c) => (
-            <button key={c.v} role="tab" aria-selected={tab === c.v} onClick={() => setTab(c.v)} className={cn('hit t-label h-9 flex-1 rounded-full font-semibold transition')} style={{ background: tab === c.v ? C.line : 'transparent', color: tab === c.v ? C.ink : C.sub }}>
-              {c.label} {by(c.v).length}
-            </button>
-          ))}
-        </div>
+        <SegTabs fill className="mt-8" label="구매 결정" items={COLS.map((c) => ({ v: c.v, label: `${c.label} ${by(c.v).length}` }))} value={tab} onChange={setTab} />
         {items.length ? (
           <ul className="mt-4 flex flex-col gap-2">
             {items.map((p) => (

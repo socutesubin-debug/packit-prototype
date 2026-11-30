@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Category, Priority, Product } from '@/lib/types'
 import { cn, shortRange } from '@/lib/utils'
-import { C, Chip2, IconBtn, PillButton, PointBadge, Price, ProductImg, Screen, SearchCircle, Sheet2, yenStr, wonStr } from './ui'
+import { C, Chip2, IconBtn, PillButton, PointBadge, Price, ProductImg, Screen, SearchCircle, Sheet2, yenStr, wonStr, Skeleton } from './ui'
 
 const CATS: Category[] = ['뷰티', '식품', '의약품', '의류', '잡화']
 const SORTS = ['우선순위 순', '최근 담은 순', '여행자 인기순', '가격 높은 순', '가격 낮은 순'] as const
@@ -360,6 +360,16 @@ export function Analyze2() {
                 <Price yen={p.price} size="s" className="mt-1" />
               </span>
             </motion.li>
+          ))}
+          {/* 아직 못 찾은 자리: 스켈레톤(최대 3칸) */}
+          {Array.from({ length: Math.min(3, results.length - shown) }, (_, k) => (
+            <li key={`sk${k}`} aria-hidden className="flex h-[96px] items-center gap-6 rounded-2xl bg-white pr-5 pl-4">
+              <Skeleton className="size-[72px] shrink-0 rounded-xl" />
+              <span className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-4 w-4/5 rounded-full" />
+                <Skeleton className="h-4 w-2/5 rounded-full" />
+              </span>
+            </li>
           ))}
         </ul>
         <div className="sticky bottom-0 mt-auto px-5 pt-4 pb-[max(34px,env(safe-area-inset-bottom))]" style={{ background: `linear-gradient(to top, ${C.bg} 76%, transparent)` }}>

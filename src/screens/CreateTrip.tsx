@@ -9,6 +9,7 @@ import { useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
 import { PillButton } from './Login'
 import { TripRangeCalendar, rangeLabel } from '@/v2/TripRangeCalendar'
+import { NumberFlow } from '@/v2/kit/NumberFlow'
 import { Sheet2 } from '@/v2/ui'
 
 /*
@@ -242,8 +243,12 @@ const MAX = 9999 // 만원
 function BudgetSheet({ open, value, onClose, onSave }: { open: boolean; value: number; onClose: () => void; onSave: (v: number) => void }) {
   const { rate } = useApp()
   const [draft, setDraft] = useState(value)
+  const [editing, setEditing] = useState(false)
   useEffect(() => {
-    if (open) setDraft(value)
+    if (open) {
+      setDraft(value)
+      setEditing(false)
+    }
   }, [open, value])
   const yen = Math.round((draft * 10000 * 100) / rate / 100) * 100
   const save = (v: number) => {
@@ -255,17 +260,25 @@ function BudgetSheet({ open, value, onClose, onSave }: { open: boolean; value: n
       <p className="t-label -mt-4" style={{ color: C.sub, fontWeight: 400 }}>
         이번 여행에서 쇼핑에 쓸 금액이에요. 나중에 바꿀 수 있어요.
       </p>
-      {/* 큰 숫자: 직접 입력도 가능 */}
-      <label className="mt-6 flex items-baseline gap-1">
-        <input
-          inputMode="numeric"
-          aria-label="쇼핑 예산(만원)"
-          value={draft ? draft.toLocaleString('ko-KR') : ''}
-          placeholder="0"
-          onChange={(e) => setDraft(Math.min(MAX, Number(e.target.value.replace(/[^0-9]/g, '')) || 0))}
-          className="min-w-0 bg-transparent text-[40px] leading-[48px] font-bold tracking-[-0.03em] tabular outline-none placeholder:text-[#C7C7CC]"
-          style={{ width: `${Math.max(1, (draft ? draft.toLocaleString('ko-KR') : '0').length) * 0.62 + 0.2}em` }}
-        />
+      {/* 큰 숫자: 버튼으로 더하면 숫자가 굴러가고(Number Flow), 누르면 직접 입력 */}
+      <label className="mt-6 flex h-12 items-baseline gap-1">
+        {editing ? (
+          <input
+            autoFocus
+            inputMode="numeric"
+            aria-label="쇼핑 예산(만원)"
+            value={draft ? draft.toLocaleString('ko-KR') : ''}
+            placeholder="0"
+            onBlur={() => setEditing(false)}
+            onChange={(e) => setDraft(Math.min(MAX, Number(e.target.value.replace(/[^0-9]/g, '')) || 0))}
+            className="min-w-0 bg-transparent text-[40px] leading-[48px] font-bold tracking-[-0.03em] tabular outline-none placeholder:text-[#C7C7CC]"
+            style={{ width: `${Math.max(1, (draft ? draft.toLocaleString('ko-KR') : '0').length) * 0.62 + 0.2}em` }}
+          />
+        ) : (
+          <button type="button" aria-label={`쇼핑 예산 ${draft}만원, 눌러서 직접 입력`} onClick={() => setEditing(true)} className="min-w-11 text-left text-[40px] leading-[48px] font-bold tracking-[-0.03em] tabular" style={{ color: draft ? C.ink : '#C7C7CC' }}>
+            <NumberFlow value={draft} locales="ko-KR" />
+          </button>
+        )}
         <span className="t-h3" style={{ fontWeight: 700 }}>
           만원
         </span>

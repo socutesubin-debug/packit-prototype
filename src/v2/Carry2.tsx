@@ -8,7 +8,7 @@ import type { Product, Review, StickerKind } from '@/lib/types'
 import { cn, shortRange, uid } from '@/lib/utils'
 import { TintedCarrier } from '@/screens/CreateTrip'
 import { MOOD, MoodIcon } from './Product2'
-import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION, CenterCard } from './ui'
+import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION, CenterCard, SegTabs } from './ui'
 
 const tintOf = (hex: string) => SUITCASE_COLORS.find((c) => c.value.toLowerCase() === hex.toLowerCase())?.tint ?? null
 
@@ -76,13 +76,7 @@ export function CarryDetail2({ tripId, z }: { tripId: string; z: number }) {
           </IconBtn>
         </header>
         <div className="mt-4 flex justify-center">
-          <div className="flex h-11 gap-1 rounded-full bg-white p-1" role="tablist">
-            {(['out', 'in'] as const).map((k) => (
-              <button key={k} role="tab" aria-selected={side === k} onClick={() => setSide(k)} className="hit t-label h-9 w-[60px] rounded-full font-semibold transition" style={{ background: side === k ? C.line : 'transparent' }}>
-                {k === 'out' ? '겉면' : '내부'}
-              </button>
-            ))}
-          </div>
+          <SegTabs label="캐리어 면" items={[{ v: 'out', label: '겉면' }, { v: 'in', label: '내부' }]} value={side} onChange={setSide} />
         </div>
         {side === 'out' ? <Outside tripId={t.id} /> : <Inside tripId={t.id} />}
       </div>

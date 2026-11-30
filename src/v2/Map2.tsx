@@ -98,6 +98,9 @@ export function MiniMap({ f, className }: { f: Find; className?: string }) {
   )
 }
 
+/** 지도 카드 비교용: ?mapcard=photo 이면 사진 위 카드(트리플식), 아니면 지금 카드 */
+const PHOTO_CARD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapcard') === 'photo'
+
 export function Map2() {
   const { finds, open, mapFocus, setMapFocus, notify } = useApp()
   const [showFinds, setShowFinds] = useState(true)
@@ -170,12 +173,12 @@ export function Map2() {
       </div>
 
       {/* 지도 출처 표기 */}
-      <p className="t-cap2 absolute left-5 z-[10] bottom-[calc(262px+env(safe-area-inset-bottom))] rounded-full bg-white/80 px-2" style={{ color: C.sub }}>
+      <p className={`t-cap2 absolute left-5 z-[10] ${PHOTO_CARD ? 'bottom-[calc(352px+env(safe-area-inset-bottom))]' : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
         <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
       </p>
 
       {/* 내 위치로 */}
-      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className="absolute right-6 z-[10] bottom-[calc(262px+env(safe-area-inset-bottom))] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] ${PHOTO_CARD ? 'bottom-[calc(352px+env(safe-area-inset-bottom))]' : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
         <Crosshair className="size-6" strokeWidth={1.6} />
       </IconBtn>
 
@@ -184,13 +187,13 @@ export function Map2() {
         ref={rail}
         className="no-scrollbar absolute inset-x-0 z-[10] bottom-[calc(112px+env(safe-area-inset-bottom))] flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5"
         onScroll={(e) => {
-          const w = (e.currentTarget.firstElementChild as HTMLElement | null)?.offsetWidth ?? 342
+          const w = (e.currentTarget.firstElementChild as HTMLElement | null)?.offsetWidth ?? (PHOTO_CARD ? 200 : 342)
           const i = Math.round(e.currentTarget.scrollLeft / (w + 8))
           if (stores[i] && stores[i].id !== sel) go(stores[i].id, false)
         }}
       >
         {stores.map((s) => (
-          <StoreCard key={s.id} s={s} />
+          PHOTO_CARD ? <StorePhotoCard key={s.id} s={s} /> : <StoreCard key={s.id} s={s} />
         ))}
       </div>
     </div>
@@ -241,6 +244,32 @@ function StoreCard({ s }: { s: Store }) {
         </button>
       </div>
     </div>
+  )
+}
+
+/**
+ * 비교안 — 트리플식 사진 위 카드. 폭 200 · 사진 4:3(200×150) · 이름 16/600 · 정보 14 회색.
+ * 종류 칩은 사진 위 왼쪽 위에 얹어 높이를 아낌(총 230). 카드 전체를 누르면 상세로.
+ */
+function StorePhotoCard({ s }: { s: Store }) {
+  const { open } = useApp()
+  return (
+    <button onClick={() => open({ type: 'store', id: s.id })} className="w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white text-left shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+      <span className="relative block h-[150px] w-full">
+        <StoreThumb s={s} big className="size-full" />
+        <span className="t-cap2 absolute top-2 left-2 flex h-6 items-center rounded-full bg-white/90 px-2 font-semibold" style={{ color: C.ink }}>
+          {s.kind}
+        </span>
+      </span>
+      <span className="block p-4">
+        <span className="block truncate text-[16px] leading-6 font-semibold">{s.name}</span>
+        <span className="mt-1 flex h-5 gap-2 text-[14px] leading-5" style={{ color: C.sub }}>
+          <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
+          <span>{s.distance}m</span>
+          <span className="tabular">{s.hours.split(' - ')[1]}까지</span>
+        </span>
+      </span>
+    </button>
   )
 }
 
