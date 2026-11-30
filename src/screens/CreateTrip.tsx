@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { Check, ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import carrierImg from '@/assets/onb/carrier.png'
 import tokyoImg from '@/assets/onb/city-tokyo.jpg'
 import osakaImg from '@/assets/onb/cities/osaka.jpg'
@@ -18,12 +18,14 @@ import { PillButton } from './LoginButton'
 import { TripRangeCalendar, rangeLabel } from '@/v2/TripRangeCalendar'
 import { NumberFlow } from '@/v2/kit/NumberFlow'
 import { MOTION, Sheet2 } from '@/v2/ui'
-import { Carrier3D } from '@/v2/Carrier3D'
 
 /*
  * 피그마 시안2 · 여행 생성 1~3 (480:3376 / 480:3377 / 480:3378)
  * 홀수 값은 전부 짝수로 맞춤: 이미지 92×75→92×76, 간격 3→4 · 9→8 · 17→16, 아이콘 19·21→20, 13px→14px
  */
+
+/** 3D 캐리어는 Three.js가 커서 필요할 때만 불러옴 */
+const Carrier3D = lazy(() => import('@/v2/Carrier3D').then((m) => ({ default: m.Carrier3D })))
 
 const C = {
   bg: '#FAFAFA',
@@ -395,7 +397,9 @@ function StepCarrier({ idx, setIdx }: { idx: number; setIdx: (i: number) => void
           캐리어를 선택해보세요!
         </h1>
         {/* 3D 캐리어(코드로 만든 3D): 끌어서 돌리기, 색을 고르면 그 자리에서 바뀌며 통 튐 — Nike By You·Veldt처럼 물건 하나 크게 + 아래 색 한 줄 */}
-        <Carrier3D color={cur.value} className="mx-auto mt-4 h-[420px] w-full max-w-[402px]" />
+        <Suspense fallback={<div className="mx-auto mt-4 h-[420px] w-full max-w-[402px]" />}>
+          <Carrier3D color={cur.value} className="mx-auto mt-4 h-[420px] w-full max-w-[402px]" />
+        </Suspense>
         <p className="t-cap -mt-2 text-center" style={{ color: C.ter }}>
           좌우로 끌어서 돌려 보세요
         </p>
