@@ -3,7 +3,14 @@ import { Check, ChevronLeft, ChevronRight, MapPin, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import carrierImg from '@/assets/onb/carrier.png'
 import tokyoImg from '@/assets/onb/city-tokyo.jpg'
-import { CityArt } from '@/components/art/Scenes'
+import osakaImg from '@/assets/onb/cities/osaka.jpg'
+import sapporoImg from '@/assets/onb/cities/sapporo.jpg'
+import okinawaImg from '@/assets/onb/cities/okinawa.jpg'
+import fukuokaImg from '@/assets/onb/cities/fukuoka.jpg'
+import bangkokImg from '@/assets/onb/cities/bangkok.jpg'
+import shanghaiImg from '@/assets/onb/cities/shanghai.jpg'
+import newyorkImg from '@/assets/onb/cities/newyork.jpg'
+import parisImg from '@/assets/onb/cities/paris.jpg'
 import { CITIES, REGIONS, SUITCASE_COLORS } from '@/lib/data'
 import { useApp } from '@/lib/store'
 import { cn } from '@/lib/utils'
@@ -102,14 +109,24 @@ export function CreateTrip({ first }: { first?: boolean }) {
 
 /* ───────── 1/3 여행지 선택 ───────── */
 
+/** 도시 사진 (Unsplash, 무료 사용 라이선스) */
+const CITY_IMG: Record<string, string> = { tokyo: tokyoImg, osaka: osakaImg, sapporo: sapporoImg, okinawa: okinawaImg, fukuoka: fukuokaImg, bangkok: bangkokImg, shanghai: shanghaiImg, newyork: newyorkImg, paris: parisImg }
+/** 검색창·지역 칩(11/30 확정): 흰 바탕 + 얇은 회색 테두리, 글자·돋보기 검정 */
+const SCH = { field: { background: '#fff', boxShadow: 'inset 0 0 0 1px #DCDCDA' }, chip: { background: '#fff', color: '#111111', boxShadow: 'inset 0 0 0 1px #DCDCDA' }, icon: '#111111' }
+/** 리스트형(지역 묶음·현지어)은 도시가 늘면 다시 보기 위해 ?city=list 로 남겨 둠 (11/30) */
+const CITY_V = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('city') : null
+const LOCAL: Record<string, string> = { tokyo: '東京', osaka: '大阪', sapporo: '札幌', okinawa: '沖縄', fukuoka: '福岡', bangkok: 'กรุงเทพฯ', shanghai: '上海', newyork: 'New York', paris: 'Paris' }
+
+/* 여행지 목록(11/30 확정): 사진 2열 카드 — Dribbble Headout 'Select a City' 벤치마킹 */
+
 function StepCity({ q, setQ, region, setRegion, cities, cityId, setCityId }: { q: string; setQ: (v: string) => void; region: string; setRegion: (v: string) => void; cities: typeof CITIES; cityId: string | null; setCityId: (v: string) => void }) {
   return (
     <div className="flex flex-1 flex-col">
       <h1 className="t-h2 px-5 pb-4">어디로 떠나시나요?</h1>
       <div className="px-5">
         {/* 검색 h40 */}
-        <label className="flex h-11 items-center gap-3 rounded-full bg-white px-4">
-          <Search className="size-5 shrink-0" style={{ color: C.gray }} strokeWidth={1.6} />
+        <label className="flex h-11 items-center gap-3 rounded-full px-4" style={SCH.field}>
+          <Search className="size-5 shrink-0" style={{ color: SCH.icon }} strokeWidth={1.6} />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="여행지를 검색해보세요" className="t-label min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
         </label>
       </div>
@@ -118,40 +135,89 @@ function StepCity({ q, setQ, region, setRegion, cities, cityId, setCityId }: { q
         {REGIONS.map((r) => {
           const on = region === r
           return (
-            <button key={r} onClick={() => setRegion(r)} aria-pressed={on} className="hit t-label h-9 shrink-0 rounded-full px-3 transition" style={on ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.gray }}>
+            <button key={r} onClick={() => setRegion(r)} aria-pressed={on} className="hit t-label h-9 shrink-0 rounded-full px-3 transition" style={on ? { background: C.btn, color: '#fff' } : SCH.chip}>
               {r}
             </button>
           )
         })}
       </div>
-      <ul className="mt-6 flex flex-col gap-4 px-5">
-        {cities.map((c) => {
-          const on = c.id === cityId
-          return (
-            <li key={c.id}>
-              <button onClick={() => setCityId(c.id)} aria-pressed={on} className={cn('flex w-full items-center justify-between rounded-2xl p-3 text-left transition', on && 'bg-white')}>
-                <span className="flex items-center gap-4">
-                  {c.id === 'tokyo' ? <img src={tokyoImg} alt="" className="h-[76px] w-[92px] shrink-0 rounded-lg object-cover" /> : <CityArt hue={c.hue} sky={c.sky} className="h-[76px] w-[92px] shrink-0 rounded-lg" />}
-                  <span className="flex flex-col gap-1">
-                    <span className="t-body-l">{c.name}</span>
-                    <span className="t-label" style={{ color: C.sub }}>
-                      {c.sub}
+      {/* 비교안 ?city=list: 리스트형 — 지역별 묶음 제목 > 도시 이름(현지어 함께) > 동네 순으로 위계 */}
+      {CITY_V === 'list' ? (
+        <div className="mt-6 flex flex-col gap-6 px-5 pb-4">
+          {REGIONS.filter((r) => r !== '전체' && cities.some((c) => c.region === r)).map((r) => (
+            <section key={r}>
+              <h2 className="t-cap flex items-center gap-1 px-1 pb-2 font-semibold" style={{ color: C.sub }}>
+                {r}
+                <span className="tabular" style={{ color: C.g4, fontWeight: 400 }}>
+                  {cities.filter((c) => c.region === r).length}
+                </span>
+              </h2>
+              <ul className="overflow-hidden rounded-2xl bg-white">
+                {cities
+                  .filter((c) => c.region === r)
+                  .map((c, i) => {
+                    const on = c.id === cityId
+                    return (
+                      <li key={c.id} style={{ borderTop: i ? `1px solid ${C.line}` : undefined }}>
+                        <button onClick={() => setCityId(c.id)} aria-pressed={on} className="flex w-full items-center gap-4 px-3 py-3 text-left transition-colors" style={{ background: on ? '#F4F4F2' : undefined }}>
+                          <img src={CITY_IMG[c.id]} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-baseline gap-2">
+                              <span className="t-body-l" style={{ fontWeight: 700 }}>
+                                {c.name}
+                              </span>
+                              <span lang="ja" className="t-cap" style={{ color: C.g4 }}>
+                                {LOCAL[c.id]}
+                              </span>
+                            </span>
+                            <span className="t-label mt-1 block truncate" style={{ color: C.sub, fontWeight: 400 }}>
+                              {c.sub}
+                            </span>
+                          </span>
+                          <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 transition" style={on ? { background: C.btn, borderColor: C.btn } : { borderColor: '#D0D0CE' }}>
+                            {on && <Check className="size-4 text-white" strokeWidth={3} />}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+              </ul>
+            </section>
+          ))}
+          {!cities.length && (
+            <p className="t-label py-10 text-center" style={{ color: C.gray }}>
+              검색 결과가 없어요
+            </p>
+          )}
+        </div>
+      ) : (
+        <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-5 px-5 pb-4">
+          {cities.map((c) => {
+            const on = c.id === cityId
+            return (
+              <li key={c.id}>
+                <button onClick={() => setCityId(c.id)} aria-pressed={on} className="block w-full text-left">
+                  <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl" style={{ boxShadow: on ? `0 0 0 2px ${C.btn}` : undefined }}>
+                    <motion.img src={CITY_IMG[c.id]} alt="" className="size-full object-cover" animate={{ scale: on ? 1.04 : 1 }} transition={MOTION.standard} />
+                    <span className="absolute top-2 right-2 grid size-6 place-items-center rounded-full border-2 transition" style={on ? { background: C.btn, borderColor: '#fff' } : { borderColor: '#fff', background: 'rgba(0,0,0,0.12)' }}>
+                      {on && <Check className="size-4 text-white" strokeWidth={3} />}
                     </span>
                   </span>
-                </span>
-                <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 transition" style={on ? { background: C.btn, borderColor: C.btn } : { borderColor: C.g4 }}>
-                  {on && <Check className="size-4 text-white" strokeWidth={3} />}
-                </span>
-              </button>
+                  <span className="t-body-m mt-2 block font-semibold">{c.name}</span>
+                  <span className="t-cap block truncate" style={{ color: C.sub }}>
+                    {c.sub}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+          {!cities.length && (
+            <li className="t-label col-span-2 py-10 text-center" style={{ color: C.gray }}>
+              검색 결과가 없어요
             </li>
-          )
-        })}
-        {!cities.length && (
-          <li className="t-label py-10 text-center" style={{ color: C.gray }}>
-            검색 결과가 없어요
-          </li>
-        )}
-      </ul>
+          )}
+        </ul>
+      )}
     </div>
   )
 }
