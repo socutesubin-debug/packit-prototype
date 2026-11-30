@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react'
-import { Bookmark, Check, Plus, ChevronDown, ChevronRight, Clipboard, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
+import { Bookmark, Check, Hand, Plus, ChevronDown, ChevronRight, Clipboard, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Category, Priority, Product } from '@/lib/types'
@@ -622,14 +622,35 @@ function Dots() {
 type Decision = Exclude<Priority, never>
 const DECIDE: Record<'right' | 'left' | 'down', Decision> = { right: 'must', left: 'skip', down: 'maybe' }
 
+const SWIPE_HINT_KEY = 'pk-swipe-hint-seen'
+
 export function Swipe2({ ids, fresh }: { ids?: string[]; fresh?: boolean }) {
   const { tripProducts, setPriority, close, notify } = useApp()
   const deck = useMemo(() => (ids ? tripProducts.filter((p) => ids.includes(p.id)) : tripProducts), []) // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0)
   const [hist, setHist] = useState<{ id: string; prev: Priority | null }[]>([])
+  // 버튼으로 결정할 때 카드가 같은 방향으로 날아가게 하는 신호
+  const [cmd, setCmd] = useState<{ dir: 'right' | 'left' | 'down'; n: number } | null>(null)
+  const press = (dir: 'right' | 'left' | 'down') => setCmd((c) => ({ dir, n: (c?.n ?? 0) + 1 }))
+  // 처음 한 번만: 카드가 스스로 살짝 좌우로 움직이며 넘길 수 있다고 알려 줌(제스처 힌트). ?hint=1 이면 항상
+  const [hint, setHint] = useState(() => {
+    try {
+      return new URLSearchParams(location.search).get('hint') === '1' || !localStorage.getItem(SWIPE_HINT_KEY)
+    } catch {
+      return false
+    }
+  })
   const cur = deck[i]
   const decide = (dir: keyof typeof DECIDE) => {
     if (!cur) return
+    if (hint) {
+      setHint(false)
+      try {
+        localStorage.setItem(SWIPE_HINT_KEY, '1')
+      } catch {
+        /* 저장 못 하면 다음에도 한 번 더 보여 줌 */
+      }
+    }
     setHist((h) => [...h, { id: cur.id, prev: cur.priority }])
     setPriority(cur.id, DECIDE[dir])
     setI((n) => n + 1)
@@ -649,9 +670,9 @@ export function Swipe2({ ids, fresh }: { ids?: string[]; fresh?: boolean }) {
   }, [i, deck.length]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') decide('right')
-      if (e.key === 'ArrowLeft') decide('left')
-      if (e.key === 'ArrowDown') decide('down')
+      if (e.key === 'ArrowRight') press('right')
+      if (e.key === 'ArrowLeft') press('left')
+      if (e.key === 'ArrowDown') press('down')
     }
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
@@ -659,12 +680,9 @@ export function Swipe2({ ids, fresh }: { ids?: string[]; fresh?: boolean }) {
   return (
     <motion.div className="pk fixed inset-0 z-[60] overflow-hidden" style={{ background: C.bg }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col pt-[env(safe-area-inset-top)]">
-        <header className="flex h-[60px] items-center justify-between px-3">
+        <header className="flex h-[60px] items-center px-3">
           <IconBtn label="닫기" onClick={close}>
             <X className="size-6" strokeWidth={1.6} />
-          </IconBtn>
-          <IconBtn label="되돌리기" onClick={undo} className={cn(!hist.length && 'opacity-30')}>
-            <RotateCcw className="size-5" strokeWidth={1.6} />
           </IconBtn>
         </header>
         <div className="flex h-[42px] items-center justify-between px-6">
@@ -676,22 +694,76 @@ export function Swipe2({ ids, fresh }: { ids?: string[]; fresh?: boolean }) {
         <div className="mx-6 mt-2 h-1 rounded-full" style={{ background: C.g5 }}>
           <motion.div className="h-1 rounded-full" style={{ background: C.gray }} animate={{ width: `${(i / Math.max(1, deck.length)) * 100}%` }} />
         </div>
-        <div className="relative mx-auto mt-10 h-[540px] w-[330px] max-w-[calc(100%-40px)]">
-          {/* 뒤에 쌓인 카드 2장 */}
-          <div className="absolute inset-x-4 top-[42px] h-[512px] rounded-2xl" style={{ background: '#F2F2F2' }} />
-          <div className="absolute inset-x-2 top-[22px] h-[512px] rounded-2xl" style={{ background: C.soft }} />
-          {deck[i + 1] && <SwipeCard key={deck[i + 1].id} p={deck[i + 1]} back />}
-          <AnimatePresence>{cur && <SwipeCard key={cur.id} p={cur} onDecide={decide} />}</AnimatePresence>
+        <div className="relative mx-auto mt-8 h-[440px] w-[312px] max-w-[calc(100%-48px)]">
+          {/* 뒤에 남은 카드: 기울이지 않고 아래로 2겹 (21st Card Stack · Swipe Deck) */}
+          {deck[i + 2] && <div aria-hidden className="absolute inset-0 rounded-2xl bg-white" style={{ transform: 'translateY(16px) scale(0.92)', transformOrigin: 'bottom center', boxShadow: '0 4px 12px rgba(0,0,0,0.04)' }} />}
+          {deck[i + 1] && (
+            <div aria-hidden className="absolute inset-0" style={{ transform: 'translateY(8px) scale(0.96)', transformOrigin: 'bottom center' }}>
+              <SwipeCard key={deck[i + 1].id} p={deck[i + 1]} back />
+            </div>
+          )}
+          <AnimatePresence>{cur && <SwipeCard key={cur.id} p={cur} onDecide={decide} cmd={cmd} hint={hint && i === 0} />}</AnimatePresence>
+          {/* 힌트 말풍선: 첫 결정 전까지 */}
+          <AnimatePresence>
+            {hint && i === 0 && (
+              <motion.p
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ ...MOTION.standard, delay: 0.4 }}
+                className="t-label pointer-events-none absolute inset-x-0 -bottom-10 mx-auto flex w-fit items-center gap-1.5"
+                style={{ color: C.ter }}
+              >
+                <Hand className="size-4" strokeWidth={1.8} />
+                옆으로 넘겨서 골라요
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
-        <p className="t-cap mt-auto pb-[max(34px,env(safe-area-inset-bottom))] text-center" style={{ color: C.ter }}>
-          오른쪽 꼭 살래 · 왼쪽 안 살래 · 아래 고민
-        </p>
+
+        {/* 결정 버튼: 동그란 아이콘 + 아래 이름 (꼭 살래만 크고 검정) */}
+        <div className="relative z-10 mt-16 flex items-end justify-center gap-6 px-6">
+          {(
+            [
+              ['left', '안 살래', <X key="x" className="size-6" strokeWidth={1.8} />],
+              ['down', '고민', <Bookmark key="b" className="size-6" strokeWidth={1.6} />],
+              ['right', '꼭 살래', <Heart key="h" className="size-7" style={{ fill: C.pink, color: C.pink }} />],
+            ] as const
+          ).map(([dir, label, icon]) => {
+            const main = dir === 'right'
+            return (
+              <button key={dir} onClick={() => press(dir)} disabled={!cur} className="flex flex-col items-center gap-1.5">
+                <span className={cn('grid place-items-center rounded-full transition active:scale-95', main ? 'size-16' : 'size-14 bg-white')} style={main ? { background: C.btn } : { boxShadow: 'inset 0 0 0 1px #DCDCDA', color: C.ink }}>
+                  {icon}
+                </span>
+                <span className="t-label" style={{ color: main ? C.ink : C.sub, fontWeight: main ? 600 : 500 }}>
+                  {label}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+        {/* 남은 개수 · 되돌리기(하나 고른 뒤에만) */}
+        <div className="flex h-11 items-center justify-center gap-3 pb-[max(20px,env(safe-area-inset-bottom))] pt-3" aria-live="polite">
+          <span className="t-cap tabular" style={{ color: C.ter }}>
+            {deck.length - i > 1 ? `${deck.length - i - 1}개 남았어요` : '마지막이에요'}
+          </span>
+          {hist.length > 0 && (
+            <>
+              <span aria-hidden className="h-3 w-px" style={{ background: C.g3 }} />
+              <button onClick={undo} className="hit t-cap flex items-center gap-1 font-semibold" style={{ color: C.sub }}>
+                <RotateCcw className="size-3.5" strokeWidth={1.8} />
+                되돌리기
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </motion.div>
   )
 }
 
-function SwipeCard({ p, back, onDecide }: { p: Product; back?: boolean; onDecide?: (d: 'right' | 'left' | 'down') => void }) {
+function SwipeCard({ p, back, onDecide, cmd, hint }: { p: Product; back?: boolean; onDecide?: (d: 'right' | 'left' | 'down') => void; cmd?: { dir: 'right' | 'left' | 'down'; n: number } | null; hint?: boolean }) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
   const rot = useTransform(x, [-200, 200], [-14, 14])
@@ -706,42 +778,56 @@ function SwipeCard({ p, back, onDecide }: { p: Product; back?: boolean; onDecide
     animate(x, 0, { type: 'spring', stiffness: 400, damping: 30 })
     animate(y, 0, { type: 'spring', stiffness: 400, damping: 30 })
   }
+  const [flying, setFlying] = useState<'right' | 'left' | 'down' | null>(null)
   const fly = (d: 'right' | 'left' | 'down') => {
+    setFlying(d)
     const to = d === 'right' ? { x: 520 } : d === 'left' ? { x: -520 } : { y: 700 }
     if ('x' in to) animate(x, to.x!, { duration: 0.25 })
     if ('y' in to) animate(y, to.y!, { duration: 0.25 })
     window.setTimeout(() => onDecide?.(d), 180)
   }
+  // 제스처 힌트: 오른쪽으로 살짝 → 돌아옴 → 왼쪽으로 살짝 → 돌아옴 (움직임 줄이기면 생략)
+  const reduceMotion = useReducedMotion()
+  useEffect(() => {
+    if (!hint || reduceMotion) return
+    let stop = false
+    const run = async () => {
+      await new Promise((r) => window.setTimeout(r, 700))
+      for (const to of [72, 0, -72, 0]) {
+        if (stop) return
+        await animate(x, to, { duration: 0.45, ease: 'easeInOut' })
+      }
+    }
+    run()
+    return () => {
+      stop = true
+    }
+  }, [hint]) // eslint-disable-line react-hooks/exhaustive-deps
+  // 버튼을 누르면 손으로 넘긴 것과 같은 방향으로 날아감
+  const seen = useRef(cmd?.n ?? 0)
+  useEffect(() => {
+    if (!cmd || cmd.n === seen.current) return
+    seen.current = cmd.n
+    fly(cmd.dir)
+  }, [cmd]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <motion.div
-      className={cn('absolute inset-x-0 top-0 flex h-[512px] touch-none flex-col rounded-2xl bg-white px-6 pt-6 pb-6 shadow-[0_8px_24px_rgba(0,0,0,0.06)]', back ? 'pointer-events-none scale-[0.96] opacity-0' : 'cursor-grab active:cursor-grabbing')}
+      className={cn('absolute inset-0 flex touch-none flex-col rounded-2xl bg-white px-6 pt-6 pb-6 shadow-[0_8px_24px_rgba(0,0,0,0.06)]', back ? 'pointer-events-none touch-auto' : 'cursor-grab active:cursor-grabbing')}
       style={back ? undefined : { x, y, rotate: rot }}
       drag={!back}
       dragMomentum={false}
       onDragEnd={end}
-      initial={back ? false : { scale: 0.96, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
+      initial={back ? false : { scale: 0.96, opacity: 1 }}
+      animate={back ? undefined : { scale: 1, opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
     >
       <div className="relative grid flex-1 place-items-center">
-        <ProductImg p={p} className="max-h-[300px] max-w-[240px]" />
+        <ProductImg p={p} className="max-h-[248px] max-w-[220px]" />
         {!back && (
           <>
-            <Stamp style={{ opacity: must }} className="top-0 left-0" label="꼭 살래">
-              <span className="grid size-16 place-items-center rounded-full" style={{ background: C.pink }}>
-                <Heart className="size-8 fill-white text-white" />
-              </span>
-            </Stamp>
-            <Stamp style={{ opacity: skip }} className="top-0 right-0" label="안 살래">
-              <span className="grid size-16 place-items-center rounded-full border-2 border-dashed bg-white" style={{ borderColor: C.gray }}>
-                <X className="size-8" strokeWidth={1.4} style={{ color: C.gray }} />
-              </span>
-            </Stamp>
-            <Stamp style={{ opacity: maybe }} className="top-0 left-1/2 -translate-x-1/2" label="고민">
-              <span className="grid size-16 place-items-center rounded-full border-2 bg-white" style={{ borderColor: C.gray }}>
-                <Bookmark className="size-7" style={{ color: C.gray, fill: C.gray }} />
-              </span>
-            </Stamp>
+            <Tag on={flying === 'right'} style={{ opacity: must }} label="꼭 살래" dark icon={<Heart className="size-3.5" style={{ fill: C.pink, color: C.pink }} />} />
+            <Tag on={flying === 'left'} style={{ opacity: skip }} label="안 살래" icon={<X className="size-3.5" strokeWidth={2} />} />
+            <Tag on={flying === 'down'} style={{ opacity: maybe }} label="고민" icon={<Bookmark className="size-3.5" strokeWidth={1.8} />} />
           </>
         )}
       </div>
@@ -754,13 +840,12 @@ function SwipeCard({ p, back, onDecide }: { p: Product; back?: boolean; onDecide
   )
 }
 
-function Stamp({ children, label, className, style }: { children: React.ReactNode; label: string; className: string; style: React.ComponentProps<typeof motion.span>['style'] }) {
+/** 결정 표시: 카드 왼쪽 위 작은 알약 (21st Card Stack '✓ Shortlist'). 끄는 만큼 진해지고, 버튼으로 고르면 바로 켜짐 */
+function Tag({ label, icon, dark, on, style }: { label: string; icon: React.ReactNode; dark?: boolean; on: boolean; style: React.ComponentProps<typeof motion.span>['style'] }) {
   return (
-    <motion.span className={cn('pointer-events-none absolute flex flex-col items-center gap-2', className)} style={style}>
-      {children}
-      <span className="t-cap2 rounded-full border bg-white px-3 py-0.5" style={{ borderColor: C.ink }}>
-        {label}
-      </span>
+    <motion.span className="t-label pointer-events-none absolute top-0 left-0 flex h-8 items-center gap-1 rounded-full px-3 font-semibold" style={{ ...style, ...(on ? { opacity: 1 } : null), background: dark ? C.btn : '#fff', color: dark ? '#fff' : C.ink, boxShadow: dark ? undefined : 'inset 0 0 0 1px #DCDCDA' }}>
+      {icon}
+      {label}
     </motion.span>
   )
 }
