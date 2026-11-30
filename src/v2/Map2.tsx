@@ -5,7 +5,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet'
-import { STORES } from '@/lib/data'
+import { CATALOG, STORES } from '@/lib/data'
 import { useApp } from '@/lib/store'
 import type { Find, Product, Store } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -96,6 +96,11 @@ export function MiniMap({ f, className }: { f: Find; className?: string }) {
     </div>
   )
 }
+
+/** 매장 상세 빈 상태 비교용: ?hero=a(간판) | b(지도), ?empty=a(여행자 인기 상품) | b(고르러 가기 버튼) */
+const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
+const HERO = Q.get('hero') || ''
+const EMPTY = Q.get('empty') || ''
 
 export function Map2() {
   const { finds, open, mapFocus, setMapFocus, notify, tripProducts } = useApp()
@@ -269,8 +274,14 @@ export function Store2({ id, z }: { id: string; z: number }) {
   return (
     <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="relative mx-auto w-full max-w-[480px]">
-        <div className="relative h-[364px]">
-          <StoreThumb s={s} big className="absolute inset-0 size-full" />
+        <div className={cn('relative', !s.photo && HERO ? 'h-[272px]' : 'h-[364px]')}>
+          {!s.photo && HERO === 'a' ? (
+            <StoreSign s={s} />
+          ) : !s.photo && HERO === 'b' ? (
+            <StoreMap s={s} />
+          ) : (
+            <StoreThumb s={s} big className="absolute inset-0 size-full" />
+          )}
           <header className="absolute inset-x-0 top-0 flex h-[60px] items-center justify-between px-5 pt-[env(safe-area-inset-top)]" style={{ boxSizing: 'content-box' }}>
             <BackButton onClick={close} circle />
             <IconBtn label="공유" onClick={() => notify('링크를 복사했어요')} className="bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
@@ -308,10 +319,18 @@ export function Store2({ id, z }: { id: string; z: number }) {
               </span>
             }
             list={mustLeft}
-            empty={must.length ? '이 매장의 꼭 살래를 다 샀어요' : "이 매장에서 살 수 있는 '꼭 살래' 상품이 없어요"}
+            empty={must.length ? '이 매장의 꼭 살래를 다 샀어요' : EMPTY ? '아직 이 매장에서 살 꼭 살래가 없어요' : "이 매장에서 살 수 있는 '꼭 살래' 상품이 없어요"}
             onToggle={(p) => buy(p)}
             onOpen={(p) => open({ type: 'product', id: p.id })}
           />
+          {!must.length && EMPTY === 'a' && <PopularHere s={s} />}
+          {!must.length && EMPTY === 'b' && (
+            <div className="-mt-2 px-2">
+              <button onClick={() => open({ type: 'plan' })} className="t-label flex h-11 items-center gap-1 rounded-full px-4 font-semibold" style={{ background: C.line }}>
+                꼭 살래 고르러 가기 <ChevronRight className="size-4" strokeWidth={1.6} />
+              </button>
+            </div>
+          )}
           {!!maybeLeft.length && <StoreSection title={`고민 중인 상품 ${maybeLeft.length}개`} list={maybeLeft} onToggle={(p) => buy(p)} onOpen={(p) => open({ type: 'product', id: p.id })} />}
           {!!bought.length && (
             <section className="mt-6">
@@ -387,6 +406,74 @@ function StoreSection({ title, list, empty, onToggle, onOpen, dim }: { title?: R
             {empty}
           </li>
         )}
+      </ul>
+    </section>
+  )
+}
+
+/** 비교안 A — 사진 없는 매장: 일본어 이름을 간판처럼 크게 */
+function StoreSign({ s }: { s: Store }) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 pb-8" style={{ background: '#EDEDED' }}>
+      <span lang="ja" className="rounded-xl bg-white px-6 py-3 text-[32px] leading-10 font-bold tracking-[0.08em]" style={{ color: C.ink, boxShadow: 'inset 0 0 0 2px #111' }}>
+        {s.ja}
+      </span>
+      <span className="t-label" style={{ color: C.sub }}>
+        {s.kind} · {s.area}
+      </span>
+    </div>
+  )
+}
+
+/** 비교안 B — 사진 없는 매장: 위치 지도 */
+function StoreMap({ s }: { s: Store }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 isolate" aria-hidden>
+      <MapContainer center={[s.lat - 0.0002, s.lng]} zoom={17} minZoom={12} maxZoom={17} zoomControl={false} attributionControl={false} dragging={false} scrollWheelZoom={false} doubleClickZoom={false} touchZoom={false} boxZoom={false} keyboard={false} className="size-full" style={{ background: '#F4F4F2' }}>
+        <TileLayer url={TILE_URL} bounds={BOUNDS} maxNativeZoom={17} />
+        <Marker position={[s.lat, s.lng]} icon={storeIcon(true)} interactive={false} keyboard={false} />
+      </MapContainer>
+    </div>
+  )
+}
+
+/** 비교안 A — 꼭 살래가 없을 때: 여행자들이 이 매장에서 많이 고른 상품 + 담기 */
+function PopularHere({ s }: { s: Store }) {
+  const { tripProducts, addProducts, trip, notify } = useApp()
+  const have = new Set(tripProducts.map((p) => p.name))
+  const list = CATALOG.filter((c) => c.storeIds.includes(s.id) && !have.has(c.name))
+    .sort((a, b) => b.pickRate - a.pickRate)
+    .slice(0, 3)
+  if (!list.length) return null
+  return (
+    <section className="mt-2">
+      <p className="t-label px-2" style={{ color: C.sub, fontWeight: 400 }}>
+        여행자들이 여기서 많이 고른 상품이에요
+      </p>
+      <ul className="mt-3 flex flex-col gap-2">
+        {list.map((c) => (
+          <li key={c.id} className="flex h-[92px] items-center gap-4 rounded-2xl bg-white pr-4 pl-4">
+            <span className="grid size-[72px] shrink-0 place-items-center">
+              <ProductImg p={c as Product} className="max-h-[72px] max-w-[72px]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="t-label line-clamp-2">{c.name}</span>
+              <span className="t-cap2 mt-1 block" style={{ color: C.ter }}>
+                여행자 {c.pickRate}%가 골랐어요
+              </span>
+            </span>
+            <button
+              onClick={() => {
+                addProducts([{ ...c, id: `${c.id}-${Date.now()}`, tripId: trip.id, priority: 'must', favorite: true, memo: '', purchased: false }])
+                notify('꼭 살래에 담았어요')
+              }}
+              className="t-label h-9 shrink-0 rounded-full px-4 font-semibold text-white hit"
+              style={{ background: C.btn }}
+            >
+              담기
+            </button>
+          </li>
+        ))}
       </ul>
     </section>
   )
