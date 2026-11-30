@@ -69,7 +69,7 @@ export function LoginBelt() {
         </div>
         <motion.div className="mt-auto text-center" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.6 }}>
           <p className="t-title font-bold tracking-[-0.03em] text-[#5B55D6]">Packit</p>
-          <h1 className="mt-2 text-[32px] leading-[44px] font-bold tracking-[-0.03em] text-[#24222D]">
+          <h1 className="mt-2 text-[28px] leading-9 font-bold tracking-[-0.03em] text-[#24222D]">
             여행의 설렘까지
             <br />
             담아가요
