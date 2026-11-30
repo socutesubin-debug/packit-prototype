@@ -64,6 +64,41 @@ export function Product2({ id, z }: { id: string; z: number }) {
                     <ChevronDown className="size-4" strokeWidth={1.6} />
                   </button>
                 )}
+                {/* B-1: 칩을 누르면 그 자리에서 세 칩으로 펼쳐짐 */}
+                {PRI === 'b1' && (
+                  <motion.div layout transition={MOTION.standard} className="flex shrink-0 gap-1 rounded-full p-0" role="radiogroup" aria-label="우선순위">
+                    {(priOpen ? (['must', 'maybe', 'skip'] as const) : p.priority ? [p.priority] : []).map((v) => (
+                      <motion.button
+                        layout
+                        key={v}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={MOTION.standard}
+                        role="radio"
+                        aria-checked={p.priority === v}
+                        onClick={() => {
+                          if (!priOpen) return setPriOpen(true)
+                          if (v !== p.priority) {
+                            setPriority(p.id, v)
+                            notify(`${PRI_LABEL[v]}로 옮겼어요`)
+                          }
+                          setPriOpen(false)
+                        }}
+                        className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold"
+                        style={p.priority === v && priOpen ? { background: C.ink, color: '#fff' } : { background: C.line, color: C.ink }}
+                      >
+                        {v === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />}
+                        {PRI_LABEL[v]}
+                        {!priOpen && <ChevronDown className="size-4" strokeWidth={1.6} />}
+                      </motion.button>
+                    ))}
+                    {!priOpen && !p.priority && (
+                      <button onClick={() => setPriOpen(true)} className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.line }}>
+                        우선순위 정하기 <ChevronDown className="size-4" strokeWidth={1.6} />
+                      </button>
+                    )}
+                  </motion.div>
+                )}
               </div>
               <h1 className="t-h3 mt-1" style={{ fontWeight: 700 }}>
                 {p.name}
@@ -72,6 +107,26 @@ export function Product2({ id, z }: { id: string; z: number }) {
                 <ThumbsUp className="size-4" strokeWidth={1.6} />
                 여행자 {p.pickRate}%가 골랐어요
               </p>
+              {PRI === 'c' && (
+                <div className="mt-4 flex gap-2" role="radiogroup" aria-label="우선순위">
+                  {(['must', 'maybe', 'skip'] as const).map((v) => (
+                    <button
+                      key={v}
+                      role="radio"
+                      aria-checked={p.priority === v}
+                      onClick={() => {
+                        setPriority(p.id, v)
+                        notify(`${PRI_LABEL[v]}로 옮겼어요`)
+                      }}
+                      className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold"
+                      style={p.priority === v ? { background: C.ink, color: '#fff' } : { background: '#fff', color: C.ink, boxShadow: `inset 0 0 0 1px ${C.g4}` }}
+                    >
+                      {v === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: p.priority === 'must' ? C.pink : 'none' }} />}
+                      {PRI_LABEL[v]}
+                    </button>
+                  ))}
+                </div>
+              )}
               {PRI === 'a' && (
                 <SegTabs
                   fill
