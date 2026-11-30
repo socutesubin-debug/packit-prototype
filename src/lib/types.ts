@@ -69,6 +69,8 @@ export interface Store {
   kind: string
   area: string
   address: string
+  /** 일본어 주소 — 택시·점원에게 보여주기 (예시 데이터) */
+  jaAddress?: string
   hours: string
   open: boolean
   distance: number
