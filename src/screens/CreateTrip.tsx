@@ -18,6 +18,7 @@ import { PillButton } from './LoginButton'
 import { TripRangeCalendar, rangeLabel } from '@/v2/TripRangeCalendar'
 import { NumberFlow } from '@/v2/kit/NumberFlow'
 import { MOTION, Sheet2 } from '@/v2/ui'
+import { Carrier3D } from '@/v2/Carrier3D'
 
 /*
  * 피그마 시안2 · 여행 생성 1~3 (480:3376 / 480:3377 / 480:3378)
@@ -373,6 +374,9 @@ function BudgetSheet({ open, value, onClose, onSave }: { open: boolean; value: n
 
 /* ───────── 3/3 캐리어 선택 ───────── */
 
+/** 캐리어 고르기 비교안 ?car=a(한 대 + 미니 캐리어 줄)|b(캐러셀 다듬기) (11/30) */
+const CAR_V = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('car')) || '3d'
+
 function StepCarrier({ idx, setIdx }: { idx: number; setIdx: (i: number) => void }) {
   const scroller = useRef<HTMLDivElement>(null)
   const go = (i: number) => {
@@ -380,6 +384,136 @@ function StepCarrier({ idx, setIdx }: { idx: number; setIdx: (i: number) => void
     const el = scroller.current?.children[i] as HTMLElement | undefined
     el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
   }
+  const cur = SUITCASE_COLORS[idx]
+  const pick = (i: number) => setIdx(Math.max(0, Math.min(SUITCASE_COLORS.length - 1, i)))
+  if (CAR_V === '3d')
+    return (
+      <div className="flex flex-1 flex-col">
+        <h1 className="t-h2 px-5">
+          이번 여행에 어울리는
+          <br />
+          캐리어를 선택해보세요!
+        </h1>
+        {/* 3D 캐리어(코드로 만든 3D): 끌어서 돌리기, 색을 고르면 그 자리에서 바뀌며 통 튐 — Nike By You·Veldt처럼 물건 하나 크게 + 아래 색 한 줄 */}
+        <Carrier3D color={cur.value} className="mx-auto mt-4 h-[420px] w-full max-w-[402px]" />
+        <p className="t-cap -mt-2 text-center" style={{ color: C.ter }}>
+          좌우로 끌어서 돌려 보세요
+        </p>
+        <div className="mx-auto mt-6 flex flex-col items-center">
+          <p className="t-label" style={{ color: C.sub }}>
+            캐리어 색{' '}
+            <span className="font-semibold" style={{ color: C.ink }}>
+              {cur.name}
+            </span>
+          </p>
+          <div className="mt-3 flex gap-3" role="radiogroup" aria-label="캐리어 색">
+            {SUITCASE_COLORS.map((c, i) => (
+              <button key={c.id} role="radio" aria-checked={i === idx} aria-label={c.name} onClick={() => pick(i)} className="grid size-11 place-items-center rounded-full transition" style={{ boxShadow: i === idx ? `0 0 0 2px ${C.btn}` : undefined }}>
+                <span className="size-8 rounded-full" style={{ background: c.value, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)' }} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  if (CAR_V === 'a')
+    return (
+      <div className="flex flex-1 flex-col">
+        <h1 className="t-h2 px-5">
+          이번 여행에 어울리는
+          <br />
+          캐리어를 선택해보세요!
+        </h1>
+        {/* A 한 대만 크게 + 미니 캐리어 줄 (Little Flights 벤치마킹): 색을 바꾸면 캐리어가 살짝 통 튀며 바뀜, 옆으로 밀어도 바뀜 */}
+        <div className="relative mx-auto mt-8 h-[392px] w-[266px]">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={cur.id}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.4}
+              onDragEnd={(_, info) => (info.offset.x < -48 ? pick(idx + 1) : info.offset.x > 48 ? pick(idx - 1) : null)}
+              initial={{ opacity: 0, y: -12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96, transition: MOTION.exit }}
+              transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+              className="absolute inset-0 cursor-grab active:cursor-grabbing"
+            >
+              <TintedCarrier tint={cur.tint} />
+            </motion.div>
+          </AnimatePresence>
+          {/* 바닥 그림자 */}
+          <span aria-hidden className="absolute -bottom-2 left-1/2 h-4 w-[60%] -translate-x-1/2 rounded-[50%] bg-black/10 blur-md" />
+        </div>
+        <div className="mx-auto mt-8 w-full px-5">
+          <p className="t-label text-center" style={{ color: C.sub }}>
+            캐리어 색{' '}
+            <span className="font-semibold" style={{ color: C.ink }}>
+              {cur.name}
+            </span>
+          </p>
+          <div className="mt-3 flex justify-center gap-2" role="radiogroup" aria-label="캐리어 색">
+            {SUITCASE_COLORS.map((c, i) => {
+              const on = i === idx
+              return (
+                <button key={c.id} role="radio" aria-checked={on} aria-label={c.name} onClick={() => pick(i)} className="relative grid h-16 w-12 place-items-center">
+                  <motion.span animate={{ opacity: on ? 1 : 0.45, y: on ? -2 : 0 }} transition={MOTION.standard} className="block h-12 w-8">
+                    <TintedCarrier tint={c.tint} />
+                  </motion.span>
+                  {on && <motion.span layoutId="car-dot" className="absolute bottom-0 size-1.5 rounded-full" style={{ background: C.ink }} transition={MOTION.standard} />}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+    )
+  if (CAR_V === 'b')
+    return (
+      <div className="flex flex-1 flex-col">
+        <h1 className="t-h2 px-5">
+          이번 여행에 어울리는
+          <br />
+          캐리어를 선택해보세요!
+        </h1>
+        {/* B 캐러셀 다듬기: 가운데 캐리어 크게, 양옆이 똑같이 작게 비침 + 이름 + 작은 색 점 */}
+        <div className="relative mt-8 h-[392px] overflow-hidden">
+          {SUITCASE_COLORS.map((c, i) => {
+            const k = i - idx
+            if (Math.abs(k) > 1) return null
+            return (
+              <motion.button
+                key={c.id}
+                onClick={() => pick(i)}
+                aria-label={`${c.name} 캐리어`}
+                aria-pressed={k === 0}
+                drag={k === 0 ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.4}
+                onDragEnd={(_, info) => (info.offset.x < -48 ? pick(idx + 1) : info.offset.x > 48 ? pick(idx - 1) : null)}
+                initial={false}
+                animate={{ x: k * 220, scale: k === 0 ? 1 : 0.7, opacity: k === 0 ? 1 : 0.35 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+                className="absolute top-0 left-[calc(50%-133px)] h-[392px] w-[266px]"
+                style={{ zIndex: k === 0 ? 2 : 1 }}
+              >
+                <TintedCarrier tint={c.tint} />
+              </motion.button>
+            )
+          })}
+        </div>
+        <div className="mx-auto mt-6 flex flex-col items-center">
+          <p className="t-body-m font-semibold">{cur.name}</p>
+          <div className="mt-3 flex gap-2">
+            {SUITCASE_COLORS.map((c, i) => (
+              <button key={c.id} aria-label={c.name} aria-pressed={i === idx} onClick={() => pick(i)} className="hit grid size-8 place-items-center rounded-full" style={{ boxShadow: i === idx ? `0 0 0 2px ${C.btn}` : undefined }}>
+                <span className="size-6 rounded-full" style={{ background: c.value, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.12)' }} />
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
   return (
     <div className="flex flex-1 flex-col">
       <h1 className="t-h2 px-5">
