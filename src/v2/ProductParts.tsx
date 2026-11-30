@@ -13,8 +13,6 @@ import { C, MOTION } from './ui'
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
 export const PRICE_V = Q.get('price') || ''
-export const MEMO_V = Q.get('memo') || ''
-export const REV_V = Q.get('rev') || ''
 
 const toWon = (yen: number, rate: number) => Math.round((yen * rate) / 100)
 
@@ -108,7 +106,7 @@ export function PriceCard({ p, swap }: { p: Product; swap?: boolean }) {
   )
 }
 
-/** 메모② 포스트잇: 흰 종이 + 테이프, 살짝 기울임. 누르면 쓰기 */
+/** 메모 — 포스트잇(11/30 확정): 흰 종이 + 테이프, 살짝 기울임. 누르면 쓰기 */
 export function MemoSticky({ p }: { p: Product }) {
   const { update } = useApp()
   return (
@@ -131,50 +129,7 @@ export function MemoSticky({ p }: { p: Product }) {
   )
 }
 
-/** 메모③ 왼쪽 선 메모 상자 */
-export function MemoCallout({ p }: { p: Product }) {
-  const { update } = useApp()
-  return (
-    <label className="mt-6 block rounded-2xl bg-white py-4 pr-5 pl-4" style={{ boxShadow: `inset 4px 0 0 ${C.ink}` }}>
-      <span className="t-cap2 block pl-2" style={{ color: C.ter }}>
-        나만의 메모
-      </span>
-      <textarea value={p.memo} onChange={(e) => update(p.id, { memo: e.target.value })} placeholder="예: 엄마 선물 2개, 면세 받기" rows={1} className="t-body-m field-sizing-content mt-1 min-h-6 w-full resize-none bg-transparent pl-2 outline-none placeholder:text-[#737370]" style={{ fontWeight: 400 }} />
-    </label>
-  )
-}
-
-/** 후기② ③ 기분 비율 요약 */
-export function ReviewSummary({ reviews }: { reviews: Review[] }) {
-  if (!reviews.length) return null
-  const order: Review['mood'][] = ['good', 'soso', 'bad']
-  const n = (m: Review['mood']) => reviews.filter((r) => r.mood === m).length
-  const top = order.reduce((a, b) => (n(b) > n(a) ? b : a))
-  return (
-    <div className="mt-3 rounded-2xl bg-white p-4">
-      <p className="t-body-m flex items-center gap-1 font-semibold">
-        <MoodIcon mood={top} className="size-5" />
-        {MOOD[top].label} {Math.round((n(top) / reviews.length) * 100)}%
-        <span className="t-label ml-1" style={{ color: C.ter, fontWeight: 400 }}>
-          · 후기 {reviews.length}개
-        </span>
-      </p>
-      <div className="mt-3 flex h-2 overflow-hidden rounded-full" style={{ background: C.line }}>
-        {order.map((m) => (n(m) ? <span key={m} style={{ width: `${(n(m) / reviews.length) * 100}%`, background: MOOD[m].color }} /> : null))}
-      </div>
-      <div className="t-cap2 mt-2 flex gap-3" style={{ color: C.sub }}>
-        {order.map((m) => (
-          <span key={m} className="flex items-center gap-1">
-            <span className="size-2 rounded-full" style={{ background: MOOD[m].color }} />
-            {MOOD[m].label} {n(m)}
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** 후기① 겹쳐 쌓인 카드: 옆으로 밀면 다음 후기 (튕기는 움직임은 스와이프에만) */
+/** 후기 — 겹쳐 쌓인 카드(11/30 확정): 옆으로 밀면 다음 후기 (튕기는 움직임은 스와이프에만) */
 export function ReviewStack({ reviews }: { reviews: Review[] }) {
   const [i, setI] = useState(0)
   if (!reviews.length) return null
@@ -221,5 +176,45 @@ export function ReviewStack({ reviews }: { reviews: Review[] }) {
         </p>
       )}
     </div>
+  )
+}
+
+/** 가격 C(비교안): 엔화와 원화를 세로 한 줄로 — 위·아래 두 값 사이에 ⇄, 누르면 위아래가 바뀌며 굴러감 */
+export function PriceColumn({ p }: { p: Product }) {
+  const { rate } = useApp()
+  const [won, setWon] = useState(false)
+  const yen = { key: 'yen', label: '현지 가격', node: <NumberFlow value={p.price} prefix="¥" locales="ko-KR" /> }
+  const krw = { key: 'won', label: '원화로', node: <NumberFlow value={toWon(p.price, rate)} prefix="약 " suffix="원" locales="ko-KR" /> }
+  const [top, bottom] = won ? [krw, yen] : [yen, krw]
+  return (
+    <section className="mt-6 rounded-2xl bg-white p-5">
+      <motion.div layout transition={MOTION.standard} key={top.key + '-t'}>
+        <p className="t-label" style={{ color: C.ter }}>
+          {top.label}
+        </p>
+        <p className="mt-1 text-[32px] leading-10 font-bold tracking-[-0.03em] tabular">{top.node}</p>
+      </motion.div>
+      <div className="my-2 flex items-center gap-3">
+        <span className="h-px flex-1" style={{ background: C.line }} />
+        <button onClick={() => setWon((v) => !v)} aria-label="위아래 바꾸기" className="grid size-11 place-items-center rounded-full" style={{ background: C.line }}>
+          <motion.span animate={{ rotate: won ? 180 : 0 }} transition={MOTION.standard} className="grid place-items-center">
+            <ArrowLeftRight className="size-5 rotate-90" strokeWidth={1.6} />
+          </motion.span>
+        </button>
+        <span className="h-px flex-1" style={{ background: C.line }} />
+      </div>
+      <motion.div layout transition={MOTION.standard} key={bottom.key + '-b'}>
+        <p className="t-label" style={{ color: C.ter }}>
+          {bottom.label}
+        </p>
+        <p className="t-h3 mt-1 tabular" style={{ fontWeight: 700, color: C.sub }}>
+          {bottom.node}
+        </p>
+      </motion.div>
+      <div className="t-label mt-4 flex items-center justify-between rounded-xl px-3" style={{ background: C.bg, color: C.sub }}>
+        <span>환율</span>
+        <RateEdit />
+      </div>
+    </section>
   )
 }
