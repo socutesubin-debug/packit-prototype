@@ -220,6 +220,15 @@ function MapChip({ on, onClick, children }: { on: boolean; onClick: () => void; 
 export function StoreThumb({ s, className, big }: { s: Store; className?: string; big?: boolean }) {
   const src = big ? s.photo : (s.thumb ?? s.photo)
   if (src) return <img src={src} alt="" className={cn('object-cover', className)} />
+  // 사진 없는 큰 썸네일은 상세의 간판을 작게(11/30 확정) — 일본어 가게 이름이 진열대·간판과 맞춰 보는 단서
+  if (big)
+    return (
+      <span className={cn('grid place-items-center px-3', className)} style={{ background: '#EDEDED' }}>
+        <span lang="ja" className="max-w-full truncate rounded-lg bg-white px-3 py-2 text-[16px] leading-6 font-bold tracking-[0.06em]" style={{ color: C.ink, boxShadow: 'inset 0 0 0 2px #111' }}>
+          {s.ja}
+        </span>
+      </span>
+    )
   return (
     <span
       className={cn('grid place-items-center', className)}
@@ -397,7 +406,7 @@ export function Store2({ id, z }: { id: string; z: number }) {
               background: `linear-gradient(to top, ${C.bg} 76%, transparent)`,
             }}
           >
-            <PillButton onClick={() => notify(`${s.name}까지 도보 ${Math.max(1, Math.round(s.distance / 80))}분이에요`)}>길 찾기</PillButton>
+            <PillButton onClick={() => notify(`${s.name}까지 도보 ${Math.max(1, Math.round(s.distance / 80))}분이에요`)}>길찾기</PillButton>
           </div>
         </div>
       </div>
