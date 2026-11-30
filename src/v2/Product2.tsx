@@ -8,6 +8,10 @@ import type { Product, Review } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
 import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION, CenterCard } from './ui'
+import { TalkCard } from './TalkCard'
+
+/** 현지어 카드 비교용: ?lang=new 이면 🔊·직접 쓰기·🎤 들어간 안 */
+const LANG_NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lang') === 'new'
 
 const HERO: Record<string, string> = { p1: tokyoHero }
 
@@ -78,14 +82,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
             </button>
           )}
 
-          <textarea
-            value={p.memo}
-            onChange={(e) => update(p.id, { memo: e.target.value })}
-            placeholder="메모를 남겨보세요."
-            rows={1}
-            className="t-body-m field-sizing-content mt-6 min-h-[52px] w-full resize-none rounded-xl bg-white px-5 py-4 outline-none placeholder:text-[#737370]"
-            style={{ fontWeight: 400 }}
-          />
+          <textarea value={p.memo} onChange={(e) => update(p.id, { memo: e.target.value })} placeholder="메모를 남겨보세요." rows={1} className="t-body-m field-sizing-content mt-6 min-h-[52px] w-full resize-none rounded-xl bg-white px-5 py-4 outline-none placeholder:text-[#737370]" style={{ fontWeight: 400 }} />
 
           <button className="hit t-body-m mt-8 flex items-center gap-1 font-semibold">
             구매 후기 <ChevronRight className="size-5" strokeWidth={1.6} />
@@ -154,7 +151,27 @@ export function Product2({ id, z }: { id: string; z: number }) {
           </div>
         </div>
       </div>
-      <AnimatePresence>{lang && <LangCard p={p} onClose={() => setLang(false)} />}</AnimatePresence>
+      {LANG_NEW ? (
+        lang && (
+          <TalkCard label="점원에게 이 화면을 보여주세요" lines={PHRASES} context={`상품: ${p.brand} ${p.ja}`} onClose={() => setLang(false)}>
+            <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-3">
+              <span className="grid size-16 shrink-0 place-items-center">
+                <ProductImg p={p} className="max-h-16 max-w-16" />
+              </span>
+              <span className="min-w-0">
+                <span className="t-cap2 block" style={{ color: C.ter }}>
+                  {p.brand}
+                </span>
+                <span lang="ja" className="t-body-m mt-1 block font-bold">
+                  {p.ja}
+                </span>
+              </span>
+            </div>
+          </TalkCard>
+        )
+      ) : (
+        <AnimatePresence>{lang && <LangCard p={p} onClose={() => setLang(false)} />}</AnimatePresence>
+      )}
     </motion.div>
   )
 }

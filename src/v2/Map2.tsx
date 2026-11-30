@@ -12,6 +12,7 @@ import type { Find, Product, Store } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { FlagIcon } from './Magazine2'
 import { celebrateCarry } from './celebrate'
+import { TalkCard } from './TalkCard'
 import { BackButton, C, IconBtn, PillButton, Price, ProductImg, SearchCircle, MOTION, CenterCard } from './ui'
 
 const ME: [number, number] = [35.659, 139.7006]
@@ -82,6 +83,8 @@ export function MiniMap({ f, className }: { f: Find; className?: string }) {
     </div>
   )
 }
+
+const LANG_NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lang') === 'new'
 
 /** 두 매장 사이 걸어서 걸리는 시간(분) — 직선 거리 ÷ 분당 80m, 최소 1분 */
 const walkMin = (a: Store, b: Store) => {
@@ -402,30 +405,53 @@ export function Store2({ id, z }: { id: string; z: number }) {
         </div>
       </div>
       {/* 화면 전체 기준으로 가운데에 오도록 body에 띄움(상세 화면은 움직임 때문에 기준이 바뀜) */}
-      {createPortal(
-        <AnimatePresence>
-          {addrCard && s.jaAddress && (
-            <CenterCard label="택시 기사나 점원에게 이 화면을 보여주세요" onClose={() => setAddrCard(false)}>
-              <p className="t-label mt-4" style={{ color: C.sub, fontWeight: 400 }}>
-                이 주소로 가 주세요
-              </p>
-              <p lang="ja" className="mt-1 text-[16px] leading-6 font-semibold" style={{ color: C.sub }}>
-                この住所までお願いします
-              </p>
-              <p lang="ja" className="mt-6 text-[28px] leading-9 font-bold tracking-[-0.01em]">
+      {LANG_NEW
+        ? addrCard &&
+          s.jaAddress && (
+            <TalkCard
+              label="택시 기사나 점원에게 이 화면을 보여주세요"
+              lines={[
+                { ko: '이 주소로 가 주세요', ja: 'この住所までお願いします。', say: `${s.jaAddress}までお願いします。` },
+                { ko: '이 가게는 어디에 있나요?', ja: `${s.ja}はどこにありますか。` },
+              ]}
+              context={`가게: ${s.ja} / 주소: ${s.jaAddress}`}
+              onClose={() => setAddrCard(false)}
+            >
+              <p lang="ja" className="mt-6 text-[20px] leading-8 font-bold">
                 {s.ja}
               </p>
-              <p lang="ja" className="mt-2 text-[20px] leading-8 font-semibold">
+              <p lang="ja" className="t-body-m mt-1 font-semibold">
                 {s.jaAddress}
               </p>
-              <button onClick={() => copyAddr(s.jaAddress!)} className="t-body-m mt-8 flex h-11 w-full items-center justify-center gap-2 rounded-full font-semibold" style={{ background: C.line }}>
-                <Copy className="size-5" strokeWidth={1.6} /> 일본어 주소 복사
+              <button onClick={() => copyAddr(s.jaAddress!)} className="t-label mt-3 flex h-9 items-center gap-1 rounded-full px-3 font-semibold hit" style={{ background: C.line }}>
+                <Copy className="size-4" strokeWidth={1.6} /> 일본어 주소 복사
               </button>
-            </CenterCard>
+            </TalkCard>
+          )
+        : createPortal(
+            <AnimatePresence>
+              {addrCard && s.jaAddress && (
+                <CenterCard label="택시 기사나 점원에게 이 화면을 보여주세요" onClose={() => setAddrCard(false)}>
+                  <p className="t-label mt-4" style={{ color: C.sub, fontWeight: 400 }}>
+                    이 주소로 가 주세요
+                  </p>
+                  <p lang="ja" className="mt-1 text-[16px] leading-6 font-semibold" style={{ color: C.sub }}>
+                    この住所までお願いします
+                  </p>
+                  <p lang="ja" className="mt-6 text-[28px] leading-9 font-bold tracking-[-0.01em]">
+                    {s.ja}
+                  </p>
+                  <p lang="ja" className="mt-2 text-[20px] leading-8 font-semibold">
+                    {s.jaAddress}
+                  </p>
+                  <button onClick={() => copyAddr(s.jaAddress!)} className="t-body-m mt-8 flex h-11 w-full items-center justify-center gap-2 rounded-full font-semibold" style={{ background: C.line }}>
+                    <Copy className="size-5" strokeWidth={1.6} /> 일본어 주소 복사
+                  </button>
+                </CenterCard>
+              )}
+            </AnimatePresence>,
+            document.body,
           )}
-        </AnimatePresence>,
-        document.body,
-      )}
     </motion.div>
   )
 }
