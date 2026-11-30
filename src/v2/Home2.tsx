@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react'
-import { Bookmark, Check, Plus, ChevronDown, ChevronRight, Clipboard, Share, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
+import { Bookmark, Check, Plus, ChevronDown, ChevronRight, Clipboard, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Category, Priority, Product } from '@/lib/types'
@@ -216,84 +216,242 @@ export function ListCard({ p }: { p: Product }) {
 /* ───────── + : 어떻게 저장할까요? ───────── */
 /** 복사한 링크 카드: 실제 앱은 클립보드에 링크가 있을 때만 뜸. 프로토타입에서는 ?clip=1 로 확인 */
 const CLIP = typeof location !== 'undefined' && new URLSearchParams(location.search).get('clip') === '1'
+type SaveView = 'pick' | 'shots' | 'link' | 'manual'
+const SAVE_TITLE: Record<SaveView, string> = { pick: '어떻게 담을까요?', shots: '사진·스크린샷', link: '링크 붙여넣기', manual: '직접 입력' }
+const CLIP_URL = 'www.amazon.co.jp/dp/B07QX4JM2T'
+
+/** 담기 시트: 방법 고르기 → 같은 시트 안에서 사진 확인 / 링크 입력 / 직접 입력으로 바뀜(Layro Family Drawer · Savee · TikTok 사진 선택) */
 export function SaveSheet2() {
-  const { close, open, addManual } = useApp()
+  const { close, open, addManual, addProducts, scan } = useApp()
   const file = useRef<HTMLInputElement>(null)
-  const [manual, setManual] = useState(false)
+  const [view, setView] = useState<SaveView>('pick')
+  // 사진
+  const [shots, setShots] = useState<string[]>([])
+  // 링크
+  const [url, setUrl] = useState('')
+  const [found, setFound] = useState<Product | null>(null)
+  const [loading, setLoading] = useState(false)
+  // 직접 입력
   const [name, setName] = useState('')
   const [price, setPrice] = useState('')
-  const go = (mode: 'shots' | 'link') => {
+  const [cat, setCat] = useState<Category | null>(null)
+
+  const toSwipe = (ids: string[]) => {
     close()
-    window.setTimeout(() => open({ type: 'analyze', mode, images: [] }), 60)
+    window.setTimeout(() => open({ type: 'swipe', ids, fresh: true }), 60)
   }
+  const pickFiles = (list: FileList | null) => {
+    if (!list?.length) return
+    setShots((s) => [...s, ...[...list].map((f) => URL.createObjectURL(f))].slice(0, 10))
+    setView('shots')
+  }
+  // 링크가 주소처럼 보이면 잠깐 회색 틀 → 상품 카드
+  const isUrl = /\S+\.\S+/.test(url.trim())
+  useEffect(() => {
+    if (!isUrl) {
+      setFound(null)
+      return
+    }
+    setLoading(true)
+    const t = window.setTimeout(() => {
+      setFound(scan(1)[0] ?? null)
+      setLoading(false)
+    }, 700)
+    return () => window.clearTimeout(t)
+  }, [url]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const ways = [
     { key: 'shots', label: '사진·스크린샷', sub: '여러 장을 한 번에 골라도 상품만 찾아 줘요', Icon: ImageIcon, act: () => file.current?.click() },
-    { key: 'link', label: '링크 붙여넣기', sub: '쇼핑몰 상품 주소', Icon: Link2, act: () => go('link') },
-    { key: 'manual', label: '직접 입력', sub: '이름과 가격만 적기', Icon: FileText, act: () => setManual(true) },
+    { key: 'link', label: '링크 붙여넣기', sub: '쇼핑몰 상품 주소', Icon: Link2, act: () => setView('link') },
+    { key: 'manual', label: '직접 입력', sub: '이름과 가격만 적기', Icon: FileText, act: () => setView('manual') },
   ]
+  const back = () => {
+    setView('pick')
+    setShots([])
+    setUrl('')
+  }
   return (
-    <Sheet2 open onClose={close} title={manual ? '직접 입력' : '어떻게 담을까요?'}>
-      {!manual ? (
-        <>
-          {CLIP && (
-            <button onClick={() => go('link')} className="mb-4 flex w-full items-center gap-3 rounded-2xl p-3 text-left" style={{ boxShadow: `inset 0 0 0 1px ${C.g3}` }}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: C.bg }}>
-                <Clipboard className="size-5" strokeWidth={1.6} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="t-label block font-semibold">복사한 링크 담기</span>
-                <span className="t-cap block truncate" style={{ color: C.ter }}>
-                  item.rakuten.co.jp/tokyobanana/zacksand-8
-                </span>
-              </span>
-              <span className="t-label shrink-0 rounded-full px-3 py-1 font-semibold text-white" style={{ background: C.btn }}>
-                담기
-              </span>
-            </button>
-          )}
-          <ul className="flex flex-col gap-2">
-            {ways.map(({ key, label, sub, Icon, act }) => (
-              <li key={key}>
-                <button onClick={act} className="flex h-[72px] w-full items-center gap-4 rounded-2xl px-4 text-left" style={{ background: C.bg }}>
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
-                    <Icon className="size-5" strokeWidth={1.6} />
+    <Sheet2 open onClose={close} onBack={view === 'pick' ? undefined : back} title={SAVE_TITLE[view]}>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={view} initial={{ opacity: 0, x: view === 'pick' ? -16 : 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: view === 'pick' ? 16 : -16 }} transition={MOTION.standard}>
+          {view === 'pick' && (
+            <>
+              {CLIP && (
+                <button
+                  onClick={() => {
+                    setUrl(CLIP_URL)
+                    setView('link')
+                  }}
+                  className="mb-4 flex w-full items-center gap-3 rounded-2xl p-3 text-left"
+                  style={{ boxShadow: `inset 0 0 0 1px ${C.g3}` }}
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: C.bg }}>
+                    <Clipboard className="size-5" strokeWidth={1.6} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="t-body-m block font-semibold">{label}</span>
-                    <span className="t-cap block" style={{ color: C.ter }}>
-                      {sub}
+                    <span className="t-label block font-semibold">복사한 링크 담기</span>
+                    <span className="t-cap block truncate" style={{ color: C.ter }}>
+                      {CLIP_URL}
                     </span>
                   </span>
-                  <ChevronRight className="size-5 shrink-0" strokeWidth={1.6} style={{ color: C.ter }} />
+                  <span className="t-label shrink-0 rounded-full px-3 py-1 font-semibold text-white" style={{ background: C.btn }}>
+                    담기
+                  </span>
                 </button>
-              </li>
-            ))}
-          </ul>
-          <p className="t-cap mt-4 flex items-center justify-center gap-1" style={{ color: C.ter }}>
-            <Share className="size-3.5" strokeWidth={1.8} />
-            인스타·쇼핑몰에서 공유하기 → Packit으로도 담을 수 있어요
-          </p>
-        </>
-      ) : (
-        <div className="flex flex-col gap-3">
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="상품 이름" className="t-body-m h-12 rounded-xl px-4 outline-none" style={{ background: C.bg }} />
-          <label className="flex h-12 items-center rounded-xl px-4" style={{ background: C.bg }}>
-            <span className="t-body-m mr-1">¥</span>
-            <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} placeholder="현지 가격" className="t-body-m min-w-0 flex-1 bg-transparent outline-none" />
-          </label>
-          <PillButton
-            disabled={!name.trim()}
-            onClick={() => {
-              const added = addManual(name.trim(), Number(price) || 0, '잡화')
-              close()
-              window.setTimeout(() => open({ type: 'swipe', ids: [added.id], fresh: true }), 60)
-            }}
-          >
-            담기
-          </PillButton>
-        </div>
-      )}
-      <input ref={file} type="file" accept="image/*" multiple hidden onChange={() => go('shots')} />
+              )}
+              <ul className="flex flex-col gap-2">
+                {ways.map(({ key, label, sub, Icon, act }) => (
+                  <li key={key}>
+                    <button onClick={act} className="flex h-[72px] w-full items-center gap-4 rounded-2xl px-4 text-left" style={{ background: C.bg }}>
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
+                        <Icon className="size-5" strokeWidth={1.6} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="t-body-m block font-semibold">{label}</span>
+                        <span className="t-cap block" style={{ color: C.ter }}>
+                          {sub}
+                        </span>
+                      </span>
+                      <ChevronRight className="size-5 shrink-0" strokeWidth={1.6} style={{ color: C.ter }} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {view === 'shots' && (
+            <>
+              <p className="t-label -mt-2" style={{ color: C.sub, fontWeight: 400 }}>
+                고른 사진 속 상품을 찾아 줘요. 최대 10장
+              </p>
+              <ul className="no-scrollbar -mx-6 mt-4 flex gap-2 overflow-x-auto px-6 pb-1">
+                {shots.map((src, i) => (
+                  <li key={src} className="relative h-[136px] w-[96px] shrink-0 overflow-hidden rounded-xl" style={{ background: C.bg }}>
+                    <img src={src} alt={`고른 사진 ${i + 1}`} className="size-full object-cover" />
+                    <button aria-label={`${i + 1}번째 사진 빼기`} onClick={() => setShots((s) => s.filter((x) => x !== src))} className="hit absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-black/60">
+                      <X className="size-3.5 text-white" strokeWidth={2} />
+                    </button>
+                  </li>
+                ))}
+                {shots.length < 10 && (
+                  <li className="shrink-0">
+                    <button onClick={() => file.current?.click()} aria-label="사진 더 고르기" className="grid h-[136px] w-[96px] place-items-center rounded-xl" style={{ border: `2px dashed ${C.g3}` }}>
+                      <Plus className="size-6" strokeWidth={1.6} style={{ color: C.sub }} />
+                    </button>
+                  </li>
+                )}
+              </ul>
+              <PillButton
+                className="mt-6"
+                disabled={!shots.length}
+                onClick={() => {
+                  close()
+                  window.setTimeout(() => open({ type: 'analyze', mode: 'shots', images: shots }), 60)
+                }}
+              >
+                {shots.length ? `${shots.length}장 분석하기` : '사진을 골라 주세요'}
+              </PillButton>
+            </>
+          )}
+
+          {view === 'link' && (
+            <>
+              <label className="flex h-12 items-center gap-2 rounded-xl px-4" style={{ background: '#fff', boxShadow: `inset 0 0 0 1px ${url ? C.ink : '#DCDCDA'}` }}>
+                <Link2 className="size-5 shrink-0" strokeWidth={1.6} style={{ color: C.sub }} />
+                <input autoFocus inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label="상품 링크" className="t-body-m min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
+                {url ? (
+                  <button aria-label="링크 지우기" onClick={() => setUrl('')} className="hit">
+                    <X className="size-4" style={{ color: C.gray }} />
+                  </button>
+                ) : (
+                  <button onClick={() => setUrl(CLIP_URL)} className="hit t-label shrink-0 font-semibold">
+                    붙여넣기
+                  </button>
+                )}
+              </label>
+              {/* 미리보기: 회색 틀 → 상품 카드 (21st Link Preview) */}
+              <div className="mt-3 min-h-[96px]" aria-live="polite">
+                {loading ? (
+                  <div className="flex h-[96px] items-center gap-4 rounded-2xl px-4" style={{ background: C.bg }}>
+                    <Skeleton className="size-16 shrink-0 rounded-xl" />
+                    <span className="flex flex-1 flex-col gap-2">
+                      <Skeleton className="h-4 w-4/5 rounded-full" />
+                      <Skeleton className="h-4 w-2/5 rounded-full" />
+                    </span>
+                  </div>
+                ) : found ? (
+                  <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={MOTION.standard} className="flex h-[96px] items-center gap-4 rounded-2xl px-4" style={{ background: C.bg }}>
+                    <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-white">
+                      <ProductImg p={found} className="max-h-14 max-w-14" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="t-cap block" style={{ color: C.ter }}>
+                        {found.brand}
+                      </span>
+                      <span className="t-label line-clamp-2">{found.name}</span>
+                      <Price yen={found.price} size="s" className="mt-1" />
+                    </span>
+                  </motion.div>
+                ) : (
+                  <p className="t-cap pt-1" style={{ color: C.ter }}>
+                    라쿠텐·아마존 재팬·돈키호테 등 상품 페이지 주소를 붙여 넣어 주세요
+                  </p>
+                )}
+              </div>
+              <PillButton
+                className="mt-4"
+                disabled={!found}
+                onClick={() => {
+                  if (!found) return
+                  addProducts([found])
+                  toSwipe([found.id])
+                }}
+              >
+                담기
+              </PillButton>
+            </>
+          )}
+
+          {view === 'manual' && (
+            <div className="flex flex-col gap-3">
+              <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="상품 이름" aria-label="상품 이름" className="t-body-m h-12 rounded-xl px-4 outline-none" style={{ background: '#fff', boxShadow: `inset 0 0 0 1px ${name ? C.ink : '#DCDCDA'}` }} />
+              <label className="flex h-12 items-center rounded-xl px-4" style={{ background: '#fff', boxShadow: `inset 0 0 0 1px ${price ? C.ink : '#DCDCDA'}` }}>
+                <span className="t-body-m mr-1">¥</span>
+                <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ''))} placeholder="현지 가격 (몰라도 괜찮아요)" aria-label="현지 가격" className="t-body-m min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
+              </label>
+              <div className="flex flex-wrap gap-2 pt-1" role="radiogroup" aria-label="카테고리">
+                {CATS.map((c) => (
+                  <button key={c} role="radio" aria-checked={cat === c} onClick={() => setCat((v) => (v === c ? null : c))} className="hit t-label h-9 rounded-full px-3 transition" style={cat === c ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.ink, boxShadow: 'inset 0 0 0 1px #DCDCDA' }}>
+                    {c}
+                  </button>
+                ))}
+              </div>
+              <PillButton
+                className="mt-3"
+                disabled={!name.trim()}
+                onClick={() => {
+                  const added = addManual(name.trim(), Number(price) || 0, cat ?? '잡화')
+                  toSwipe([added.id])
+                }}
+              >
+                담기
+              </PillButton>
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
+      <input
+        ref={file}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          pickFiles(e.target.files)
+          e.target.value = ''
+        }}
+      />
     </Sheet2>
   )
 }

@@ -195,17 +195,25 @@ export function CenterCard({ label, onClose, children, after }: { label: string;
 }
 
 /** 아래에서 올라오는 시트 — shadcn Drawer(내부 Vaul). 끌어내려 닫기 지원 */
-export function Sheet2({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; z?: number }) {
+export function Sheet2({ open, onClose, onBack, title, children }: { open: boolean; onClose: () => void; onBack?: () => void; title?: string; children: ReactNode; z?: number }) {
   return (
     <Drawer open={open} onOpenChange={(o) => !o && onClose()}>
       <DrawerContent className="pk mx-auto max-w-[480px] rounded-t-[32px] border-0 bg-white px-6 pb-[max(34px,env(safe-area-inset-bottom))] data-[vaul-drawer-direction=bottom]:rounded-t-[32px] data-[vaul-drawer-direction=bottom]:border-t-0 [&>div:first-child]:mt-3 [&>div:first-child]:h-1 [&>div:first-child]:w-10 [&>div:first-child]:bg-[#D9D9DC]">
         <div className="mt-6 mb-6 flex items-center justify-between">
-          <DrawerTitle className="t-h3" style={{ fontWeight: 700 }}>
-            {title}
-          </DrawerTitle>
-          <IconBtn label="닫기" onClick={onClose} className="-mr-3">
-            <X className="size-6" strokeWidth={1.6} style={{ color: C.sub }} />
-          </IconBtn>
+          <span className="flex items-center gap-1">
+            {onBack && (
+              <IconBtn label="뒤로" onClick={onBack} className="-ml-3">
+                <ChevronLeft className="size-6" strokeWidth={1.6} />
+              </IconBtn>
+            )}
+            <DrawerTitle className="t-h3" style={{ fontWeight: 700 }}>
+              {title}
+            </DrawerTitle>
+          </span>
+          {/* 눈에 보이는 닫기는 손잡이 바(끌어내리기)와 바깥 누르기. 화면 읽기 기능용 닫기 버튼만 남김 */}
+          <button onClick={onClose} className="sr-only">
+            닫기
+          </button>
         </div>
         <DrawerDescription className="sr-only">{title}</DrawerDescription>
         {children}
