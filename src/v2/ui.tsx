@@ -1,4 +1,4 @@
-import { ChevronLeft, Compass, House, Luggage, Map as MapIcon, Plus, Search, StickyNote, X } from 'lucide-react'
+import { ChevronLeft, Compass, House, Luggage, Map as MapIcon, Plus, Search, Sticker, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ProductArt } from '@/components/art/ProductArt'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
@@ -146,7 +146,7 @@ export function BottomNav2() {
     tab === 'magazine'
       ? { label: '발견 올리기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'post' }) }
       : tab === 'carry'
-        ? { label: '캐리어 꾸미기', icon: <StickyNote className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'carry', tripId: trip.id }) }
+        ? { label: '캐리어 꾸미기', icon: <Sticker className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'carry', tripId: trip.id }) }
         : { label: '상품 담기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'save' }) }
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40">
