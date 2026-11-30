@@ -102,14 +102,6 @@ export function MiniMap({ f, className }: { f: Find; className?: string }) {
   )
 }
 
-/** 지도 카드 비교용: ?mapcard=photo 이면 사진 위 카드(트리플식), 아니면 지금 카드 */
-const PHOTO_CARD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapcard') === 'photo'
-/** 길찾기 자리 비교용: ?route=a(사진 위 아이콘) | b(이름 옆 아이콘) | c(아래 한 줄) */
-/** 내 상품 수 표시 비교용: ?have=1(사진 위 칩) | 2(상품 사진 줄) — 지도 핀 숫자는 기본으로 확정 */
-const HAVE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('have')) || ''
-const CHIP = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('chip')) || ''
-const ROUTE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('route')) || ''
-
 export function Map2() {
   const { finds, open, mapFocus, setMapFocus, notify, tripProducts } = useApp()
   const [showFinds, setShowFinds] = useState(true)
@@ -182,12 +174,12 @@ export function Map2() {
       </div>
 
       {/* 지도 출처 표기 */}
-      <p className={`t-cap2 absolute left-5 z-[10] ${PHOTO_CARD ? (ROUTE === 'c' || HAVE === '2' ? 'bottom-[calc(390px+env(safe-area-inset-bottom))]' : 'bottom-[calc(352px+env(safe-area-inset-bottom))]') : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
+      <p className={`t-cap2 absolute left-5 z-[10] bottom-[calc(352px+env(safe-area-inset-bottom))] rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
         <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
       </p>
 
       {/* 내 위치로 */}
-      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] ${PHOTO_CARD ? (ROUTE === 'c' || HAVE === '2' ? 'bottom-[calc(390px+env(safe-area-inset-bottom))]' : 'bottom-[calc(352px+env(safe-area-inset-bottom))]') : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
+      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] bottom-[calc(352px+env(safe-area-inset-bottom))] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
         <Crosshair className="size-6" strokeWidth={1.6} />
       </IconBtn>
 
@@ -196,13 +188,13 @@ export function Map2() {
         ref={rail}
         className="no-scrollbar absolute inset-x-0 z-[10] bottom-[calc(112px+env(safe-area-inset-bottom))] flex snap-x snap-mandatory scroll-px-5 gap-2 overflow-x-auto px-5"
         onScroll={(e) => {
-          const w = (e.currentTarget.firstElementChild as HTMLElement | null)?.offsetWidth ?? (PHOTO_CARD ? 200 : 342)
+          const w = (e.currentTarget.firstElementChild as HTMLElement | null)?.offsetWidth ?? 200
           const i = Math.round(e.currentTarget.scrollLeft / (w + 8))
           if (stores[i] && stores[i].id !== sel) go(stores[i].id, false)
         }}
       >
         {stores.map((s) => (
-          PHOTO_CARD ? <StorePhotoCard key={s.id} s={s} /> : <StoreCard key={s.id} s={s} />
+          <StoreCard key={s.id} s={s} />
         ))}
       </div>
     </div>
@@ -227,78 +219,24 @@ export function StoreThumb({ s, className, big }: { s: Store; className?: string
   )
 }
 
+/**
+ * 지도 매장 카드 — 트리플식 사진 위 카드 (11/30 확정).
+ * 폭 200 · 사진 4:3(200×150) · 이름 16/600 · 정보 14 회색 · 총 높이 230.
+ * 종류 칩은 사진 왼쪽 위, 길찾기는 사진 오른쪽 아래 동그라미(44). 카드를 누르면 상세로.
+ */
 function StoreCard({ s }: { s: Store }) {
   const { open, notify } = useApp()
-  return (
-    <div className="flex h-[140px] w-[342px] max-w-[calc(100vw-60px)] shrink-0 snap-start flex-col justify-between rounded-2xl bg-white p-4 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-      <button onClick={() => open({ type: 'store', id: s.id })} className="flex items-center gap-4 text-left">
-        <StoreThumb s={s} className="size-[60px] shrink-0 rounded-lg" />
-        <span className="min-w-0">
-          <span className="t-body-l block truncate">{s.name}</span>
-          <span className="t-cap2 mt-1 flex gap-3">
-            <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
-            <span style={{ color: C.sub }}>{s.distance}m</span>
-            <span className="tabular" style={{ color: C.sub }}>
-              {s.hours.replace(' - ', '-')}
-            </span>
-          </span>
-        </span>
-      </button>
-      <div className="flex gap-2">
-        <button onClick={() => open({ type: 'store', id: s.id })} className="t-body-m h-11 flex-1 rounded-full font-semibold" style={{ background: C.line }}>
-          상세보기
-        </button>
-        <button onClick={() => notify(`${s.name}까지 도보 ${Math.max(1, Math.round(s.distance / 80))}분이에요`)} className="t-body-m flex h-11 flex-1 items-center justify-center gap-2 rounded-full font-semibold text-white" style={{ background: C.gray }}>
-          <Route className="size-5" strokeWidth={1.6} /> 길찾기
-        </button>
-      </div>
-    </div>
-  )
-}
-
-/**
- * 비교안 — 트리플식 사진 위 카드. 폭 200 · 사진 4:3(200×150) · 이름 16/600 · 정보 14 회색.
- * 종류 칩은 사진 위 왼쪽 위에 얹어 높이를 아낌(총 230). 카드 전체를 누르면 상세로.
- */
-function StorePhotoCard({ s }: { s: Store }) {
-  const { open, notify, tripProducts } = useApp()
-  // 이미 산 상품은 빼고 남은 것만 셈 (11/30 결정)
-  const here = tripProducts.filter((p) => p.storeIds.includes(s.id) && !p.purchased)
-  const must = here.filter((p) => p.priority === 'must')
-  const maybe = here.filter((p) => p.priority === 'maybe')
   const walk = Math.max(1, Math.round(s.distance / 80))
-  const route = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    notify(`${s.name}까지 도보 ${walk}분이에요`)
-  }
   return (
-    <div role="button" tabIndex={0} onClick={() => open({ type: 'store', id: s.id })} className="w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white text-left shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-      <span className="relative block h-[150px] w-full">
-        <StoreThumb s={s} big className="size-full" />
-        {HAVE === '1' && must.length ? (
-          CHIP === 'heart' ? (
-            <span aria-label={`꼭 살래 ${must.length}개`} className="t-cap2 absolute top-2 left-2 flex h-6 items-center gap-1 rounded-full bg-white/90 px-2 font-semibold tabular" style={{ color: C.ink }}>
-              <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />
-              {must.length}
-            </span>
-          ) : (
-            <span className="t-cap2 absolute top-2 left-2 flex h-6 items-center rounded-full px-2 font-semibold text-white" style={{ background: C.btn }}>
-              꼭 살래 {must.length}개
-            </span>
-          )
-        ) : (
+    <div className="relative w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+      <button onClick={() => open({ type: 'store', id: s.id })} className="block w-full text-left">
+        <span className="relative block h-[150px] w-full">
+          <StoreThumb s={s} big className="size-full" />
           <span className="t-cap2 absolute top-2 left-2 flex h-6 items-center rounded-full bg-white/90 px-2 font-semibold" style={{ color: C.ink }}>
             {s.kind}
           </span>
-        )}
-        {ROUTE === 'a' && (
-          <button aria-label="길찾기" onClick={route} className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.16)]" style={{ background: C.gray }}>
-            <Route className="size-5" strokeWidth={1.6} />
-          </button>
-        )}
-      </span>
-      <span className={cn('flex items-center gap-2 p-4', ROUTE === 'c' && 'pb-2')}>
-        <span className="min-w-0 flex-1">
+        </span>
+        <span className="block p-4">
           <span className="block truncate text-[16px] leading-6 font-semibold">{s.name}</span>
           <span className="mt-1 flex h-5 gap-2 overflow-hidden text-[14px] leading-5 whitespace-nowrap" style={{ color: C.sub }}>
             <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
@@ -306,39 +244,10 @@ function StorePhotoCard({ s }: { s: Store }) {
             <span className="tabular">{s.hours.split(' - ')[1]}까지</span>
           </span>
         </span>
-        {ROUTE === 'b' && (
-          <button aria-label="길찾기" onClick={route} className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full" style={{ background: C.line }}>
-            <Route className="size-5" strokeWidth={1.6} />
-          </button>
-        )}
-      </span>
-      {HAVE === '2' && (
-        <span className="-mt-2 flex h-11 items-center gap-2 px-4 pb-3">
-          {must.length + maybe.length ? (
-            <>
-              <span className="flex">
-                {[...must, ...maybe].slice(0, 3).map((p, k) => (
-                  <span key={p.id} className="grid size-7 place-items-center overflow-hidden rounded-full bg-white" style={{ marginLeft: k ? -8 : 0, boxShadow: '0 0 0 2px #fff, inset 0 0 0 1px #EFEFEF' }}>
-                    <ProductImg p={p} className="max-h-6 max-w-6" />
-                  </span>
-                ))}
-              </span>
-              <span className="t-cap2 truncate font-semibold" style={{ color: C.ink }}>
-                꼭 살래 {must.length}{maybe.length ? ` · 고민 ${maybe.length}` : ''}
-              </span>
-            </>
-          ) : (
-            <span className="t-cap2" style={{ color: C.ter }}>
-              담은 상품 없음
-            </span>
-          )}
-        </span>
-      )}
-      {ROUTE === 'c' && (
-        <button onClick={route} className="t-label flex h-11 w-full items-center justify-center gap-2 font-semibold shadow-[inset_0_1px_0_#EFEFEF]" style={{ color: C.ink }}>
-          <Route className="size-4" strokeWidth={1.6} /> 도보 {walk}분 · 길찾기
-        </button>
-      )}
+      </button>
+      <button aria-label={`${s.name} 길찾기`} onClick={() => notify(`${s.name}까지 도보 ${walk}분이에요`)} className="absolute top-[98px] right-2 grid size-11 place-items-center rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.16)]" style={{ background: C.gray }}>
+        <Route className="size-5" strokeWidth={1.6} />
+      </button>
     </div>
   )
 }
