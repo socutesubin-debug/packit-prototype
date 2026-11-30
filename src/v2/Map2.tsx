@@ -34,13 +34,14 @@ const meIcon = L.divIcon({
   iconAnchor: [12, 12],
   html: `<span class="relative block size-6"><span class="absolute inset-0 animate-ping rounded-full opacity-40" style="background:${C.me}"></span><span class="absolute inset-0 rounded-full border-2 border-white shadow-[0_0_16px_rgba(79,136,237,0.8)]" style="background:${C.me}"></span></span>`,
 })
-const storeIcon = (on: boolean) => {
+const storeIcon = (on: boolean, n = 0) => {
   const d = on ? 40 : 32
+  const badge = n ? `<span class="absolute -top-1 -right-2 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[12px] leading-5 font-bold text-white" style="background:${C.open};box-shadow:0 0 0 2px #fff">${n}</span>` : ''
   return L.divIcon({
     className: '',
     iconSize: [d, d],
     iconAnchor: [d / 2, d / 2],
-    html: `<span class="grid size-full place-items-center rounded-full border-2 transition" style="background:${on ? C.btn : '#D9D9D9'};border-color:${on ? '#fff' : '#3A3A40'};color:${on ? '#fff' : '#3A3A40'}">${renderToStaticMarkup(<StoreIcon className="size-5" strokeWidth={1.6} />)}</span>`,
+    html: `<span class="relative grid size-full place-items-center rounded-full border-2 transition" style="background:${on ? C.btn : '#D9D9D9'};border-color:${on ? '#fff' : '#3A3A40'};color:${on ? '#fff' : '#3A3A40'}">${renderToStaticMarkup(<StoreIcon className="size-5" strokeWidth={1.6} />)}${badge}</span>`,
   })
 }
 const flagIcon = (hot: boolean) =>
@@ -101,10 +102,12 @@ export function MiniMap({ f, className }: { f: Find; className?: string }) {
 /** 지도 카드 비교용: ?mapcard=photo 이면 사진 위 카드(트리플식), 아니면 지금 카드 */
 const PHOTO_CARD = typeof location !== 'undefined' && new URLSearchParams(location.search).get('mapcard') === 'photo'
 /** 길찾기 자리 비교용: ?route=a(사진 위 아이콘) | b(이름 옆 아이콘) | c(아래 한 줄) */
+/** 내 상품 수 표시 비교용: ?have=1(사진 위 칩) | 2(상품 사진 줄) | 3(지도 핀 숫자) */
+const HAVE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('have')) || ''
 const ROUTE = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('route')) || ''
 
 export function Map2() {
-  const { finds, open, mapFocus, setMapFocus, notify } = useApp()
+  const { finds, open, mapFocus, setMapFocus, notify, tripProducts } = useApp()
   const [showFinds, setShowFinds] = useState(true)
   const [near, setNear] = useState(true)
   const [openOnly, setOpenOnly] = useState(false)
@@ -147,7 +150,7 @@ export function Map2() {
             <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}`)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />
           ))}
         {stores.map((s) => (
-          <Marker key={s.id + (s.id === sel)} position={[s.lat, s.lng]} icon={storeIcon(s.id === sel)} title={s.name} zIndexOffset={s.id === sel ? 1000 : 0} eventHandlers={{ click: () => go(s.id) }} />
+          <Marker key={s.id + (s.id === sel) + HAVE} position={[s.lat, s.lng]} icon={storeIcon(s.id === sel, HAVE === '3' ? tripProducts.filter((p) => p.priority === 'must' && p.storeIds.includes(s.id)).length : 0)} title={s.name} zIndexOffset={s.id === sel ? 1000 : 0} eventHandlers={{ click: () => go(s.id) }} />
         ))}
       </MapContainer>
 
@@ -175,12 +178,12 @@ export function Map2() {
       </div>
 
       {/* 지도 출처 표기 */}
-      <p className={`t-cap2 absolute left-5 z-[10] ${PHOTO_CARD ? (ROUTE === 'c' ? 'bottom-[calc(390px+env(safe-area-inset-bottom))]' : 'bottom-[calc(352px+env(safe-area-inset-bottom))]') : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
+      <p className={`t-cap2 absolute left-5 z-[10] ${PHOTO_CARD ? (ROUTE === 'c' || HAVE === '2' ? 'bottom-[calc(390px+env(safe-area-inset-bottom))]' : 'bottom-[calc(352px+env(safe-area-inset-bottom))]') : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
         <a href="https://openfreemap.org" target="_blank" rel="noreferrer">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noreferrer">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>
       </p>
 
       {/* 내 위치로 */}
-      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] ${PHOTO_CARD ? (ROUTE === 'c' ? 'bottom-[calc(390px+env(safe-area-inset-bottom))]' : 'bottom-[calc(352px+env(safe-area-inset-bottom))]') : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
+      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] ${PHOTO_CARD ? (ROUTE === 'c' || HAVE === '2' ? 'bottom-[calc(390px+env(safe-area-inset-bottom))]' : 'bottom-[calc(352px+env(safe-area-inset-bottom))]') : 'bottom-[calc(262px+env(safe-area-inset-bottom))]'} bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
         <Crosshair className="size-6" strokeWidth={1.6} />
       </IconBtn>
 
@@ -254,7 +257,11 @@ function StoreCard({ s }: { s: Store }) {
  * 종류 칩은 사진 위 왼쪽 위에 얹어 높이를 아낌(총 230). 카드 전체를 누르면 상세로.
  */
 function StorePhotoCard({ s }: { s: Store }) {
-  const { open, notify } = useApp()
+  const { open, notify, tripProducts } = useApp()
+  // 비교용: 이미 산 상품도 셈(남은 것만 셀지는 결정 전)
+  const here = tripProducts.filter((p) => p.storeIds.includes(s.id))
+  const must = here.filter((p) => p.priority === 'must')
+  const maybe = here.filter((p) => p.priority === 'maybe')
   const walk = Math.max(1, Math.round(s.distance / 80))
   const route = (e: React.MouseEvent) => {
     e.stopPropagation()
@@ -264,9 +271,15 @@ function StorePhotoCard({ s }: { s: Store }) {
     <div role="button" tabIndex={0} onClick={() => open({ type: 'store', id: s.id })} className="w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white text-left shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
       <span className="relative block h-[150px] w-full">
         <StoreThumb s={s} big className="size-full" />
-        <span className="t-cap2 absolute top-2 left-2 flex h-6 items-center rounded-full bg-white/90 px-2 font-semibold" style={{ color: C.ink }}>
-          {s.kind}
-        </span>
+        {HAVE === '1' && must.length ? (
+          <span className="t-cap2 absolute top-2 left-2 flex h-6 items-center rounded-full px-2 font-semibold text-white" style={{ background: C.btn }}>
+            꼭 살래 {must.length}개
+          </span>
+        ) : (
+          <span className="t-cap2 absolute top-2 left-2 flex h-6 items-center rounded-full bg-white/90 px-2 font-semibold" style={{ color: C.ink }}>
+            {s.kind}
+          </span>
+        )}
         {ROUTE === 'a' && (
           <button aria-label="길찾기" onClick={route} className="absolute right-2 bottom-2 grid size-11 place-items-center rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.16)]" style={{ background: C.gray }}>
             <Route className="size-5" strokeWidth={1.6} />
@@ -288,6 +301,28 @@ function StorePhotoCard({ s }: { s: Store }) {
           </button>
         )}
       </span>
+      {HAVE === '2' && (
+        <span className="-mt-2 flex h-11 items-center gap-2 px-4 pb-3">
+          {must.length + maybe.length ? (
+            <>
+              <span className="flex">
+                {[...must, ...maybe].slice(0, 3).map((p, k) => (
+                  <span key={p.id} className="grid size-7 place-items-center overflow-hidden rounded-full bg-white" style={{ marginLeft: k ? -8 : 0, boxShadow: '0 0 0 2px #fff, inset 0 0 0 1px #EFEFEF' }}>
+                    <ProductImg p={p} className="max-h-6 max-w-6" />
+                  </span>
+                ))}
+              </span>
+              <span className="t-cap2 truncate font-semibold" style={{ color: C.ink }}>
+                꼭 살래 {must.length}{maybe.length ? ` · 고민 ${maybe.length}` : ''}
+              </span>
+            </>
+          ) : (
+            <span className="t-cap2" style={{ color: C.ter }}>
+              담은 상품 없음
+            </span>
+          )}
+        </span>
+      )}
       {ROUTE === 'c' && (
         <button onClick={route} className="t-label flex h-11 w-full items-center justify-center gap-2 font-semibold shadow-[inset_0_1px_0_#EFEFEF]" style={{ color: C.ink }}>
           <Route className="size-4" strokeWidth={1.6} /> 도보 {walk}분 · 길찾기
