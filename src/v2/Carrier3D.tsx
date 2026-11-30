@@ -1,19 +1,18 @@
 /*
  * 3D 캐리어 (11/30 비교안 · 코드로 만든 3D)
- * Three.js로 몸통·세로 줄무늬·가운데 이음새·손잡이·바퀴를 직접 만든다. 외부 모델 파일 없음.
+ * 블렌더(bpy)로 직접 모델링한 캐리어(src/assets/models/suitcase.glb, 스크립트 docs/suitcase-blender.py)를 Three.js로 보여 준다.
  * 손가락으로 좌우로 끌면 돌고(관성 있음), 가만히 두면 천천히 돈다. 색이 바뀌면 살짝 통 튄다.
  * 움직임 줄이기 설정이면 자동 회전·튀기를 끈다.
  */
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import suitcaseUrl from '@/assets/models/suitcase.glb?inline' // 공개 페이지가 .glb를 못 올려서 데이터로 묶음
 
 type Props = { color: string; className?: string; label?: string }
 
-const W = 1.0
 const H = 1.5
-const D = 0.52
 
 export function Carrier3D({ color, className, label = '3D 캐리어, 좌우로 끌어서 돌려 보기' }: Props) {
   const host = useRef<HTMLDivElement>(null)
@@ -39,8 +38,8 @@ export function Carrier3D({ color, className, label = '3D 캐리어, 좌우로 �
     scene.environmentIntensity = 0.6
 
     const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50)
-    camera.position.set(0, 0.35, 4.6)
-    camera.lookAt(0, 0.05, 0)
+    camera.position.set(0, 0.4, 5.2)
+    camera.lookAt(0, 0.02, 0)
 
     scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d8d8, 0.6))
     const key = new THREE.DirectionalLight(0xffffff, 1.4)
@@ -55,52 +54,28 @@ export function Carrier3D({ color, className, label = '3D 캐리어, 좌우로 �
 
     const shell = new THREE.MeshPhysicalMaterial({ color, metalness: 0.15, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.2 })
     const metal = new THREE.MeshStandardMaterial({ color: 0xbfc1c6, metalness: 0.9, roughness: 0.28 })
-    const dark = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, metalness: 0.2, roughness: 0.6 })
+    const dark = new THREE.MeshStandardMaterial({ color: 0x232326, metalness: 0.1, roughness: 0.6 })
 
-    const body = new THREE.Mesh(new RoundedBoxGeometry(W, H, D, 6, 0.09), shell)
-    turn.add(body)
-
-    // 세로 줄무늬(앞·뒤): 살짝 튀어나온 가는 막대
-    const ribGeo = new RoundedBoxGeometry(0.045, H * 0.86, 0.02, 2, 0.01)
-    for (let i = 0; i < 9; i++) {
-      const x = -W / 2 + 0.14 + i * ((W - 0.28) / 8)
-      for (const z of [D / 2 + 0.004, -D / 2 - 0.004]) {
-        const rib = new THREE.Mesh(ribGeo, shell)
-        rib.position.set(x, 0, z)
-        turn.add(rib)
-      }
-    }
-    // 가운데 이음새(옆을 한 바퀴)
-    const seam = new THREE.Mesh(new RoundedBoxGeometry(W + 0.012, H + 0.012, 0.035, 4, 0.09), dark)
-    turn.add(seam)
-
-    // 위 손잡이(끌 손잡이 + 들 손잡이)
-    for (const x of [-0.22, 0.22]) {
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.16, 12), metal)
-      pole.position.set(x, H / 2 + 0.08, -0.12)
-      turn.add(pole)
-    }
-    const bar = new THREE.Mesh(new RoundedBoxGeometry(0.52, 0.05, 0.06, 3, 0.02), dark)
-    bar.position.set(0, H / 2 + 0.17, -0.12)
-    turn.add(bar)
-    const carry = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.022, 10, 24, Math.PI), dark)
-    carry.rotation.set(0, Math.PI / 2, 0)
-    carry.position.set(0, H / 2 + 0.005, 0.1)
-    turn.add(carry)
-
-    // 바퀴 4개
-    const wheelGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.05, 20)
-    const hubGeo = new RoundedBoxGeometry(0.1, 0.08, 0.1, 2, 0.02)
-    for (const x of [-W / 2 + 0.1, W / 2 - 0.1])
-      for (const z of [-D / 2 + 0.09, D / 2 - 0.09]) {
-        const hub = new THREE.Mesh(hubGeo, dark)
-        hub.position.set(x, -H / 2 - 0.02, z)
-        turn.add(hub)
-        const wheel = new THREE.Mesh(wheelGeo, dark)
-        wheel.rotation.z = Math.PI / 2
-        wheel.position.set(x, -H / 2 - 0.09, z)
-        turn.add(wheel)
-      }
+    // 블렌더로 만든 캐리어 모델(docs/suitcase-blender.py) — 재질 이름으로 색을 갈아 끼움
+    let disposed = false
+    new GLTFLoader().load(suitcaseUrl, (gltf) => {
+      if (disposed) return
+      const model = gltf.scene
+      model.traverse((o) => {
+        const m = o as THREE.Mesh
+        if (!m.isMesh) return
+        const name = (Array.isArray(m.material) ? m.material[0] : m.material)?.name ?? ''
+        m.material = name.startsWith('Shell') ? shell : name.startsWith('Metal') ? metal : dark
+      })
+      // 키 1.5에 맞추고 가운데 정렬
+      const box = new THREE.Box3().setFromObject(model)
+      const size = box.getSize(new THREE.Vector3())
+      const k = (H + 0.5) / size.y
+      model.scale.setScalar(k)
+      const c = new THREE.Box3().setFromObject(model).getCenter(new THREE.Vector3())
+      model.position.sub(c)
+      turn.add(model)
+    })
     rig.position.y = 0.06
 
     // 바닥 그림자(흐린 원)
@@ -114,7 +89,7 @@ export function Carrier3D({ color, className, label = '3D 캐리어, 좌우로 �
     g.fillRect(0, 0, 128, 128)
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }))
     shadow.rotation.x = -Math.PI / 2
-    shadow.position.y = -H / 2 - 0.16 + 0.06
+    shadow.position.y = -(H + 0.5) / 2 + 0.06 - 0.01
     scene.add(shadow)
 
     // ── 크기 맞추기 ──
@@ -193,6 +168,7 @@ export function Carrier3D({ color, className, label = '3D 캐리어, 좌우로 �
     raf = requestAnimationFrame(tick)
 
     return () => {
+      disposed = true
       cancelAnimationFrame(raf)
       ro.disconnect()
       renderer.domElement.removeEventListener('pointerdown', down)
