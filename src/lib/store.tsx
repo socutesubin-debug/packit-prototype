@@ -7,6 +7,7 @@ export type Tab = 'home' | 'magazine' | 'map' | 'carry'
 export type Overlay =
   | { type: 'product'; id: string }
   | { type: 'ask'; id: string }
+  | { type: 'reviews'; id: string }
   | { type: 'store'; id: string }
   | { type: 'carry'; tripId: string }
   | { type: 'create'; first?: boolean }
@@ -152,12 +153,15 @@ function useAppState() {
 
   const updateFind = useCallback((id: string, patch: Partial<Find>) => setFinds((fs) => fs.map((x) => (x.id === id ? { ...x, ...patch } : x))), [])
 
-  const addFind = useCallback((f: Omit<Find, 'id' | 'city' | 'author' | 'authorTrip' | 'daysAgo' | 'saves' | 'thanks' | 'mine'>) => {
-    const nf: Find = { ...f, city: trip.city, id: `f-${uid()}`, author: '수빈', authorTrip: `${trip.city} 여행 중`, daysAgo: 0, saves: 0, thanks: 0, mine: true }
-    setFinds((fs) => [nf, ...fs])
-    setPoints((p) => p + 50)
-    return nf
-  }, [trip.city])
+  const addFind = useCallback(
+    (f: Omit<Find, 'id' | 'city' | 'author' | 'authorTrip' | 'daysAgo' | 'saves' | 'thanks' | 'mine'>) => {
+      const nf: Find = { ...f, city: trip.city, id: `f-${uid()}`, author: '수빈', authorTrip: `${trip.city} 여행 중`, daysAgo: 0, saves: 0, thanks: 0, mine: true }
+      setFinds((fs) => [nf, ...fs])
+      setPoints((p) => p + 50)
+      return nf
+    },
+    [trip.city],
+  )
 
   const savedFind = useCallback((findId: string) => products.some((p) => p.tripId === trip.id && p.findId === findId), [products, trip.id])
 
@@ -170,8 +174,24 @@ function useAppState() {
         return false
       }
       const p: Product = {
-        id: `pf-${uid()}`, tripId: trip.id, name: f.title, ja: '', brand: f.place, category: f.category, price: f.price ?? 0,
-        desc: f.story, art: f.art, photo: f.photo, priority: 'must', favorite: false, memo: '', purchased: false, storeIds: [], pickRate: 0, reviews: [], findId: f.id,
+        id: `pf-${uid()}`,
+        tripId: trip.id,
+        name: f.title,
+        ja: '',
+        brand: f.place,
+        category: f.category,
+        price: f.price ?? 0,
+        desc: f.story,
+        art: f.art,
+        photo: f.photo,
+        priority: 'must',
+        favorite: false,
+        memo: '',
+        purchased: false,
+        storeIds: [],
+        pickRate: 0,
+        reviews: [],
+        findId: f.id,
       }
       setProducts((ps) => [p, ...ps])
       setFinds((fs) => fs.map((x) => (x.id === f.id ? { ...x, saves: x.saves + 1 } : x)))
@@ -198,12 +218,53 @@ function useAppState() {
   }, [])
 
   return {
-    tSeries, addEpisode, updateFind,
-    following, toggleFollow, comments, addComment, justPosted, setJustPosted,
-    finds, points, thanked, redeemed, addFind, savedFind, toggleSaveFind, toggleThank, redeem,
-    authed, setAuthed, trips, trip, tripId, setTripId, products, tripProducts, rate, setRate,
-    tab, setTab, overlays, open, close, closeAll, toast, notify, update, setPriority,
-    addTrip, updateTrip, scan, addProducts, addManual, mapFocus, setMapFocus, inTrip, setInTrip,
+    tSeries,
+    addEpisode,
+    updateFind,
+    following,
+    toggleFollow,
+    comments,
+    addComment,
+    justPosted,
+    setJustPosted,
+    finds,
+    points,
+    thanked,
+    redeemed,
+    addFind,
+    savedFind,
+    toggleSaveFind,
+    toggleThank,
+    redeem,
+    authed,
+    setAuthed,
+    trips,
+    trip,
+    tripId,
+    setTripId,
+    products,
+    tripProducts,
+    rate,
+    setRate,
+    tab,
+    setTab,
+    overlays,
+    open,
+    close,
+    closeAll,
+    toast,
+    notify,
+    update,
+    setPriority,
+    addTrip,
+    updateTrip,
+    scan,
+    addProducts,
+    addManual,
+    mapFocus,
+    setMapFocus,
+    inTrip,
+    setInTrip,
   }
 }
 

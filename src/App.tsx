@@ -16,6 +16,7 @@ import { AskCard, ProductDetail } from '@/screens/ProductDetail'
 import { Analyze, SaveSheet } from '@/screens/Save'
 import { Analyze2, Home2, SaveSheet2, Swipe2 } from '@/v2/Home2'
 import { Product2 } from '@/v2/Product2'
+import { Reviews2 } from '@/v2/Reviews2'
 import { FindDetail2, Magazine2, Profile2, Write2 } from '@/v2/Magazine2'
 import { Map2, Store2 } from '@/v2/Map2'
 import { Carry2, CarryDetail2 } from '@/v2/Carry2'
@@ -30,6 +31,8 @@ function OverlayView({ o, depth }: { o: Overlay; depth: number }) {
       return <Product2 id={o.id} z={z} />
     case 'store':
       return <Store2 id={o.id} z={z} />
+    case 'reviews':
+      return <Reviews2 id={o.id} z={z} />
     case 'ask':
       return <AskCard id={o.id} />
     case 'carry':
@@ -101,7 +104,11 @@ function Root() {
     return (
       <>
         <LoginPick />
-        <AnimatePresence>{overlays.map((o, i) => <OverlayView key={`${o.type}-${i}`} o={o} depth={i} />)}</AnimatePresence>
+        <AnimatePresence>
+          {overlays.map((o, i) => (
+            <OverlayView key={`${o.type}-${i}`} o={o} depth={i} />
+          ))}
+        </AnimatePresence>
       </>
     )
   return (

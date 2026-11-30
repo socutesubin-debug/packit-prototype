@@ -28,7 +28,7 @@ export function MoodIcon({ mood, className }: { mood: Review['mood']; className?
 }
 
 export function Product2({ id, z }: { id: string; z: number }) {
-  const { products, close, update, notify, setPriority } = useApp()
+  const { products, close, update, notify, setPriority, open } = useApp()
   const p = products.find((x) => x.id === id)
   const [more, setMore] = useState(false)
   const [lang, setLang] = useState(false)
@@ -133,7 +133,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
             </p>
           )}
           {!!p.reviews.length && (
-            <button onClick={() => notify('후기 전체 화면은 곧 열려요')} className="t-label mt-4 h-11 w-full rounded-lg font-semibold" style={{ background: C.line }}>
+            <button onClick={() => open({ type: 'reviews', id: p.id })} className="t-label mt-4 h-11 w-full rounded-full font-semibold" style={{ background: C.line }}>
               후기 모두보기
             </button>
           )}
