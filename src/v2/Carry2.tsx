@@ -8,7 +8,7 @@ import type { Product, Review, StickerKind } from '@/lib/types'
 import { cn, shortRange, uid } from '@/lib/utils'
 import { TintedCarrier } from '@/screens/CreateTrip'
 import { MOOD, MoodIcon } from './Product2'
-import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION } from './ui'
+import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION, CenterCard } from './ui'
 
 const tintOf = (hex: string) => SUITCASE_COLORS.find((c) => c.value.toLowerCase() === hex.toLowerCase())?.tint ?? null
 
@@ -243,43 +243,34 @@ function Inside({ tripId }: { tripId: string }) {
 function ReviewPop({ p, onClose }: { p: Product; onClose: () => void }) {
   const { update, notify } = useApp()
   return (
-    <motion.div className="fixed inset-0 z-[90]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <button aria-label="닫기" className="absolute inset-0 bg-black/15" onClick={onClose} />
-      <motion.div role="dialog" aria-label="이 상품은 어땠나요?" initial={{ y: 12, scale: 0.98 }} animate={{ y: 0, scale: 1 }} className="absolute top-[224px] left-1/2 w-[300px] -translate-x-1/2 rounded-2xl px-8 pt-5 pb-5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]" style={{ background: C.bg }}>
-        <div className="flex items-center justify-between">
-          <p className="t-label font-semibold">이 상품은 어땠나요?</p>
-          <IconBtn label="닫기" onClick={onClose} className="-mr-3">
-            <X className="size-6" strokeWidth={1.6} />
-          </IconBtn>
-        </div>
-        <div className="mt-2 flex items-center gap-6">
-          <span className="grid size-[72px] shrink-0 place-items-center">
-            <ProductImg p={p} className="max-h-[68px] max-w-[48px]" />
-          </span>
-          <span className="min-w-0">
-            <span className="t-label line-clamp-2">{p.name}</span>
-            <Price yen={p.price} size="s" className="mt-1" />
-          </span>
-        </div>
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          {(['good', 'soso', 'bad'] as const).map((m) => (
-            <button
-              key={m}
-              onClick={() => {
-                update(p.id, { myMood: m })
-                notify(`'${MOOD[m].label}'로 남겼어요`)
-                onClose()
-              }}
-              aria-pressed={p.myMood === m}
-              className={cn('flex h-[60px] flex-col items-center justify-center gap-1 rounded-lg bg-white transition', p.myMood === m && 'ring-2 ring-[#24222D]')}
-            >
-              <MoodIcon mood={m} className="size-6" />
-              <span className="t-label font-semibold">{MOOD[m].label}</span>
-            </button>
-          ))}
-        </div>
-      </motion.div>
-    </motion.div>
+    <CenterCard label="이 상품은 어땠나요?" onClose={onClose}>
+      <div className="mt-2 flex items-center gap-4">
+        <span className="grid size-[72px] shrink-0 place-items-center rounded-2xl bg-white">
+          <ProductImg p={p} className="max-h-[60px] max-w-[52px]" />
+        </span>
+        <span className="min-w-0">
+          <span className="t-body-m line-clamp-2 font-semibold">{p.name}</span>
+          <Price yen={p.price} size="s" className="mt-1" />
+        </span>
+      </div>
+      <div className="mt-6 grid grid-cols-3 gap-2">
+        {(['good', 'soso', 'bad'] as const).map((m) => (
+          <button
+            key={m}
+            onClick={() => {
+              update(p.id, { myMood: m })
+              notify(`'${MOOD[m].label}'로 남겼어요`)
+              onClose()
+            }}
+            aria-pressed={p.myMood === m}
+            className={cn('flex h-[72px] flex-col items-center justify-center gap-1 rounded-2xl bg-white transition', p.myMood === m && 'ring-2 ring-[#24222D]')}
+          >
+            <MoodIcon mood={m} className="size-6" />
+            <span className="t-label font-semibold">{MOOD[m].label}</span>
+          </button>
+        ))}
+      </div>
+    </CenterCard>
   )
 }
 

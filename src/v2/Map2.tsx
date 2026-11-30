@@ -272,7 +272,7 @@ export function Store2({ id, z }: { id: string; z: number }) {
             </IconBtn>
           </header>
         </div>
-        <div className="relative -mt-8 rounded-t-3xl px-5 pt-8 pb-[calc(108px+env(safe-area-inset-bottom))]" style={{ background: C.bg }}>
+        <div className="relative -mt-8 rounded-t-[32px] px-5 pt-8 pb-[calc(108px+env(safe-area-inset-bottom))]" style={{ background: C.bg }}>
           <div className="px-2">
             <h1 className="t-h3" style={{ fontWeight: 700 }}>
               {s.name}
@@ -300,7 +300,7 @@ export function Store2({ id, z }: { id: string; z: number }) {
           <ul className="mt-3 flex flex-col gap-2">
             {nearby.map((n) => (
               <li key={n.id}>
-                <button onClick={() => open({ type: 'store', id: n.id })} className="flex h-[92px] w-full items-center gap-4 rounded-2xl bg-white pr-3 pl-3 text-left">
+                <button onClick={() => open({ type: 'store', id: n.id })} className="flex h-[92px] w-full items-center gap-4 rounded-2xl bg-white pr-3 pl-4 text-left">
                   <StoreThumb s={n} className="h-[68px] w-[72px] shrink-0 rounded-md" />
                   <span className="min-w-0 flex-1">
                     <span className="t-label line-clamp-2 font-semibold">{n.name}</span>

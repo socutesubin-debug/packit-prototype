@@ -7,7 +7,7 @@ import { useApp } from '@/lib/store'
 import type { Product, Review } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
-import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION } from './ui'
+import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION, CenterCard } from './ui'
 
 const HERO: Record<string, string> = { p1: tokyoHero }
 
@@ -44,7 +44,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
           <div className="grid h-full place-items-center pt-10">{hero ? <img src={hero} alt="" className="h-[300px] w-auto object-contain" /> : <ProductImg p={p} className="max-h-[240px] max-w-[260px]" />}</div>
         </div>
 
-        <div className="relative -mt-4 rounded-t-3xl px-5 pt-8 pb-[calc(108px+env(safe-area-inset-bottom))]" style={{ background: C.bg }}>
+        <div className="relative -mt-4 rounded-t-[32px] px-5 pt-8 pb-[calc(108px+env(safe-area-inset-bottom))]" style={{ background: C.bg }}>
           <div className="flex items-center justify-between">
             <span className="t-label" style={{ color: C.ter }}>
               {p.brand}
@@ -177,34 +177,10 @@ function LangCard({ p, onClose }: { p: Product; onClose: () => void }) {
   const [i, setI] = useState(0)
   const ph = PHRASES[i]
   return (
-    <motion.div className="fixed inset-0 z-[90]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <button aria-label="닫기" className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="pointer-events-none relative mx-auto flex h-full max-w-[480px] flex-col justify-center gap-2 px-6 [&>*]:pointer-events-auto">
-        <motion.div initial={{ y: 16, scale: 0.98 }} animate={{ y: 0, scale: 1 }} className="rounded-3xl px-6 pt-6 pb-8" style={{ background: C.bg }} role="dialog" aria-label="현지어 카드">
-          <div className="flex items-center justify-between">
-            <span className="t-label" style={{ color: C.ter }}>
-              점원에게 이 화면을 보여주세요
-            </span>
-            <IconBtn label="닫기" onClick={onClose} className="-mr-3">
-              <X className="size-6" strokeWidth={1.6} />
-            </IconBtn>
-          </div>
-          <p lang="ja" className="mt-2 text-[32px] leading-[44px] font-bold">
-            {ph.ja}
-          </p>
-          <p className="t-label mt-2" style={{ color: C.sub }}>
-            {ph.ko}
-          </p>
-          <div className="mt-8 grid h-[120px] place-items-center">
-            <ProductImg p={p} className="max-h-[120px] max-w-[160px]" />
-          </div>
-          <p className="t-label mt-4 text-center" style={{ color: C.ter }}>
-            {p.brand}
-          </p>
-          <p lang="ja" className="t-h3 mt-2 text-center" style={{ fontWeight: 700 }}>
-            {p.ja}
-          </p>
-        </motion.div>
+    <CenterCard
+      label="점원에게 이 화면을 보여주세요"
+      onClose={onClose}
+      after={
         <div className="flex flex-wrap justify-center gap-2 rounded-3xl px-4 py-4" style={{ background: C.bg }}>
           {PHRASES.map((x, k) => (
             <button key={x.ko} onClick={() => setI(k)} aria-pressed={i === k} className="hit t-label h-9 rounded-full px-3" style={i === k ? { background: C.ink, color: '#fff' } : { background: C.line, color: C.ink }}>
@@ -212,7 +188,23 @@ function LangCard({ p, onClose }: { p: Product; onClose: () => void }) {
             </button>
           ))}
         </div>
+      }
+    >
+      <p lang="ja" className="mt-2 text-[32px] leading-[44px] font-bold">
+        {ph.ja}
+      </p>
+      <p className="t-label mt-2" style={{ color: C.sub }}>
+        {ph.ko}
+      </p>
+      <div className="mt-8 grid h-[120px] place-items-center">
+        <ProductImg p={p} className="max-h-[120px] max-w-[160px]" />
       </div>
-    </motion.div>
+      <p className="t-label mt-4 text-center" style={{ color: C.ter }}>
+        {p.brand}
+      </p>
+      <p lang="ja" className="t-h3 mt-2 text-center" style={{ fontWeight: 700 }}>
+        {p.ja}
+      </p>
+    </CenterCard>
   )
 }

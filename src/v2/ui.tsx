@@ -1,4 +1,5 @@
 import { ChevronLeft, Compass, House, Luggage, Map as MapIcon, Plus, Search, Sticker, X } from 'lucide-react'
+import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { ProductArt } from '@/components/art/ProductArt'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
@@ -169,6 +170,32 @@ export function BottomNav2() {
         </div>
       </div>
     </div>
+  )
+}
+
+/**
+ * 화면 가운데 뜨는 카드 (아트 디렉션 §6.5): 현지어 카드·후기 카드 공통 규격
+ * 폭 = 화면 − 48, 둥글기 24, 안쪽 여백 24(아래 32), 세로 가운데, 뒤 배경 검정 20%, 그림자 없음
+ */
+export function CenterCard({ label, onClose, children, after }: { label: string; onClose: () => void; children: ReactNode; after?: ReactNode }) {
+  return (
+    <motion.div className="pk fixed inset-0 z-[90]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.standard}>
+      <button aria-label="닫기" className="absolute inset-0 bg-black/20" onClick={onClose} />
+      <div className="pointer-events-none relative mx-auto flex h-full max-w-[480px] flex-col justify-center gap-2 px-6 [&>*]:pointer-events-auto">
+        <motion.div initial={{ y: 16, scale: 0.98 }} animate={{ y: 0, scale: 1 }} transition={MOTION.enter} className="rounded-3xl px-6 pt-6 pb-8" style={{ background: C.bg }} role="dialog" aria-label={label}>
+          <div className="flex items-center justify-between">
+            <span className="t-label" style={{ color: C.ter }}>
+              {label}
+            </span>
+            <IconBtn label="닫기" onClick={onClose} className="-mr-3">
+              <X className="size-6" strokeWidth={1.6} />
+            </IconBtn>
+          </div>
+          {children}
+        </motion.div>
+        {after}
+      </div>
+    </motion.div>
   )
 }
 

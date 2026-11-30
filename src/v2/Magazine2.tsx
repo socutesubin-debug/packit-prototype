@@ -59,13 +59,13 @@ export function Magazine2() {
               <span className="h-1.5 w-3 rounded-full bg-white/60" />
               <span className="h-1.5 w-3 rounded-full bg-white/60" />
             </span>
-            <span className="t-h1 absolute bottom-8 left-8 text-white">
+            <span className="t-h1 absolute right-5 bottom-8 left-5 text-white">
               도쿄에서 발견한,
               <br />
               오래 간직하고 싶은 물건들
             </span>
           </button>
-          <div className="px-7 pt-6">
+          <div className="px-5 pt-6">
             <p className="t-label" style={{ color: C.sub }}>
               장인의 손길과 지역의 이야기가 담긴 물건들
             </p>
@@ -188,7 +188,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           )}
         </div>
 
-        <article className="px-9 pt-8">
+        <article className="px-6 pt-8">
           <h1 className="t-title">{f.title}</h1>
           {f.html ? (
             <div className="rich rich-read mt-3" dangerouslySetInnerHTML={{ __html: sanitize(f.html) }} />
@@ -205,7 +205,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
         </article>
 
         {/* 발견 정보 카드 — 지도 + 영수증 끝 */}
-        <div className="mx-7 mt-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+        <div className="mx-6 mt-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
           <div className="receipt-edge bg-white px-2 pt-2 pb-5">
             <button
               onClick={() => {
@@ -230,12 +230,12 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           </div>
         </div>
 
-        <p className="t-cap mt-4 px-7" style={{ color: C.ter }}>
+        <p className="t-cap mt-4 px-6" style={{ color: C.ter }}>
           {f.date ?? '26.11.26'} · 좋아요 {f.thanks} · 내 여행 저장 {f.saves} · 조회 58
         </p>
 
         {/* 댓글 */}
-        <section className="mt-8 px-9">
+        <section className="mt-8 px-6">
           <h2 className="t-label font-semibold">댓글 {cs.length}</h2>
           <ul className="mt-4 flex flex-col gap-4">
             {cs.map((c) => (
@@ -268,7 +268,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
       </div>
 
       {/* 하단: 좋아요 · 댓글 · 공유 · 내 여행에 저장 */}
-      <div className="fixed inset-x-0 bottom-0 z-10 rounded-t-3xl bg-white shadow-[inset_0_1px_0_#EDEDED]">
+      <div className="fixed inset-x-0 bottom-0 z-10 rounded-t-[32px] bg-white shadow-[inset_0_1px_0_#EDEDED]">
         <div className="mx-auto flex h-[74px] max-w-[480px] items-center gap-4 px-10 pb-[env(safe-area-inset-bottom)]">
           <button onClick={() => toggleThank(f.id)} aria-pressed={liked} className="hit t-label flex items-center gap-1" style={{ color: C.sub }}>
             <Heart className="size-5" strokeWidth={1.6} style={liked ? { fill: C.pink, color: C.pinkLine } : undefined} />

@@ -65,7 +65,7 @@ export function CreateTrip({ first }: { first?: boolean }) {
     <motion.div className="pk fixed inset-0 z-[55] overflow-y-auto" style={{ background: C.bg }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}>
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col pt-[env(safe-area-inset-top)]">
         {/* 상단 60: 1단계(처음)는 제목 + 1/3, 그 외엔 뒤로 + n/3 */}
-        <header className="flex h-[60px] shrink-0 items-center justify-between px-6">
+        <header className="flex h-[60px] shrink-0 items-center justify-between px-5">
           {step === 0 && first ? (
             <h1 className="t-h2">어디로 떠나시나요?</h1>
           ) : (
@@ -104,7 +104,7 @@ export function CreateTrip({ first }: { first?: boolean }) {
 function StepCity({ first, q, setQ, region, setRegion, cities, cityId, setCityId }: { first?: boolean; q: string; setQ: (v: string) => void; region: string; setRegion: (v: string) => void; cities: typeof CITIES; cityId: string | null; setCityId: (v: string) => void }) {
   return (
     <div className="flex flex-1 flex-col">
-      {!first && <h1 className="t-h2 px-6 pb-4">어디로 떠나시나요?</h1>}
+      {!first && <h1 className="t-h2 px-5 pb-4">어디로 떠나시나요?</h1>}
       <div className="px-5">
         {/* 검색 h40 */}
         <label className="flex h-11 items-center gap-3 rounded-full bg-white px-4">
@@ -183,7 +183,7 @@ function StepInfo({
   const [budgetOpen, setBudgetOpen] = useState(false)
   return (
     <div className="flex flex-1 flex-col px-5">
-      <h1 className="t-h3 px-5">여행 정보를 입력해주세요.</h1>
+      <h1 className="t-h2">여행 정보를 입력해주세요.</h1>
 
       {/* 여행지 h52 */}
       <div className="mt-4 flex h-[52px] items-center justify-between rounded-xl bg-white px-5">
@@ -310,7 +310,7 @@ function StepCarrier({ idx, setIdx }: { idx: number; setIdx: (i: number) => void
   }
   return (
     <div className="flex flex-1 flex-col">
-      <h1 className="t-h3 px-10">
+      <h1 className="t-h2 px-5">
         이번 여행에 어울리는
         <br />
         캐리어를 선택해보세요!
