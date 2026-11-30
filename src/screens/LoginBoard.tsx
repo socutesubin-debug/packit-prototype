@@ -2,7 +2,7 @@ import { useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import board from '@/assets/onb/board/board.webp'
 import { useApp } from '@/lib/store'
-import { PillButton } from './LoginButton'
+import { SocialStack } from './LoginButton'
 
 /**
  * 로그인 · 출발 안내판 버전 (아트 디렉션 §5.6 예외)
@@ -60,11 +60,7 @@ export function LoginBoard() {
           <img src={board} alt="" className="absolute inset-0 h-full w-full" />
           {/* 그림 아래 끝을 바닥색으로 이어 붙임 */}
           <div className="absolute inset-x-0 bottom-0 h-[8%] bg-gradient-to-b from-transparent to-[#1B1115]" />
-          {ROWS.map((y, r) =>
-            COLS.map((x, c) => (
-              <Tile key={`${r}-${c}`} ch={rows[r][c]} delay={(r * 7 + c) * 40} still={reduce} style={{ left: `${(x / IW) * 100}%`, top: `${(y / IH) * 100}%`, width: `${(TILE_W / IW) * 100}%`, height: `${(TILE_H / IH) * 100}%` }} />
-            )),
-          )}
+          {ROWS.map((y, r) => COLS.map((x, c) => <Tile key={`${r}-${c}`} ch={rows[r][c]} delay={(r * 7 + c) * 40} still={reduce} style={{ left: `${(x / IW) * 100}%`, top: `${(y / IH) * 100}%`, width: `${(TILE_W / IW) * 100}%`, height: `${(TILE_H / IH) * 100}%` }} />))}
         </div>
       </div>
 
@@ -74,14 +70,9 @@ export function LoginBoard() {
             둘러보기
           </button>
         </div>
-        {/* 어두운 바닥 위라 애플 버튼은 흰색 */}
-        <div className="mt-auto flex flex-col gap-3">
-          <PillButton onClick={start} className="bg-white text-[#24222D]">
-            애플로 시작하기
-          </PillButton>
-          <PillButton onClick={start} className="bg-[#FEE500] text-black/85">
-            카카오톡으로 시작하기
-          </PillButton>
+        {/* 로그인 버튼 C안: 얇은 버튼 두 개 + 약관 한 줄 (11/30) */}
+        <div className="mt-auto">
+          <SocialStack onStart={start} dark />
         </div>
       </div>
     </div>
@@ -107,12 +98,15 @@ function Tile({ ch, delay, still, style }: { ch: string; delay: number; still: b
     let last = cur
     seq.forEach((c, i) => {
       timers.push(
-        window.setTimeout(() => {
-          setPrev(last)
-          setCur(c)
-          setFlip((f) => f + 1)
-          last = c
-        }, delay + i * FLAP_MS),
+        window.setTimeout(
+          () => {
+            setPrev(last)
+            setCur(c)
+            setFlip((f) => f + 1)
+            last = c
+          },
+          delay + i * FLAP_MS,
+        ),
       )
     })
     // 마지막 장이 다 내려오면 아래 고정면도 새 글자로 맞춘다
@@ -141,10 +135,7 @@ function Tile({ ch, delay, still, style }: { ch: string; delay: number; still: b
 function Half({ c, top, className = '', cover }: { c: string; top?: boolean; className?: string; cover?: boolean }) {
   return (
     <div className={`absolute inset-x-0 overflow-hidden [backface-visibility:hidden] ${top ? 'top-0 h-1/2' : 'bottom-0 h-1/2'} ${className}`} style={cover ? { transform: 'rotateX(90deg)' } : undefined}>
-      <span
-        className="led absolute inset-x-0 flex h-[200%] items-center justify-center"
-        style={{ top: top ? 0 : '-100%' }}
-      >
+      <span className="led absolute inset-x-0 flex h-[200%] items-center justify-center" style={{ top: top ? 0 : '-100%' }}>
         {c === ' ' ? '' : c}
       </span>
     </div>

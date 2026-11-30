@@ -2,7 +2,7 @@ import { motion, useAnimationFrame, useMotionValue, useReducedMotion, type Motio
 import belt from '@/assets/onb/belt/belt.webp'
 import carrierPlain from '@/assets/onb/belt/carrier-plain.webp'
 import { useApp } from '@/lib/store'
-import { PillButton } from './LoginButton'
+import { SocialStack } from './LoginButton'
 
 /**
  * 로그인 · 수하물 벨트 버전 (아트 디렉션 §5.6 예외)
@@ -75,13 +75,8 @@ export function LoginBelt() {
             담아가요
           </h1>
         </motion.div>
-        <motion.div className="mt-10 flex flex-col gap-3" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
-          <PillButton onClick={start} className="bg-[#24222D]">
-            애플로 시작하기
-          </PillButton>
-          <PillButton onClick={start} className="bg-[#FEE500] text-black/85">
-            카카오톡으로 시작하기
-          </PillButton>
+        <motion.div className="mt-10" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>
+          <SocialStack onStart={start} />
         </motion.div>
       </div>
     </div>
@@ -102,13 +97,5 @@ function BeltCarrier({ dist, offset, still }: { dist: MotionValue<number>; offse
     const off = dist.on('change', place)
     return off
   }
-  return (
-    <img
-      ref={ref}
-      src={carrierPlain}
-      alt=""
-      className="absolute drop-shadow-[0_6px_8px_rgba(0,0,0,0.28)]"
-      style={{ width: `${(CW / W) * 100}%`, aspectRatio: `${CW} / ${CH}` }}
-    />
-  )
+  return <img ref={ref} src={carrierPlain} alt="" className="absolute drop-shadow-[0_6px_8px_rgba(0,0,0,0.28)]" style={{ width: `${(CW / W) * 100}%`, aspectRatio: `${CW} / ${CH}` }} />
 }
