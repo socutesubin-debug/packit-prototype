@@ -574,9 +574,9 @@ function PriorityMark({ p }: { p: Product }) {
   )
 }
 function GridCard2({ p }: { p: Product }) {
-  const { open, update } = useApp()
+  const { open } = useApp()
   return (
-    <li className="relative">
+    <li>
       <button onClick={() => open({ type: 'product', id: p.id })} className="block w-full text-left">
         <span className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-2xl bg-white">
           <ProductImg p={p} className="max-h-[128px] max-w-[128px]" />
@@ -590,9 +590,6 @@ function GridCard2({ p }: { p: Product }) {
           </span>
           <Price yen={p.price} size="s" className="mt-1" />
         </span>
-      </button>
-      <button aria-label={p.favorite ? '찜 해제' : '찜하기'} aria-pressed={p.favorite} onClick={() => update(p.id, { favorite: !p.favorite })} className="hit absolute top-2 right-2 grid size-8 place-items-center rounded-full">
-        <Heart className="size-5" style={{ color: C.pinkLine, fill: p.favorite ? C.pink : 'transparent' }} strokeWidth={1.8} />
       </button>
     </li>
   )
