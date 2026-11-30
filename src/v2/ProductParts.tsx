@@ -1,8 +1,7 @@
 /*
- * 제품 상세 부분 비교안 (11/30) — 가격 · 환율 · 메모 · 후기
- * 지금 화면은 그대로 두고, ?price= ?memo= ?rev= 로 부분만 바꿔 비교한다.
+ * 제품 상세 부분들 (11/30 확정) — 가격 · 환율 · 메모 · 후기
  */
-import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react'
+import { motion, useReducedMotion, type PanInfo } from 'motion/react'
 import { Check, ChevronLeft, ChevronRight, Pencil, X } from 'lucide-react'
 import { useState } from 'react'
 import { useApp } from '@/lib/store'
@@ -10,9 +9,6 @@ import type { Product, Review } from '@/lib/types'
 import { NumberFlow } from './kit/NumberFlow'
 import { MOOD, MoodIcon } from './Product2'
 import { C, MOTION } from './ui'
-
-const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
-export const REV_V = Q.get('rev') || ''
 
 const toWon = (yen: number, rate: number) => Math.round((yen * rate) / 100)
 
@@ -117,57 +113,7 @@ export function MemoSticky({ p }: { p: Product }) {
   )
 }
 
-/** 후기 — 겹쳐 쌓인 카드(11/30 확정): 옆으로 밀면 다음 후기 (튕기는 움직임은 스와이프에만) */
-export function ReviewStack({ reviews }: { reviews: Review[] }) {
-  const [i, setI] = useState(0)
-  if (!reviews.length) return null
-  const order = reviews.map((_, k) => reviews[(i + k) % reviews.length]).slice(0, 3)
-  const onEnd = (_: unknown, info: PanInfo) => {
-    if (Math.abs(info.offset.x) > 60) setI((v) => (v + 1) % reviews.length)
-  }
-  return (
-    <div className="relative mt-4 h-[168px]">
-      <AnimatePresence initial={false}>
-        {order
-          .map((r, k) => (
-            <motion.div
-              key={`${(i + k) % reviews.length}`}
-              drag={k === 0 && reviews.length > 1 ? 'x' : false}
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.6}
-              onDragEnd={onEnd}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: k * 10, scale: 1 - k * 0.05, rotate: k === 0 ? 0 : k % 2 ? 3 : -3, zIndex: 3 - k }}
-              exit={{ opacity: 0, x: 120, rotate: 8, transition: MOTION.exit }}
-              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-              className="absolute inset-x-0 top-0 h-[148px] cursor-grab rounded-2xl bg-white p-4 shadow-[0_4px_16px_rgba(0,0,0,0.06)] active:cursor-grabbing"
-            >
-              <div className="t-cap flex items-center gap-2" style={{ color: C.ter }}>
-                <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5" style={{ background: C.bg, color: C.sub }}>
-                  <MoodIcon mood={r.mood} className="size-3.5" />
-                  {MOOD[r.mood].label}
-                </span>
-                <span className="truncate">
-                  {r.trip} | {r.user}
-                </span>
-              </div>
-              <p className="t-body-m mt-3 line-clamp-3" style={{ fontWeight: 500 }}>
-                {r.text}
-              </p>
-            </motion.div>
-          ))
-          .reverse()}
-      </AnimatePresence>
-      {reviews.length > 1 && (
-        <p className="t-cap2 absolute right-1 -bottom-1 tabular" style={{ color: C.ter }}>
-          {i + 1} / {reviews.length} · 옆으로 밀어 넘기기
-        </p>
-      )}
-    </div>
-  )
-}
-
-/** 후기 비교안(?rev=carousel) — Layro Reviews Carousel 벤치마킹: 다음 후기가 위로 살짝 비치게 쌓이고, 아래 점·화살표로 넘김 */
+/** 후기 — 위로 쌓인 카드(11/30 확정, Layro Reviews Carousel 벤치마킹): 다음 후기가 위로 살짝 비치게 쌓이고, 아래 점·화살표로 넘김 */
 export function ReviewCarousel({ reviews }: { reviews: Review[] }) {
   const [i, setI] = useState(0)
   const reduce = useReducedMotion()
