@@ -1,10 +1,10 @@
-import { AnimatePresence, motion, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react'
 import { Bookmark, Camera, Check, ChevronDown, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Category, Priority, Product } from '@/lib/types'
 import { cn, shortRange } from '@/lib/utils'
-import { C, IconBtn, SearchCircle, PillButton, PointBadge, Price, ProductImg, Screen, Sheet2, yenStr, wonStr, Skeleton } from './ui'
+import { C, IconBtn, MOTION, SearchCircle, PillButton, PointBadge, Price, ProductImg, Screen, Sheet2, yenStr, wonStr, Skeleton } from './ui'
 
 const CATS: Category[] = ['뷰티', '식품', '의약품', '의류', '잡화']
 const SORTS = ['우선순위 순', '최근 담은 순', '여행자 인기순', '가격 높은 순', '가격 낮은 순'] as const
@@ -103,18 +103,36 @@ export function Home2() {
   )
 }
 
-/** 빈 화면 (아트 디렉션 §10.2): 따뜻한 한 줄 + 설명 한 줄 + 다음 행동 버튼 하나 */
+/** 빈 화면: 상품이 채워질 빈칸(그림) + 담기 입구는 + 버튼 하나, 그 위 말풍선 '여기서 담아요' (A-tree 빈칸 + 화살표 안내를 섞음) */
 function EmptyHome() {
-  const { open } = useApp()
+  const reduce = useReducedMotion()
   return (
-    <div className="flex min-h-[calc(100dvh-78px-120px)] flex-col items-center justify-center px-8 text-center">
+    <div className="px-5 pt-6">
       <p className="t-body-l">아직 담은 물건이 없어요</p>
-      <p className="t-label mt-2" style={{ color: C.sub, fontWeight: 400 }}>
-        스크린샷이나 링크로 사고 싶은 물건을 담아 보세요
+      <p className="t-label mt-1" style={{ color: C.sub, fontWeight: 400 }}>
+        담은 물건은 이 빈칸에 하나씩 채워져요
       </p>
-      <button onClick={() => open({ type: 'save' })} className="t-body-m mt-6 h-11 rounded-full px-6 font-semibold text-white" style={{ background: C.btn }}>
-        첫 상품 담기
-      </button>
+      <ul aria-hidden className="mt-6 grid grid-cols-2 gap-x-3 gap-y-6">
+        {[0, 1, 2, 3].map((i) => (
+          <li key={i}>
+            <span className="block aspect-square w-full rounded-2xl" style={{ border: `2px dashed ${C.g3}`, opacity: i === 0 ? 1 : 0.5 }} />
+            <span className="mt-3 block h-3 w-3/4 rounded-full" style={{ background: C.line }} />
+            <span className="mt-2 block h-3 w-2/5 rounded-full" style={{ background: C.line }} />
+          </li>
+        ))}
+      </ul>
+      {/* + 버튼 위 말풍선 */}
+      <motion.div
+        className="pointer-events-none fixed right-[max(20px,calc(50%-220px))] bottom-[calc(84px+max(34px,env(safe-area-inset-bottom)))] z-40"
+        initial={{ opacity: 0, y: 8 }}
+        animate={reduce ? { opacity: 1, y: 0 } : { opacity: 1, y: [0, -4, 0] }}
+        transition={reduce ? MOTION.standard : { opacity: MOTION.standard, y: { duration: 1.6, repeat: Infinity, ease: 'easeInOut', delay: 0.4 } }}
+      >
+        <span className="t-label relative block rounded-xl px-3 py-2 font-semibold whitespace-nowrap text-white" style={{ background: C.btn }}>
+          여기서 담아요
+          <span aria-hidden className="absolute -bottom-1 right-5 size-2 rotate-45" style={{ background: C.btn }} />
+        </span>
+      </motion.div>
     </div>
   )
 }
