@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { ChevronRight, Luggage, MapPin, MessageSquareText, Pencil, Share2, ThumbsDown, ThumbsUp, X, Check } from 'lucide-react'
 import { useState } from 'react'
 import tokyoHero from '@/assets/products/tokyobanana-hero.png'
@@ -7,11 +7,8 @@ import { useApp } from '@/lib/store'
 import type { Product, Review } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
-import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION, CenterCard } from './ui'
+import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION } from './ui'
 import { TalkCard } from './TalkCard'
-
-/** 현지어 카드 비교용: ?lang=new 이면 🔊·직접 쓰기·🎤 들어간 안 */
-const LANG_NEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lang') === 'new'
 
 const HERO: Record<string, string> = { p1: tokyoHero }
 
@@ -151,26 +148,22 @@ export function Product2({ id, z }: { id: string; z: number }) {
           </div>
         </div>
       </div>
-      {LANG_NEW ? (
-        lang && (
-          <TalkCard label="점원에게 이 화면을 보여주세요" lines={PHRASES} context={`상품: ${p.brand} ${p.ja}`} onClose={() => setLang(false)}>
-            <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-3">
-              <span className="grid size-16 shrink-0 place-items-center">
-                <ProductImg p={p} className="max-h-16 max-w-16" />
+      {lang && (
+        <TalkCard label="점원에게 이 화면을 보여주세요" lines={PHRASES} context={`상품: ${p.brand} ${p.ja}`} onClose={() => setLang(false)}>
+          <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-3">
+            <span className="grid size-16 shrink-0 place-items-center">
+              <ProductImg p={p} className="max-h-16 max-w-16" />
+            </span>
+            <span className="min-w-0">
+              <span className="t-cap2 block" style={{ color: C.ter }}>
+                {p.brand}
               </span>
-              <span className="min-w-0">
-                <span className="t-cap2 block" style={{ color: C.ter }}>
-                  {p.brand}
-                </span>
-                <span lang="ja" className="t-body-m mt-1 block font-bold">
-                  {p.ja}
-                </span>
+              <span lang="ja" className="t-body-m mt-1 block font-bold">
+                {p.ja}
               </span>
-            </div>
-          </TalkCard>
-        )
-      ) : (
-        <AnimatePresence>{lang && <LangCard p={p} onClose={() => setLang(false)} />}</AnimatePresence>
+            </span>
+          </div>
+        </TalkCard>
       )}
     </motion.div>
   )
@@ -186,42 +179,5 @@ function PriceBox({ label, value }: { label: string; value: string }) {
         {value}
       </p>
     </div>
-  )
-}
-
-/** 점원에게 보여주는 현지어 카드 */
-function LangCard({ p, onClose }: { p: Product; onClose: () => void }) {
-  const [i, setI] = useState(0)
-  const ph = PHRASES[i]
-  return (
-    <CenterCard
-      label="점원에게 이 화면을 보여주세요"
-      onClose={onClose}
-      after={
-        <div className="flex flex-wrap justify-center gap-2 rounded-3xl px-4 py-4" style={{ background: C.bg }}>
-          {PHRASES.map((x, k) => (
-            <button key={x.ko} onClick={() => setI(k)} aria-pressed={i === k} className="hit t-label h-9 rounded-full px-3" style={i === k ? { background: C.ink, color: '#fff' } : { background: C.line, color: C.ink }}>
-              {x.ko}
-            </button>
-          ))}
-        </div>
-      }
-    >
-      <p lang="ja" className="mt-2 text-[32px] leading-[44px] font-bold">
-        {ph.ja}
-      </p>
-      <p className="t-label mt-2" style={{ color: C.sub }}>
-        {ph.ko}
-      </p>
-      <div className="mt-8 grid h-[120px] place-items-center">
-        <ProductImg p={p} className="max-h-[120px] max-w-[160px]" />
-      </div>
-      <p className="t-label mt-4 text-center" style={{ color: C.ter }}>
-        {p.brand}
-      </p>
-      <p lang="ja" className="t-h3 mt-2 text-center" style={{ fontWeight: 700 }}>
-        {p.ja}
-      </p>
-    </CenterCard>
   )
 }
