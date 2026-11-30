@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, Heart, ChevronRight, Luggage, MapPin, MessageSquareText, Pencil, Share2, ThumbsDown, ThumbsUp, X, Check } from 'lucide-react'
 import { useState } from 'react'
 import tokyoHero from '@/assets/products/tokyobanana-hero.png'
@@ -63,6 +63,46 @@ export function Product2({ id, z }: { id: string; z: number }) {
                     {p.priority ? PRI_LABEL[p.priority] : '우선순위 정하기'}
                     <ChevronDown className="size-4" strokeWidth={1.6} />
                   </button>
+                )}
+                {/* D: 홈 정렬과 같은 드롭다운 — 누르면 아래로 목록이 내려옴 */}
+                {PRI === 'd' && (
+                  <div className="relative shrink-0">
+                    <button onClick={() => setPriOpen((v) => !v)} aria-expanded={priOpen} aria-haspopup="listbox" className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.line, color: C.ink }}>
+                      {p.priority === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />}
+                      {p.priority ? PRI_LABEL[p.priority] : '우선순위 정하기'}
+                      <ChevronDown className={cn('size-4 transition', priOpen && 'rotate-180')} strokeWidth={1.6} />
+                    </button>
+                    <AnimatePresence>
+                      {priOpen && (
+                        <>
+                          <motion.button aria-label="닫기" className="fixed inset-0 z-30 bg-black/15" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.fast} onClick={() => setPriOpen(false)} />
+                          <motion.ul role="listbox" aria-label="우선순위" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={MOTION.fast} className="absolute top-11 right-0 z-40 w-[134px] rounded-2xl bg-white py-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                            {(['must', 'maybe', 'skip'] as const).map((v) => (
+                              <li key={v}>
+                                <button
+                                  role="option"
+                                  aria-selected={p.priority === v}
+                                  onClick={() => {
+                                    if (v !== p.priority) {
+                                      setPriority(p.id, v)
+                                      notify(`${PRI_LABEL[v]}로 옮겼어요`)
+                                    }
+                                    setPriOpen(false)
+                                  }}
+                                  className="t-label flex h-11 w-full items-center gap-1 px-3 text-left"
+                                  style={{ color: p.priority === v ? C.ink : C.gray, fontWeight: p.priority === v ? 600 : 500 }}
+                                >
+                                  {v === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: p.priority === 'must' ? C.pink : 'none' }} />}
+                                  {PRI_LABEL[v]}
+                                  {p.priority === v && <Check className="ml-auto size-4" strokeWidth={2} />}
+                                </button>
+                              </li>
+                            ))}
+                          </motion.ul>
+                        </>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 )}
                 {/* B-1: 칩을 누르면 그 자리에서 세 칩으로 펼쳐짐 */}
                 {PRI === 'b1' && (
