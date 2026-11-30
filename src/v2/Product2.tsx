@@ -2,15 +2,19 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ChevronDown, Heart, ChevronRight, Luggage, MapPin, MessageSquareText, Pencil, Share2, ThumbsDown, ThumbsUp, X, Check } from 'lucide-react'
 import { useState } from 'react'
 import tokyoHero from '@/assets/products/tokyobanana-hero.png'
-import { PHRASES } from '@/lib/data'
+import { PHRASES, STORES } from '@/lib/data'
 import { useApp } from '@/lib/store'
 import type { Priority, Product, Review } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
 import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION } from './ui'
 import { TalkCard } from './TalkCard'
+import { StoreThumb } from './Map2'
 
 const PRI_LABEL: Record<Priority, string> = { must: '꼭 살래', maybe: '고민', skip: '안 살래' }
+
+/** 제품 상세 비교용(3·4·5): ?shop=a(아래 바에 현지어 카드 글자 버튼 + 이름 아래 일본어) | b(일본어 이름 상자 안에 점원에게 보여주기) — 둘 다 '이 상품을 파는 곳' */
+const SHOP = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('shop')) || ''
 
 const HERO: Record<string, string> = { p1: tokyoHero }
 
@@ -99,6 +103,11 @@ export function Product2({ id, z }: { id: string; z: number }) {
             <ThumbsUp className="size-4" strokeWidth={1.6} />
             여행자 {p.pickRate}%가 골랐어요
           </p>
+          {SHOP === 'a' && (
+            <p lang="ja" className="t-label mt-1" style={{ color: C.ter, fontWeight: 400 }}>
+              {p.ja}
+            </p>
+          )}
 
           <div className="mt-6 grid grid-cols-2 gap-4">
             <PriceBox label="현지 가격" value={yenStr(p.price)} />
@@ -110,6 +119,22 @@ export function Product2({ id, z }: { id: string; z: number }) {
               <Pencil className="size-4" strokeWidth={1.6} /> 환율 수정
             </button>
           </div>
+
+          {SHOP === 'b' && (
+            <section className="mt-6 rounded-2xl bg-white p-5">
+              <p className="t-cap" style={{ color: C.ter }}>
+                매장에서 찾을 땐 이 이름을 보세요
+              </p>
+              <p lang="ja" className="mt-1 text-[18px] leading-7 font-bold">
+                {p.ja}
+              </p>
+              <button onClick={() => setLang(true)} className="t-body-m mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full font-semibold" style={{ background: C.line }}>
+                <MessageSquareText className="size-5" strokeWidth={1.6} /> 점원에게 보여주기
+              </button>
+            </section>
+          )}
+
+          {SHOP && <WhereToBuy p={p} />}
 
           <p className={cn('t-body-m mt-6', !more && 'line-clamp-3')} style={{ color: C.ter, fontWeight: 400, lineHeight: '26px' }}>
             {p.desc}
@@ -157,21 +182,30 @@ export function Product2({ id, z }: { id: string; z: number }) {
         {/* 하단 바 */}
         <div className="fixed inset-x-0 bottom-0 z-10 bg-white shadow-[inset_0_1px_0_#EDEDED]">
           <div className="mx-auto flex max-w-[480px] items-center gap-2 px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
-            <IconBtn label="현지어 카드" onClick={() => setLang(true)} className="rounded-lg border bg-white" style={{ borderColor: C.g4 }}>
-              <MessageSquareText className="size-5" strokeWidth={1.6} />
-            </IconBtn>
-            <IconBtn
-              label="지도에서 보기"
-              onClick={() => {
-                setMapFocus(p.storeIds[0] ?? null)
-                closeAll()
-                setTab('map')
-              }}
-              className="rounded-lg border bg-white"
-              style={{ borderColor: C.g4 }}
-            >
-              <MapPin className="size-5" strokeWidth={1.6} />
-            </IconBtn>
+            {SHOP === 'a' && (
+              <button onClick={() => setLang(true)} className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-lg font-semibold" style={{ background: C.line, color: C.ink }}>
+                <MessageSquareText className="size-5" strokeWidth={1.6} /> 현지어 카드
+              </button>
+            )}
+            {!SHOP && (
+              <>
+                <IconBtn label="현지어 카드" onClick={() => setLang(true)} className="rounded-lg border bg-white" style={{ borderColor: C.g4 }}>
+                  <MessageSquareText className="size-5" strokeWidth={1.6} />
+                </IconBtn>
+                <IconBtn
+                  label="지도에서 보기"
+                  onClick={() => {
+                    setMapFocus(p.storeIds[0] ?? null)
+                    closeAll()
+                    setTab('map')
+                  }}
+                  className="rounded-lg border bg-white"
+                  style={{ borderColor: C.g4 }}
+                >
+                  <MapPin className="size-5" strokeWidth={1.6} />
+                </IconBtn>
+              </>
+            )}
             <button
               onClick={() => {
                 update(p.id, { purchased: !p.purchased })
@@ -220,5 +254,56 @@ function PriceBox({ label, value }: { label: string; value: string }) {
         {value}
       </p>
     </div>
+  )
+}
+
+/** 이 상품을 파는 곳 — 내 위치에서 가까운 순 2곳, 누르면 매장 상세 */
+function WhereToBuy({ p }: { p: Product }) {
+  const { open, setMapFocus, closeAll, setTab } = useApp()
+  const list = STORES.filter((s) => p.storeIds.includes(s.id))
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 2)
+  return (
+    <section className="mt-8">
+      <div className="flex items-center justify-between">
+        <h2 className="t-body-m font-semibold">이 상품을 파는 곳</h2>
+        {!!list.length && (
+          <button
+            onClick={() => {
+              setMapFocus(list[0].id)
+              closeAll()
+              setTab('map')
+            }}
+            className="hit t-label flex items-center gap-1"
+            style={{ color: C.sub }}
+          >
+            <MapPin className="size-4" strokeWidth={1.6} /> 지도에서 보기
+          </button>
+        )}
+      </div>
+      {list.length ? (
+        <ul className="mt-3 flex flex-col gap-2">
+          {list.map((s) => (
+            <li key={s.id}>
+              <button onClick={() => open({ type: 'store', id: s.id })} className="flex h-[72px] w-full items-center gap-4 rounded-2xl bg-white pr-3 pl-3 text-left">
+                <StoreThumb s={s} className="size-12 shrink-0 rounded-lg" />
+                <span className="min-w-0 flex-1">
+                  <span className="t-label block truncate font-semibold">{s.name}</span>
+                  <span className="mt-1 flex gap-2 text-[14px] leading-5" style={{ color: C.sub }}>
+                    <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
+                    <span>{s.distance}m</span>
+                  </span>
+                </span>
+                <ChevronRight className="size-5" strokeWidth={1.6} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="t-label mt-3" style={{ color: C.ter }}>
+          아직 파는 곳 정보가 없어요
+        </p>
+      )}
+    </section>
   )
 }
