@@ -13,6 +13,7 @@ import { FlagIcon } from './Magazine2'
 import { celebrateCarry } from './celebrate'
 import { TalkCard } from './TalkCard'
 import { BackButton, C, IconBtn, PillButton, Price, ProductImg, SearchCircle, MOTION } from './ui'
+import { MapSearch } from './MapSearch'
 
 const ME: [number, number] = [35.659, 139.7006]
 /** 미리 그려 담은 OpenFreeMap Positron 타일 범위 (넓은 범위 z12–14, 시부야 z15–17) */
@@ -99,6 +100,8 @@ export function Map2() {
   const [openOnly, setOpenOnly] = useState(false)
   const [sel, setSel] = useState<string>(STORES[0].id)
   const [flyTo, setFlyTo] = useState<[number, number] | null>(null)
+  const [flyZoom, setFlyZoom] = useState<number | undefined>(undefined)
+  const [searching, setSearching] = useState(false)
   const [locate, setLocate] = useState(0)
   const rail = useRef<HTMLDivElement>(null)
   const stores = STORES.filter((s) => !openOnly || s.open).sort((a, b) => (near ? a.distance - b.distance : 0))
@@ -107,7 +110,10 @@ export function Map2() {
   const go = (id: string, scroll = true) => {
     setSel(id)
     const s = STORES.find((x) => x.id === id)
-    if (s) setFlyTo([s.lat, s.lng])
+    if (s) {
+      setFlyZoom(undefined)
+      setFlyTo([s.lat, s.lng])
+    }
     if (!scroll) return
     const i = stores.findIndex((x) => x.id === id)
     const el = rail.current?.children[i] as HTMLElement | undefined
@@ -132,7 +138,7 @@ export function Map2() {
     <div className="pk relative mx-auto h-dvh w-full max-w-[480px] overflow-hidden" style={{ background: '#F4F4F2' }}>
       <MapContainer center={ME} zoom={16} minZoom={12} maxZoom={17} maxBounds={BOUNDS} maxBoundsViscosity={1} zoomControl={false} attributionControl={false} className="absolute inset-0 z-0 size-full" style={{ background: '#F4F4F2' }}>
         <TileLayer url={TILE_URL} bounds={BOUNDS} maxNativeZoom={17} />
-        <Fly to={flyTo} />
+        <Fly to={flyTo} zoom={flyZoom} />
         <Locate tick={locate} />
         <Marker position={ME} icon={meIcon} interactive={false} keyboard={false} />
         {showFinds && flags.map((f) => <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}`)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />)}
@@ -149,13 +155,17 @@ export function Map2() {
       </MapContainer>
 
       {/* 상단: 위치 · 검색 · 필터 */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] px-4 pt-[env(safe-area-inset-top)] [&>*]:pointer-events-auto">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] px-4 pt-[env(safe-area-inset-top)] transition-opacity [&>*]:pointer-events-auto" style={{ opacity: searching ? 0 : 1 }} aria-hidden={searching}>
         <div className="flex h-[60px] items-center justify-between">
           <button className="t-body-m flex h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
             <MapPin className="size-5" strokeWidth={1.6} />
             도쿄 • 시부야
           </button>
-          <SearchCircle onClick={() => notify('검색은 곧 열려요')} />
+          {!searching && (
+            <motion.div layoutId="map-search" transition={MOTION.standard} className="rounded-full">
+              <SearchCircle onClick={() => setSearching(true)} />
+            </motion.div>
+          )}
         </div>
         <div className="flex w-max gap-2">
           <MapChip on={showFinds} onClick={() => setShowFinds((v) => !v)}>
@@ -170,6 +180,31 @@ export function Map2() {
           </MapChip>
         </div>
       </div>
+
+      {/* 지도 검색: 돋보기가 검색창으로 커지고 결과 카드가 펼쳐짐 (11/30) */}
+      <AnimatePresence>
+        {searching && (
+          <MapSearch
+            onClose={() => setSearching(false)}
+            onStore={(id, note) => {
+              setSearching(false)
+              if (openOnly && !STORES.find((x) => x.id === id)?.open) setOpenOnly(false)
+              window.setTimeout(() => go(id), 60)
+              if (note) notify(note)
+            }}
+            onArea={(at) => {
+              setSearching(false)
+              setFlyZoom(15)
+              setFlyTo([...at])
+            }}
+            onFind={(f) => {
+              setSearching(false)
+              setShowFinds(true)
+              setMapFocus(`f:${f.id}`)
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* 지도 출처 표기 */}
       <p className={`t-cap2 absolute left-5 z-[10] bottom-[calc(352px+env(safe-area-inset-bottom))] rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
