@@ -74,14 +74,7 @@ export function ProductImg({ p, className, tone }: { p: Product; className?: str
 }
 
 export function PillButton({ className, disabled, dark = true, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { dark?: boolean }) {
-  return (
-    <button
-      {...p}
-      disabled={disabled}
-      className={cn('t-body-l flex h-12 w-full items-center justify-center gap-2 rounded-full px-2 text-white transition active:scale-[0.99]', className)}
-      style={{ background: disabled ? C.g3 : dark ? C.btn : C.gray, ...p.style }}
-    />
-  )
+  return <button {...p} disabled={disabled} className={cn('t-body-l flex h-12 w-full items-center justify-center gap-2 rounded-full px-2 text-white transition active:scale-[0.99]', className)} style={{ background: disabled ? C.g3 : dark ? C.btn : C.gray, ...p.style }} />
 }
 
 export function IconBtn({ label, onClick, children, className, style }: { label: string; onClick?: () => void; children: ReactNode; className?: string; style?: CSSProperties }) {
@@ -164,7 +157,7 @@ export function BottomNav2() {
         </nav>
         <div className="pointer-events-auto flex flex-col items-end gap-2">
           {/* 강조는 한 화면에 하나 (§10.2): 매거진 탭도 + 버튼만 두고 말풍선은 두지 않는다 */}
-          <button aria-label={fab.label} onClick={fab.act} className="grid size-[52px] place-items-center rounded-full text-white shadow-[0_4px_12px_rgba(134,130,242,0.4)] transition active:scale-95" style={{ background: C.fab }}>
+          <button aria-label={fab.label} onClick={fab.act} className="grid size-[52px] place-items-center rounded-full text-white transition active:scale-95" style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
             {fab.icon}
           </button>
         </div>
@@ -177,6 +170,8 @@ export function BottomNav2() {
  * 화면 가운데 뜨는 카드 (아트 디렉션 §6.5): 현지어 카드·후기 카드 공통 규격
  * 폭 = 화면 − 48, 둥글기 24, 안쪽 여백 24(아래 32), 세로 가운데, 뒤 배경 검정 20%, 그림자 없음
  */
+/** 홈 v2 비교안: + 버튼을 검은 알약 색으로 (브랜드 색 미정이라 강조색을 쓰지 않음) */
+
 export function CenterCard({ label, onClose, children, after }: { label: string; onClose: () => void; children: ReactNode; after?: ReactNode }) {
   return (
     <motion.div className="pk fixed inset-0 z-[90]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.standard}>
@@ -231,12 +226,7 @@ export function SearchCircle({ onClick }: { onClick?: () => void }) {
 /** 흰 알약 칩 (h36) */
 export function Chip2({ active, onClick, children, dark, className }: { active?: boolean; onClick?: () => void; children: ReactNode; dark?: boolean; className?: string }) {
   return (
-    <button
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn('hit t-label flex h-9 shrink-0 items-center gap-1 rounded-full px-3 whitespace-nowrap transition', className)}
-      style={active ? { background: dark ? C.gray : C.btn, color: '#fff' } : { background: '#fff', color: C.sub }}
-    >
+    <button onClick={onClick} aria-pressed={active} className={cn('hit t-label flex h-9 shrink-0 items-center gap-1 rounded-full px-3 whitespace-nowrap transition', className)} style={active ? { background: dark ? C.gray : C.btn, color: '#fff' } : { background: '#fff', color: C.sub }}>
       {children}
     </button>
   )
@@ -250,7 +240,6 @@ export function SectionHead({ children, className }: { children: ReactNode; clas
     </div>
   )
 }
-
 
 /**
  * 세그먼트 탭 — preetsuthar17 Tabs(Layro, MIT)의 '미끄러지는 표시'만 가져와 Packit 규격으로 다시 씀.
