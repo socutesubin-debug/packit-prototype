@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Category, Priority, Product } from '@/lib/types'
 import { cn, shortRange } from '@/lib/utils'
-import { C, IconBtn, PillButton, PointBadge, Price, ProductImg, Screen, Sheet2, yenStr, wonStr, Skeleton } from './ui'
+import { C, IconBtn, SearchCircle, PillButton, PointBadge, Price, ProductImg, Screen, Sheet2, yenStr, wonStr, Skeleton } from './ui'
 
 const CATS: Category[] = ['뷰티', '식품', '의약품', '의류', '잡화']
 const SORTS = ['우선순위 순', '최근 담은 순', '여행자 인기순', '가격 높은 순', '가격 낮은 순'] as const
@@ -459,20 +459,24 @@ function HomeBody2({
   const [sortOpen, setSortOpen] = useState(false)
   return (
     <>
-      {/* 넓은 검색창 (Records) + 우선순위 다시 고르기 */}
-      <div className="mt-4 flex items-center gap-3 px-5">
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4" style={{ background: '#fff', boxShadow: 'inset 0 0 0 1px #DCDCDA' }}>
-          <Search className="size-5 shrink-0" strokeWidth={1.6} />
-          <input value={q ?? ''} onChange={(e) => setQ(e.target.value || null)} placeholder="담은 상품 검색" aria-label="담은 상품 검색" className="t-label min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
-          {q && (
-            <button aria-label="검색 지우기" onClick={() => setQ(null)} className="hit">
+      {/* 검색은 돋보기로 접어 두고, 누르면 그 줄이 검색창으로 펼쳐짐 · 오른쪽 우선순위 다시 고르기 */}
+      <div className="mt-4 flex h-11 items-center justify-between gap-3 px-5">
+        {q === null ? (
+          <SearchCircle onClick={() => setQ('')} />
+        ) : (
+          <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4" style={{ background: '#fff', boxShadow: 'inset 0 0 0 1px #DCDCDA' }}>
+            <Search className="size-5 shrink-0" strokeWidth={1.6} />
+            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="담은 상품 검색" aria-label="담은 상품 검색" className="t-label min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
+            <button aria-label="검색 닫기" onClick={() => setQ(null)} className="hit">
               <X className="size-4" style={{ color: C.gray }} />
             </button>
-          )}
-        </label>
-        <button onClick={() => open({ type: 'swipe' })} className="hit t-label shrink-0 underline underline-offset-4" style={{ color: C.sub, textDecorationColor: C.g3 }}>
-          우선순위 다시 고르기
-        </button>
+          </label>
+        )}
+        {q === null && (
+          <button onClick={() => open({ type: 'swipe' })} className="hit t-label shrink-0 underline underline-offset-4" style={{ color: C.sub, textDecorationColor: C.g3 }}>
+            우선순위 다시 고르기
+          </button>
+        )}
       </div>
 
       {/* 카테고리 칩(거르기)만 한 줄 */}
