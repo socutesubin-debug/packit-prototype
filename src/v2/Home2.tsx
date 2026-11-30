@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion, useMotionValue, useTransform, animate, type PanInfo } from 'motion/react'
-import { Bookmark, Camera, Check, ChevronDown, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
+import { Bookmark, Check, ChevronDown, ChevronRight, Clipboard, Share, FileText, Heart, Image as ImageIcon, LayoutGrid, Link2, List, RotateCcw, Search, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Category, Priority, Product } from '@/lib/types'
@@ -166,6 +166,8 @@ export function ListCard({ p }: { p: Product }) {
 }
 
 /* ───────── + : 어떻게 저장할까요? ───────── */
+/** 복사한 링크 카드: 실제 앱은 클립보드에 링크가 있을 때만 뜸. 프로토타입에서는 ?clip=1 로 확인 */
+const CLIP = typeof location !== 'undefined' && new URLSearchParams(location.search).get('clip') === '1'
 export function SaveSheet2() {
   const { close, open, addManual } = useApp()
   const file = useRef<HTMLInputElement>(null)
@@ -176,23 +178,54 @@ export function SaveSheet2() {
     close()
     window.setTimeout(() => open({ type: 'analyze', mode, images: [] }), 60)
   }
-  const tiles = [
-    { label: '스크린샷', Icon: ImageIcon, act: () => file.current?.click() },
-    { label: '링크 붙여넣기', Icon: Link2, act: () => go('link') },
-    { label: '사진 촬영', Icon: Camera, act: () => go('shots') },
-    { label: '직접 입력', Icon: FileText, act: () => setManual(true) },
+  const ways = [
+    { key: 'shots', label: '사진·스크린샷', sub: '여러 장을 한 번에 골라도 상품만 찾아 줘요', Icon: ImageIcon, act: () => file.current?.click() },
+    { key: 'link', label: '링크 붙여넣기', sub: '쇼핑몰 상품 주소', Icon: Link2, act: () => go('link') },
+    { key: 'manual', label: '직접 입력', sub: '이름과 가격만 적기', Icon: FileText, act: () => setManual(true) },
   ]
   return (
-    <Sheet2 open onClose={close} title={manual ? '직접 입력' : '어떻게 저장할까요?'}>
+    <Sheet2 open onClose={close} title={manual ? '직접 입력' : '어떻게 담을까요?'}>
       {!manual ? (
-        <div className="grid grid-cols-2 gap-2">
-          {tiles.map(({ label, Icon, act }) => (
-            <button key={label} onClick={act} className="flex h-[84px] flex-col justify-between rounded-xl p-4 text-left" style={{ background: C.soft }}>
-              <Icon className="size-6" strokeWidth={1.6} />
-              <span className="t-body-m font-semibold">{label}</span>
+        <>
+          {CLIP && (
+            <button onClick={() => go('link')} className="mb-4 flex w-full items-center gap-3 rounded-2xl p-3 text-left" style={{ boxShadow: `inset 0 0 0 1px ${C.g3}` }}>
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl" style={{ background: C.bg }}>
+                <Clipboard className="size-5" strokeWidth={1.6} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="t-label block font-semibold">복사한 링크 담기</span>
+                <span className="t-cap block truncate" style={{ color: C.ter }}>
+                  item.rakuten.co.jp/tokyobanana/zacksand-8
+                </span>
+              </span>
+              <span className="t-label shrink-0 rounded-full px-3 py-1 font-semibold text-white" style={{ background: C.btn }}>
+                담기
+              </span>
             </button>
-          ))}
-        </div>
+          )}
+          <ul className="flex flex-col gap-2">
+            {ways.map(({ key, label, sub, Icon, act }) => (
+              <li key={key}>
+                <button onClick={act} className="flex h-[72px] w-full items-center gap-4 rounded-2xl px-4 text-left" style={{ background: C.bg }}>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white">
+                    <Icon className="size-5" strokeWidth={1.6} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="t-body-m block font-semibold">{label}</span>
+                    <span className="t-cap block" style={{ color: C.ter }}>
+                      {sub}
+                    </span>
+                  </span>
+                  <ChevronRight className="size-5 shrink-0" strokeWidth={1.6} style={{ color: C.ter }} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="t-cap mt-4 flex items-center justify-center gap-1" style={{ color: C.ter }}>
+            <Share className="size-3.5" strokeWidth={1.8} />
+            인스타·쇼핑몰에서 공유하기 → Packit으로도 담을 수 있어요
+          </p>
+        </>
       ) : (
         <div className="flex flex-col gap-3">
           <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="상품 이름" className="t-body-m h-12 rounded-xl px-4 outline-none" style={{ background: C.bg }} />
