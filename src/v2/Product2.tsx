@@ -1,14 +1,18 @@
 import { motion } from 'motion/react'
-import { ChevronRight, Luggage, MapPin, MessageSquareText, Pencil, Share2, ThumbsDown, ThumbsUp, X, Check } from 'lucide-react'
+import { ChevronDown, Heart, ChevronRight, Luggage, MapPin, MessageSquareText, Pencil, Share2, ThumbsDown, ThumbsUp, X, Check } from 'lucide-react'
 import { useState } from 'react'
 import tokyoHero from '@/assets/products/tokyobanana-hero.png'
 import { PHRASES } from '@/lib/data'
 import { useApp } from '@/lib/store'
-import type { Product, Review } from '@/lib/types'
+import type { Priority, Product, Review } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
-import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION } from './ui'
+import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION, SegTabs, Sheet2 } from './ui'
 import { TalkCard } from './TalkCard'
+
+/** 제품 상세 비교용: ?pri=a(이름 아래 세 칸 탭) | b(오른쪽 위 우선순위 칩 → 시트) */
+const PRI = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('pri')) || ''
+const PRI_LABEL: Record<Priority, string> = { must: '꼭 살래', maybe: '고민', skip: '안 살래' }
 
 const HERO: Record<string, string> = { p1: tokyoHero }
 
@@ -25,10 +29,11 @@ export function MoodIcon({ mood, className }: { mood: Review['mood']; className?
 }
 
 export function Product2({ id, z }: { id: string; z: number }) {
-  const { products, close, update, rate, notify, setTab, setMapFocus, closeAll } = useApp()
+  const { products, close, update, rate, notify, setTab, setMapFocus, closeAll, setPriority } = useApp()
   const p = products.find((x) => x.id === id)
   const [more, setMore] = useState(false)
   const [lang, setLang] = useState(false)
+  const [priOpen, setPriOpen] = useState(false)
   if (!p) return null
   const hero = HERO[p.id.replace(/^o-/, '').split('-')[0]]
   return (
@@ -46,18 +51,67 @@ export function Product2({ id, z }: { id: string; z: number }) {
         </div>
 
         <div className="relative -mt-4 rounded-t-[32px] px-5 pt-8 pb-[calc(108px+env(safe-area-inset-bottom))]" style={{ background: C.bg }}>
-          <div className="flex items-center justify-between">
-            <span className="t-label" style={{ color: C.ter }}>
-              {p.brand}
-            </span>
-            <span className="t-label flex h-7 items-center gap-1 rounded-full px-3 text-white" style={{ background: C.ink }} title="여행자 추천률">
-              <ThumbsUp className="size-4 fill-white" strokeWidth={1.4} />
-              {p.pickRate}%
-            </span>
-          </div>
-          <h1 className="t-h3 mt-2" style={{ fontWeight: 700 }}>
-            {p.name}
-          </h1>
+          {PRI ? (
+            <>
+              <div className="flex min-h-9 items-center justify-between gap-3">
+                <span className="t-label" style={{ color: C.ter }}>
+                  {p.brand}
+                </span>
+                {PRI === 'b' && (
+                  <button onClick={() => setPriOpen(true)} className="hit t-label flex h-9 shrink-0 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.line, color: C.ink }}>
+                    {p.priority === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />}
+                    {p.priority ? PRI_LABEL[p.priority] : '우선순위 정하기'}
+                    <ChevronDown className="size-4" strokeWidth={1.6} />
+                  </button>
+                )}
+              </div>
+              <h1 className="t-h3 mt-1" style={{ fontWeight: 700 }}>
+                {p.name}
+              </h1>
+              <p className="t-label mt-2 flex items-center gap-1" style={{ color: C.sub, fontWeight: 400 }}>
+                <ThumbsUp className="size-4" strokeWidth={1.6} />
+                여행자 {p.pickRate}%가 골랐어요
+              </p>
+              {PRI === 'a' && (
+                <SegTabs
+                  fill
+                  className="mt-6"
+                  label="우선순위"
+                  items={(['must', 'maybe', 'skip'] as const).map((v) => ({
+                    v,
+                    label:
+                      v === 'must' ? (
+                        <span className="flex items-center gap-1">
+                          <Heart className="size-4" style={{ color: C.pinkLine, fill: p.priority === 'must' ? C.pink : 'none' }} />꼭 살래
+                        </span>
+                      ) : (
+                        PRI_LABEL[v]
+                      ),
+                  }))}
+                  value={(p.priority ?? '') as Priority}
+                  onChange={(v) => {
+                    setPriority(p.id, v)
+                    notify(`${PRI_LABEL[v]}로 옮겼어요`)
+                  }}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between">
+                <span className="t-label" style={{ color: C.ter }}>
+                  {p.brand}
+                </span>
+                <span className="t-label flex h-7 items-center gap-1 rounded-full px-3 text-white" style={{ background: C.ink }} title="여행자 추천률">
+                  <ThumbsUp className="size-4 fill-white" strokeWidth={1.4} />
+                  {p.pickRate}%
+                </span>
+              </div>
+              <h1 className="t-h3 mt-2" style={{ fontWeight: 700 }}>
+                {p.name}
+              </h1>
+            </>
+          )}
 
           <div className="mt-6 grid grid-cols-2 gap-4">
             <PriceBox label="현지 가격" value={yenStr(p.price)} />
@@ -148,6 +202,28 @@ export function Product2({ id, z }: { id: string; z: number }) {
           </div>
         </div>
       </div>
+      {PRI === 'b' && (
+        <Sheet2 open={priOpen} onClose={() => setPriOpen(false)} title="우선순위">
+          <div className="flex flex-col gap-2">
+            {(['must', 'maybe', 'skip'] as const).map((v) => (
+              <button
+                key={v}
+                onClick={() => {
+                  setPriority(p.id, v)
+                  setPriOpen(false)
+                  notify(`${PRI_LABEL[v]}로 옮겼어요`)
+                }}
+                className="t-body-m flex h-14 items-center gap-2 rounded-2xl px-4 text-left font-semibold"
+                style={{ background: p.priority === v ? C.line : '#fff', boxShadow: `inset 0 0 0 1px ${C.line}` }}
+              >
+                {v === 'must' && <Heart className="size-5" style={{ color: C.pinkLine, fill: C.pink }} />}
+                {PRI_LABEL[v]}
+                {p.priority === v && <Check className="ml-auto size-5" strokeWidth={2} />}
+              </button>
+            ))}
+          </div>
+        </Sheet2>
+      )}
       {lang && (
         <TalkCard label="점원에게 이 화면을 보여주세요" lines={PHRASES} context={`상품: ${p.brand} ${p.ja}`} onClose={() => setLang(false)}>
           <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-3">
