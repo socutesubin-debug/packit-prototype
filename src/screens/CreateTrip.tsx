@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import { PillButton } from './LoginButton'
 import { TripRangeCalendar, rangeLabel } from '@/v2/TripRangeCalendar'
 import { NumberFlow } from '@/v2/kit/NumberFlow'
-import { Sheet2 } from '@/v2/ui'
+import { MOTION, Sheet2 } from '@/v2/ui'
 
 /*
  * 피그마 시안2 · 여행 생성 1~3 (480:3376 / 480:3377 / 480:3378)
@@ -29,7 +29,6 @@ const C = {
   g5: '#E5E5EA',
   line: '#EDEDED',
 }
-
 
 export function CreateTrip({ first }: { first?: boolean }) {
   const { addTrip, close, setTab, notify } = useApp()
@@ -65,25 +64,26 @@ export function CreateTrip({ first }: { first?: boolean }) {
   return (
     <motion.div className="pk fixed inset-0 z-[55] overflow-y-auto" style={{ background: C.bg }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}>
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col pt-[env(safe-area-inset-top)]">
-        {/* 상단 60: 1단계(처음)는 제목 + 1/3, 그 외엔 뒤로 + n/3 */}
-        <header className="flex h-[60px] shrink-0 items-center justify-between px-5">
+        {/* 진행 표시(11/30 확정): 뒤로 옆 가는 막대 하나 + n/3. 처음 만들 때 1단계는 뒤로 대신 빈자리 */}
+        <header className="flex h-[60px] shrink-0 items-center gap-3 px-5">
           {step === 0 && first ? (
-            <h1 className="t-h2">어디로 떠나시나요?</h1>
+            <span className="-ml-3 size-11 shrink-0" />
           ) : (
-            <button onClick={back} aria-label={step ? '이전' : '닫기'} className="-ml-3 grid size-11 place-items-center">
+            <button onClick={back} aria-label={step ? '이전' : '닫기'} className="-ml-3 grid size-11 shrink-0 place-items-center">
               <ChevronLeft className="size-6" strokeWidth={1.6} />
             </button>
           )}
-          <span className="t-label px-3" style={{ color: C.sub }}>
+          <span className="h-1 flex-1 overflow-hidden rounded-full" style={{ background: C.line }} role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1} aria-label="진행">
+            <motion.span className="block h-full rounded-full" initial={false} animate={{ width: `${((step + 1) / 3) * 100}%` }} transition={MOTION.page} style={{ background: C.btn }} />
+          </span>
+          <span className="t-cap w-8 text-right tabular" style={{ color: C.sub }}>
             {step + 1}/3
           </span>
         </header>
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.2 }} className="flex flex-1 flex-col">
-            {step === 0 && (
-              <StepCity first={first} q={q} setQ={setQ} region={region} setRegion={setRegion} cities={cities} cityId={cityId} setCityId={setCityId} />
-            )}
+            {step === 0 && <StepCity q={q} setQ={setQ} region={region} setRegion={setRegion} cities={cities} cityId={cityId} setCityId={setCityId} />}
             {step === 1 && city && <StepInfo city={city} onChangeCity={() => setStep(0)} name={name} setName={setName} range={range} setRange={setRange} budget={budget} setBudget={setBudget} />}
             {step === 2 && <StepCarrier idx={colorIdx} setIdx={setColorIdx} />}
           </motion.div>
@@ -102,10 +102,10 @@ export function CreateTrip({ first }: { first?: boolean }) {
 
 /* ───────── 1/3 여행지 선택 ───────── */
 
-function StepCity({ first, q, setQ, region, setRegion, cities, cityId, setCityId }: { first?: boolean; q: string; setQ: (v: string) => void; region: string; setRegion: (v: string) => void; cities: typeof CITIES; cityId: string | null; setCityId: (v: string) => void }) {
+function StepCity({ q, setQ, region, setRegion, cities, cityId, setCityId }: { q: string; setQ: (v: string) => void; region: string; setRegion: (v: string) => void; cities: typeof CITIES; cityId: string | null; setCityId: (v: string) => void }) {
   return (
     <div className="flex flex-1 flex-col">
-      {!first && <h1 className="t-h2 px-5 pb-4">어디로 떠나시나요?</h1>}
+      <h1 className="t-h2 px-5 pb-4">어디로 떠나시나요?</h1>
       <div className="px-5">
         {/* 검색 h40 */}
         <label className="flex h-11 items-center gap-3 rounded-full bg-white px-4">
@@ -131,11 +131,7 @@ function StepCity({ first, q, setQ, region, setRegion, cities, cityId, setCityId
             <li key={c.id}>
               <button onClick={() => setCityId(c.id)} aria-pressed={on} className={cn('flex w-full items-center justify-between rounded-2xl p-3 text-left transition', on && 'bg-white')}>
                 <span className="flex items-center gap-4">
-                  {c.id === 'tokyo' ? (
-                    <img src={tokyoImg} alt="" className="h-[76px] w-[92px] shrink-0 rounded-lg object-cover" />
-                  ) : (
-                    <CityArt hue={c.hue} sky={c.sky} className="h-[76px] w-[92px] shrink-0 rounded-lg" />
-                  )}
+                  {c.id === 'tokyo' ? <img src={tokyoImg} alt="" className="h-[76px] w-[92px] shrink-0 rounded-lg object-cover" /> : <CityArt hue={c.hue} sky={c.sky} className="h-[76px] w-[92px] shrink-0 rounded-lg" />}
                   <span className="flex flex-col gap-1">
                     <span className="t-body-l">{c.name}</span>
                     <span className="t-label" style={{ color: C.sub }}>
