@@ -417,10 +417,10 @@ export function Store2({ id, z }: { id: string; z: number }) {
               context={`가게: ${s.ja} / 주소: ${s.jaAddress}`}
               onClose={() => setAddrCard(false)}
             >
-              <p lang="ja" className="mt-6 text-[20px] leading-8 font-bold">
+              <p lang="ja" className="t-body-m mt-6 font-semibold" style={{ color: C.sub }}>
                 {s.ja}
               </p>
-              <p lang="ja" className="t-body-m mt-1 font-semibold">
+              <p lang="ja" className="mt-1 text-[22px] leading-8 font-bold">
                 {s.jaAddress}
               </p>
               <button onClick={() => copyAddr(s.jaAddress!)} className="t-label mt-3 flex h-9 items-center gap-1 rounded-full px-3 font-semibold hit" style={{ background: C.line }}>
