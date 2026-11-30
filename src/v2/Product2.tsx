@@ -142,7 +142,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
         {/* 하단 바 */}
         <div className="fixed inset-x-0 bottom-0 z-10 bg-white shadow-[inset_0_1px_0_#EDEDED]">
           <div className="mx-auto flex max-w-[480px] items-center gap-2 px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
-            <button onClick={() => setLang(true)} className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-lg font-semibold" style={{ background: C.line, color: C.ink }}>
+            <button onClick={() => setLang(true)} className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-full font-semibold" style={{ background: C.line, color: C.ink }}>
               <MessageSquareText className="size-5" strokeWidth={1.6} /> 현지어 카드
             </button>
             <button
@@ -153,7 +153,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
               }}
               aria-pressed={p.purchased}
               aria-label={p.purchased ? '구매 완료 · 누르면 구매 취소' : '샀어요'}
-              className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-lg transition"
+              className="t-body-l flex h-12 flex-1 items-center justify-center gap-2 rounded-full transition"
               style={p.purchased ? { background: C.soft, color: C.ink } : { background: C.btn, color: '#fff' }}
             >
               {p.purchased ? <Check className="size-5" strokeWidth={2} /> : <Luggage className="size-5" strokeWidth={1.6} />}

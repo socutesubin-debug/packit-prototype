@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, MoreHorizontal, Share2, Tag } from 'lucide-react'
+import { Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag } from 'lucide-react'
 import { useRef, useState } from 'react'
 import cover from '@/assets/photos/mag-cover.jpg'
 import cups1 from '@/assets/photos/cups1.jpg'
@@ -499,9 +499,6 @@ export function Write2() {
                 <span className="text-[20px] leading-none" style={{ fontFamily: 'ui-serif, Georgia, serif' }}>
                   Aa
                 </span>
-              </IconBtn>
-              <IconBtn label="더 보기" onClick={() => notify('연재에 묶기는 곧 열려요')} className="size-11">
-                <MoreHorizontal className="size-6" strokeWidth={1.6} />
               </IconBtn>
               <button
                 onClick={() => {
