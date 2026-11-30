@@ -119,7 +119,8 @@ export function seedProducts(): Product[] {
     priority: MUST.includes(s.id) ? 'must' : MAYBE.includes(s.id) ? 'maybe' : SKIP.includes(s.id) ? 'skip' : null,
     favorite: MUST.includes(s.id),
     memo: '',
-    purchased: true,
+    // 지도 핀 하트 숫자가 보이도록 꼭 살래 2개(p3·p4)는 아직 안 산 상태 (11/30)
+    purchased: !['p3', 'p4'].includes(s.id),
     myMood: s.id === 'p1' ? 'good' : s.id === 'p2' ? 'bad' : undefined,
   }))
   const osakaIds = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'p10', 'p12', 'p14']
