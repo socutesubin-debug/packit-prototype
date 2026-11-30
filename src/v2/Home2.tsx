@@ -185,30 +185,25 @@ function EmptyHome() {
   )
 }
 
-export function PriorityPill({ p, onClick }: { p: Product; onClick?: () => void }) {
-  const must = p.priority === 'must'
-  return (
-    <button onClick={onClick} className="hit t-label flex h-9 shrink-0 items-center gap-1 rounded-full border bg-white px-3" style={{ borderColor: C.g4 }}>
-      {must ? <Heart className="size-5" style={{ color: C.pinkLine, fill: C.pink }} /> : <Bookmark className="size-5" style={{ color: C.gray, fill: C.gray }} />}
-      {must ? '꼭 살래' : '고민'}
-    </button>
-  )
-}
-
+/** 리스트 보기: 흰 줄 카드 + 왼쪽 사진, 오른쪽 위 우선순위 표시 · 이름 · 가격 (그리드와 같은 정보, 우선순위 바꾸기 버튼은 두지 않음) */
 export function ListCard({ p }: { p: Product }) {
-  const { open, setPriority } = useApp()
+  const { open } = useApp()
   return (
-    <li className="flex h-[92px] items-center gap-4 rounded-2xl bg-white pr-3 pl-4">
-      <button onClick={() => open({ type: 'product', id: p.id })} className="flex min-w-0 flex-1 items-center gap-4 text-left">
+    <li>
+      <button onClick={() => open({ type: 'product', id: p.id })} className="flex h-[96px] w-full items-center gap-4 rounded-2xl bg-white pr-4 pl-4 text-left">
         <span className="grid size-[72px] shrink-0 place-items-center">
           <ProductImg p={p} className="max-h-[72px] max-w-[72px]" />
         </span>
-        <span className="min-w-0">
-          <span className="t-label line-clamp-2">{p.name}</span>
+        <span className="min-w-0 flex-1">
+          <span className="t-cap flex h-4 items-center gap-1" style={{ color: C.ter }}>
+            <PriorityMark p={p} />
+          </span>
+          <span className="t-label mt-1 line-clamp-2" style={{ fontWeight: 500 }}>
+            {p.name}
+          </span>
           <Price yen={p.price} size="s" className="mt-1" />
         </span>
       </button>
-      <PriorityPill p={p} onClick={() => setPriority(p.id, p.priority === 'must' ? 'maybe' : 'must')} />
     </li>
   )
 }
@@ -706,14 +701,7 @@ export function Swipe2({ ids, fresh }: { ids?: string[]; fresh?: boolean }) {
           {/* 힌트 말풍선: 첫 결정 전까지 */}
           <AnimatePresence>
             {hint && i === 0 && (
-              <motion.p
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ ...MOTION.standard, delay: 0.4 }}
-                className="t-label pointer-events-none absolute inset-x-0 -bottom-10 mx-auto flex w-fit items-center gap-1.5"
-                style={{ color: C.ter }}
-              >
+              <motion.p initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ ...MOTION.standard, delay: 0.4 }} className="t-label pointer-events-none absolute inset-x-0 -bottom-10 mx-auto flex w-fit items-center gap-1.5" style={{ color: C.ter }}>
                 <Hand className="size-4" strokeWidth={1.8} />
                 옆으로 넘겨서 골라요
               </motion.p>
