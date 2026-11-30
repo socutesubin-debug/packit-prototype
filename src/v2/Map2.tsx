@@ -97,11 +97,6 @@ export function MiniMap({ f, className }: { f: Find; className?: string }) {
   )
 }
 
-/** 매장 상세 빈 상태 비교용: ?hero=a(간판) | b(지도), ?empty=a(여행자 인기 상품) | b(고르러 가기 버튼) */
-const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
-const HERO = Q.get('hero') || ''
-const EMPTY = Q.get('empty') || ''
-
 export function Map2() {
   const { finds, open, mapFocus, setMapFocus, notify, tripProducts } = useApp()
   const [showFinds, setShowFinds] = useState(true)
@@ -274,14 +269,8 @@ export function Store2({ id, z }: { id: string; z: number }) {
   return (
     <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="relative mx-auto w-full max-w-[480px]">
-        <div className={cn('relative', !s.photo && HERO ? 'h-[272px]' : 'h-[364px]')}>
-          {!s.photo && HERO === 'a' ? (
-            <StoreSign s={s} />
-          ) : !s.photo && HERO === 'b' ? (
-            <StoreMap s={s} />
-          ) : (
-            <StoreThumb s={s} big className="absolute inset-0 size-full" />
-          )}
+        <div className={cn('relative', s.photo ? 'h-[364px]' : 'h-[272px]')}>
+          {s.photo ? <StoreThumb s={s} big className="absolute inset-0 size-full" /> : <StoreSign s={s} />}
           <header className="absolute inset-x-0 top-0 flex h-[60px] items-center justify-between px-5 pt-[env(safe-area-inset-top)]" style={{ boxSizing: 'content-box' }}>
             <BackButton onClick={close} circle />
             <IconBtn label="공유" onClick={() => notify('링크를 복사했어요')} className="bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
@@ -319,18 +308,11 @@ export function Store2({ id, z }: { id: string; z: number }) {
               </span>
             }
             list={mustLeft}
-            empty={must.length ? '이 매장의 꼭 살래를 다 샀어요' : EMPTY ? '아직 이 매장에서 살 꼭 살래가 없어요' : "이 매장에서 살 수 있는 '꼭 살래' 상품이 없어요"}
+            empty={must.length ? '이 매장의 꼭 살래를 다 샀어요' : '아직 이 매장에서 살 꼭 살래가 없어요'}
             onToggle={(p) => buy(p)}
             onOpen={(p) => open({ type: 'product', id: p.id })}
           />
-          {!must.length && EMPTY === 'a' && <PopularHere s={s} />}
-          {!must.length && EMPTY === 'b' && (
-            <div className="-mt-2 px-2">
-              <button onClick={() => open({ type: 'plan' })} className="t-label flex h-11 items-center gap-1 rounded-full px-4 font-semibold" style={{ background: C.line }}>
-                꼭 살래 고르러 가기 <ChevronRight className="size-4" strokeWidth={1.6} />
-              </button>
-            </div>
-          )}
+          {!must.length && <PopularHere s={s} />}
           {!!maybeLeft.length && <StoreSection title={`고민 중인 상품 ${maybeLeft.length}개`} list={maybeLeft} onToggle={(p) => buy(p)} onOpen={(p) => open({ type: 'product', id: p.id })} />}
           {!!bought.length && (
             <section className="mt-6">
@@ -411,7 +393,7 @@ function StoreSection({ title, list, empty, onToggle, onOpen, dim }: { title?: R
   )
 }
 
-/** 비교안 A — 사진 없는 매장: 일본어 이름을 간판처럼 크게 */
+/** 사진 없는 매장: 일본어 이름을 간판처럼 크게 — 현지에서 간판 찾기 (11/30 확정) */
 function StoreSign({ s }: { s: Store }) {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 pb-8" style={{ background: '#EDEDED' }}>
@@ -425,19 +407,7 @@ function StoreSign({ s }: { s: Store }) {
   )
 }
 
-/** 비교안 B — 사진 없는 매장: 위치 지도 */
-function StoreMap({ s }: { s: Store }) {
-  return (
-    <div className="pointer-events-none absolute inset-0 isolate" aria-hidden>
-      <MapContainer center={[s.lat - 0.0002, s.lng]} zoom={17} minZoom={12} maxZoom={17} zoomControl={false} attributionControl={false} dragging={false} scrollWheelZoom={false} doubleClickZoom={false} touchZoom={false} boxZoom={false} keyboard={false} className="size-full" style={{ background: '#F4F4F2' }}>
-        <TileLayer url={TILE_URL} bounds={BOUNDS} maxNativeZoom={17} />
-        <Marker position={[s.lat, s.lng]} icon={storeIcon(true)} interactive={false} keyboard={false} />
-      </MapContainer>
-    </div>
-  )
-}
-
-/** 비교안 A — 꼭 살래가 없을 때: 여행자들이 이 매장에서 많이 고른 상품 + 담기 */
+/** 꼭 살래가 없을 때: 여행자들이 이 매장에서 많이 고른 상품 + 담기(꼭 살래로) (11/30 확정) */
 function PopularHere({ s }: { s: Store }) {
   const { tripProducts, addProducts, trip, notify } = useApp()
   const have = new Set(tripProducts.map((p) => p.name))
