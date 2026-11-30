@@ -7,11 +7,9 @@ import { useApp } from '@/lib/store'
 import type { Priority, Product, Review } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
-import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION, SegTabs, Sheet2 } from './ui'
+import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION } from './ui'
 import { TalkCard } from './TalkCard'
 
-/** 제품 상세 비교용: ?pri=a(이름 아래 세 칸 탭) | b(오른쪽 위 우선순위 칩 → 시트) */
-const PRI = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('pri')) || ''
 const PRI_LABEL: Record<Priority, string> = { must: '꼭 살래', maybe: '고민', skip: '안 살래' }
 
 const HERO: Record<string, string> = { p1: tokyoHero }
@@ -51,162 +49,56 @@ export function Product2({ id, z }: { id: string; z: number }) {
         </div>
 
         <div className="relative -mt-4 rounded-t-[32px] px-5 pt-8 pb-[calc(108px+env(safe-area-inset-bottom))]" style={{ background: C.bg }}>
-          {PRI ? (
-            <>
-              <div className="flex min-h-9 items-center justify-between gap-3">
-                <span className="t-label" style={{ color: C.ter }}>
-                  {p.brand}
-                </span>
-                {PRI === 'b' && (
-                  <button onClick={() => setPriOpen(true)} className="hit t-label flex h-9 shrink-0 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.line, color: C.ink }}>
-                    {p.priority === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />}
-                    {p.priority ? PRI_LABEL[p.priority] : '우선순위 정하기'}
-                    <ChevronDown className="size-4" strokeWidth={1.6} />
-                  </button>
+          <div className="flex min-h-9 items-center justify-between gap-3">
+            <span className="t-label" style={{ color: C.ter }}>
+              {p.brand}
+            </span>
+            {/* 우선순위: 홈 정렬과 같은 드롭다운 (11/30 확정) */}
+            <div className="relative shrink-0">
+              <button onClick={() => setPriOpen((v) => !v)} aria-expanded={priOpen} aria-haspopup="listbox" className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.line, color: C.ink }}>
+                {p.priority === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />}
+                {p.priority ? PRI_LABEL[p.priority] : '우선순위 정하기'}
+                <ChevronDown className={cn('size-4 transition', priOpen && 'rotate-180')} strokeWidth={1.6} />
+              </button>
+              <AnimatePresence>
+                {priOpen && (
+                  <>
+                    <motion.button aria-label="닫기" className="fixed inset-0 z-30 bg-black/15" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.fast} onClick={() => setPriOpen(false)} />
+                    <motion.ul role="listbox" aria-label="우선순위" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={MOTION.fast} className="absolute top-11 right-0 z-40 w-[134px] rounded-2xl bg-white py-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                      {(['must', 'maybe', 'skip'] as const).map((v) => (
+                        <li key={v}>
+                          <button
+                            role="option"
+                            aria-selected={p.priority === v}
+                            onClick={() => {
+                              if (v !== p.priority) {
+                                setPriority(p.id, v)
+                                notify(`${PRI_LABEL[v]}로 옮겼어요`)
+                              }
+                              setPriOpen(false)
+                            }}
+                            className="t-label flex h-11 w-full items-center gap-1 px-3 text-left"
+                            style={{ color: p.priority === v ? C.ink : C.gray, fontWeight: p.priority === v ? 600 : 500 }}
+                          >
+                            {v === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: p.priority === 'must' ? C.pink : 'none' }} />}
+                            {PRI_LABEL[v]}
+                            {p.priority === v && <Check className="ml-auto size-4" strokeWidth={2} />}
+                          </button>
+                        </li>
+                      ))}
+                    </motion.ul>
+                  </>
                 )}
-                {/* D: 홈 정렬과 같은 드롭다운 — 누르면 아래로 목록이 내려옴 */}
-                {PRI === 'd' && (
-                  <div className="relative shrink-0">
-                    <button onClick={() => setPriOpen((v) => !v)} aria-expanded={priOpen} aria-haspopup="listbox" className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.line, color: C.ink }}>
-                      {p.priority === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />}
-                      {p.priority ? PRI_LABEL[p.priority] : '우선순위 정하기'}
-                      <ChevronDown className={cn('size-4 transition', priOpen && 'rotate-180')} strokeWidth={1.6} />
-                    </button>
-                    <AnimatePresence>
-                      {priOpen && (
-                        <>
-                          <motion.button aria-label="닫기" className="fixed inset-0 z-30 bg-black/15" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.fast} onClick={() => setPriOpen(false)} />
-                          <motion.ul role="listbox" aria-label="우선순위" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={MOTION.fast} className="absolute top-11 right-0 z-40 w-[134px] rounded-2xl bg-white py-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
-                            {(['must', 'maybe', 'skip'] as const).map((v) => (
-                              <li key={v}>
-                                <button
-                                  role="option"
-                                  aria-selected={p.priority === v}
-                                  onClick={() => {
-                                    if (v !== p.priority) {
-                                      setPriority(p.id, v)
-                                      notify(`${PRI_LABEL[v]}로 옮겼어요`)
-                                    }
-                                    setPriOpen(false)
-                                  }}
-                                  className="t-label flex h-11 w-full items-center gap-1 px-3 text-left"
-                                  style={{ color: p.priority === v ? C.ink : C.gray, fontWeight: p.priority === v ? 600 : 500 }}
-                                >
-                                  {v === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: p.priority === 'must' ? C.pink : 'none' }} />}
-                                  {PRI_LABEL[v]}
-                                  {p.priority === v && <Check className="ml-auto size-4" strokeWidth={2} />}
-                                </button>
-                              </li>
-                            ))}
-                          </motion.ul>
-                        </>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                )}
-                {/* B-1: 칩을 누르면 그 자리에서 세 칩으로 펼쳐짐 */}
-                {PRI === 'b1' && (
-                  <motion.div layout transition={MOTION.standard} className="flex shrink-0 gap-1 rounded-full p-0" role="radiogroup" aria-label="우선순위">
-                    {(priOpen ? (['must', 'maybe', 'skip'] as const) : p.priority ? [p.priority] : []).map((v) => (
-                      <motion.button
-                        layout
-                        key={v}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={MOTION.standard}
-                        role="radio"
-                        aria-checked={p.priority === v}
-                        onClick={() => {
-                          if (!priOpen) return setPriOpen(true)
-                          if (v !== p.priority) {
-                            setPriority(p.id, v)
-                            notify(`${PRI_LABEL[v]}로 옮겼어요`)
-                          }
-                          setPriOpen(false)
-                        }}
-                        className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold"
-                        style={p.priority === v && priOpen ? { background: C.ink, color: '#fff' } : { background: C.line, color: C.ink }}
-                      >
-                        {v === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: C.pink }} />}
-                        {PRI_LABEL[v]}
-                        {!priOpen && <ChevronDown className="size-4" strokeWidth={1.6} />}
-                      </motion.button>
-                    ))}
-                    {!priOpen && !p.priority && (
-                      <button onClick={() => setPriOpen(true)} className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.line }}>
-                        우선순위 정하기 <ChevronDown className="size-4" strokeWidth={1.6} />
-                      </button>
-                    )}
-                  </motion.div>
-                )}
-              </div>
-              <h1 className="t-h3 mt-1" style={{ fontWeight: 700 }}>
-                {p.name}
-              </h1>
-              <p className="t-label mt-2 flex items-center gap-1" style={{ color: C.sub, fontWeight: 400 }}>
-                <ThumbsUp className="size-4" strokeWidth={1.6} />
-                여행자 {p.pickRate}%가 골랐어요
-              </p>
-              {PRI === 'c' && (
-                <div className="mt-4 flex gap-2" role="radiogroup" aria-label="우선순위">
-                  {(['must', 'maybe', 'skip'] as const).map((v) => (
-                    <button
-                      key={v}
-                      role="radio"
-                      aria-checked={p.priority === v}
-                      onClick={() => {
-                        setPriority(p.id, v)
-                        notify(`${PRI_LABEL[v]}로 옮겼어요`)
-                      }}
-                      className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 font-semibold"
-                      style={p.priority === v ? { background: C.ink, color: '#fff' } : { background: '#fff', color: C.ink, boxShadow: `inset 0 0 0 1px ${C.g4}` }}
-                    >
-                      {v === 'must' && <Heart className="size-4" style={{ color: C.pinkLine, fill: p.priority === 'must' ? C.pink : 'none' }} />}
-                      {PRI_LABEL[v]}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {PRI === 'a' && (
-                <SegTabs
-                  fill
-                  className="mt-6"
-                  label="우선순위"
-                  items={(['must', 'maybe', 'skip'] as const).map((v) => ({
-                    v,
-                    label:
-                      v === 'must' ? (
-                        <span className="flex items-center gap-1">
-                          <Heart className="size-4" style={{ color: C.pinkLine, fill: p.priority === 'must' ? C.pink : 'none' }} />꼭 살래
-                        </span>
-                      ) : (
-                        PRI_LABEL[v]
-                      ),
-                  }))}
-                  value={(p.priority ?? '') as Priority}
-                  onChange={(v) => {
-                    setPriority(p.id, v)
-                    notify(`${PRI_LABEL[v]}로 옮겼어요`)
-                  }}
-                />
-              )}
-            </>
-          ) : (
-            <>
-              <div className="flex items-center justify-between">
-                <span className="t-label" style={{ color: C.ter }}>
-                  {p.brand}
-                </span>
-                <span className="t-label flex h-7 items-center gap-1 rounded-full px-3 text-white" style={{ background: C.ink }} title="여행자 추천률">
-                  <ThumbsUp className="size-4 fill-white" strokeWidth={1.4} />
-                  {p.pickRate}%
-                </span>
-              </div>
-              <h1 className="t-h3 mt-2" style={{ fontWeight: 700 }}>
-                {p.name}
-              </h1>
-            </>
-          )}
+              </AnimatePresence>
+            </div>
+          </div>
+          <h1 className="t-h3 mt-1" style={{ fontWeight: 700 }}>
+            {p.name}
+          </h1>
+          <p className="t-label mt-2 flex items-center gap-1" style={{ color: C.sub, fontWeight: 400 }}>
+            <ThumbsUp className="size-4" strokeWidth={1.6} />
+            여행자 {p.pickRate}%가 골랐어요
+          </p>
 
           <div className="mt-6 grid grid-cols-2 gap-4">
             <PriceBox label="현지 가격" value={yenStr(p.price)} />
@@ -297,28 +189,6 @@ export function Product2({ id, z }: { id: string; z: number }) {
           </div>
         </div>
       </div>
-      {PRI === 'b' && (
-        <Sheet2 open={priOpen} onClose={() => setPriOpen(false)} title="우선순위">
-          <div className="flex flex-col gap-2">
-            {(['must', 'maybe', 'skip'] as const).map((v) => (
-              <button
-                key={v}
-                onClick={() => {
-                  setPriority(p.id, v)
-                  setPriOpen(false)
-                  notify(`${PRI_LABEL[v]}로 옮겼어요`)
-                }}
-                className="t-body-m flex h-14 items-center gap-2 rounded-2xl px-4 text-left font-semibold"
-                style={{ background: p.priority === v ? C.line : '#fff', boxShadow: `inset 0 0 0 1px ${C.line}` }}
-              >
-                {v === 'must' && <Heart className="size-5" style={{ color: C.pinkLine, fill: C.pink }} />}
-                {PRI_LABEL[v]}
-                {p.priority === v && <Check className="ml-auto size-5" strokeWidth={2} />}
-              </button>
-            ))}
-          </div>
-        </Sheet2>
-      )}
       {lang && (
         <TalkCard label="점원에게 이 화면을 보여주세요" lines={PHRASES} context={`상품: ${p.brand} ${p.ja}`} onClose={() => setLang(false)}>
           <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-3">
