@@ -2,8 +2,8 @@
  * 제품 상세 부분 비교안 (11/30) — 가격 · 환율 · 메모 · 후기
  * 지금 화면은 그대로 두고, ?price= ?memo= ?rev= 로 부분만 바꿔 비교한다.
  */
-import { AnimatePresence, motion, type PanInfo } from 'motion/react'
-import { ArrowLeftRight, Check, Pencil, X } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react'
+import { Check, ChevronLeft, ChevronRight, Pencil, X } from 'lucide-react'
 import { useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Product, Review } from '@/lib/types'
@@ -12,7 +12,7 @@ import { MOOD, MoodIcon } from './Product2'
 import { C, MOTION } from './ui'
 
 const Q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
-export const PRICE_V = Q.get('price') || ''
+export const REV_V = Q.get('rev') || ''
 
 const toWon = (yen: number, rate: number) => Math.round((yen * rate) / 100)
 
@@ -70,34 +70,22 @@ export function RateEdit({ className }: { className?: string }) {
   )
 }
 
-/** 가격① 한 카드: ¥ 크게 + 원화 작게 + 환율 한 줄 / 가격⇄: 누르면 원화가 크게 */
-export function PriceCard({ p, swap }: { p: Product; swap?: boolean }) {
+/** 가격 — 한 카드(11/30 확정): ¥ 크게, 옆에 원화 작게 한 줄 + 환율 한 줄 */
+export function PriceCard({ p }: { p: Product }) {
   const { rate } = useApp()
-  const [won, setWon] = useState(false)
-  const big = won ? toWon(p.price, rate) : p.price
-  const small = won ? `¥${p.price.toLocaleString('ko-KR')}` : `약 ${toWon(p.price, rate).toLocaleString('ko-KR')}원`
   return (
     <section className="mt-6 rounded-2xl bg-white p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="t-label" style={{ color: C.ter }}>
-            {won ? '원화로' : '현지 가격'}
-          </p>
-          <p className="mt-1 text-[32px] leading-10 font-bold tracking-[-0.03em] tabular">
-            <NumberFlow value={big} prefix={won ? '' : '¥'} suffix={won ? '원' : ''} locales="ko-KR" />
-          </p>
-          <p className="t-body-m tabular" style={{ color: C.sub }}>
-            {small}
-          </p>
-        </div>
-        {swap && (
-          <button onClick={() => setWon((v) => !v)} aria-label={won ? '엔화로 크게 보기' : '원화로 크게 보기'} className="grid size-11 shrink-0 place-items-center rounded-full" style={{ background: C.line }}>
-            <motion.span animate={{ rotate: won ? 180 : 0 }} transition={MOTION.standard} className="grid place-items-center">
-              <ArrowLeftRight className="size-5" strokeWidth={1.6} />
-            </motion.span>
-          </button>
-        )}
-      </div>
+      <p className="t-label" style={{ color: C.ter }}>
+        현지 가격
+      </p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-2 tabular">
+        <span className="text-[32px] leading-10 font-bold tracking-[-0.03em]">
+          <NumberFlow value={p.price} prefix="¥" locales="ko-KR" />
+        </span>
+        <span className="t-body-m" style={{ color: C.sub, fontWeight: 500 }}>
+          약 <NumberFlow value={toWon(p.price, rate)} locales="ko-KR" />원
+        </span>
+      </p>
       <div className="t-label mt-4 flex items-center justify-between rounded-xl px-3" style={{ background: C.bg, color: C.sub }}>
         <span>환율</span>
         <RateEdit />
@@ -179,42 +167,74 @@ export function ReviewStack({ reviews }: { reviews: Review[] }) {
   )
 }
 
-/** 가격 C(비교안): 엔화와 원화를 세로 한 줄로 — 위·아래 두 값 사이에 ⇄, 누르면 위아래가 바뀌며 굴러감 */
-export function PriceColumn({ p }: { p: Product }) {
-  const { rate } = useApp()
-  const [won, setWon] = useState(false)
-  const yen = { key: 'yen', label: '현지 가격', node: <NumberFlow value={p.price} prefix="¥" locales="ko-KR" /> }
-  const krw = { key: 'won', label: '원화로', node: <NumberFlow value={toWon(p.price, rate)} prefix="약 " suffix="원" locales="ko-KR" /> }
-  const [top, bottom] = won ? [krw, yen] : [yen, krw]
+/** 후기 비교안(?rev=carousel) — Layro Reviews Carousel 벤치마킹: 다음 후기가 위로 살짝 비치게 쌓이고, 아래 점·화살표로 넘김 */
+export function ReviewCarousel({ reviews }: { reviews: Review[] }) {
+  const [i, setI] = useState(0)
+  const reduce = useReducedMotion()
+  if (!reviews.length) return null
+  const max = reviews.length - 1
+  const go = (n: number) => setI(Math.min(Math.max(n, 0), max))
+  const onEnd = (_: unknown, info: PanInfo) => {
+    if (info.offset.x < -60) go(i + 1)
+    else if (info.offset.x > 60) go(i - 1)
+  }
   return (
-    <section className="mt-6 rounded-2xl bg-white p-5">
-      <motion.div layout transition={MOTION.standard} key={top.key + '-t'}>
-        <p className="t-label" style={{ color: C.ter }}>
-          {top.label}
-        </p>
-        <p className="mt-1 text-[32px] leading-10 font-bold tracking-[-0.03em] tabular">{top.node}</p>
-      </motion.div>
-      <div className="my-2 flex items-center gap-3">
-        <span className="h-px flex-1" style={{ background: C.line }} />
-        <button onClick={() => setWon((v) => !v)} aria-label="위아래 바꾸기" className="grid size-11 place-items-center rounded-full" style={{ background: C.line }}>
-          <motion.span animate={{ rotate: won ? 180 : 0 }} transition={MOTION.standard} className="grid place-items-center">
-            <ArrowLeftRight className="size-5 rotate-90" strokeWidth={1.6} />
-          </motion.span>
-        </button>
-        <span className="h-px flex-1" style={{ background: C.line }} />
+    <div className="mt-4">
+      <div className="relative h-[176px]" onKeyDown={(e) => (e.key === 'ArrowRight' ? go(i + 1) : e.key === 'ArrowLeft' ? go(i - 1) : null)}>
+        {reviews.map((r, idx) => {
+          const k = idx - i
+          if (k > 2) return null
+          const past = k < 0
+          return (
+            <motion.figure
+              key={idx}
+              aria-hidden={k !== 0}
+              drag={k === 0 && reviews.length > 1 ? 'x' : false}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.5}
+              onDragEnd={onEnd}
+              initial={false}
+              animate={{ y: reduce ? 0 : past ? 24 : k * -12, scale: reduce ? 1 : past ? 1 : 1 - k * 0.06, opacity: past ? 0 : 1 }}
+              transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 250, damping: 24, mass: 0.6 }}
+              className="absolute inset-x-0 bottom-0 h-[148px] cursor-grab rounded-2xl bg-white p-4 active:cursor-grabbing"
+              style={{ zIndex: reviews.length - idx, pointerEvents: k === 0 ? 'auto' : 'none', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
+            >
+              <span aria-hidden className="absolute top-2 right-4 text-[40px] leading-10 font-bold" style={{ color: C.line }}>
+                “
+              </span>
+              <blockquote className="t-body-m line-clamp-3 pr-6" style={{ fontWeight: 500 }}>
+                {r.text}
+              </blockquote>
+              <figcaption className="t-cap absolute inset-x-4 bottom-4 flex items-center gap-2 border-t pt-3" style={{ color: C.ter, borderColor: C.line }}>
+                <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5" style={{ background: C.bg, color: C.sub }}>
+                  <MoodIcon mood={r.mood} className="size-3.5" />
+                  {MOOD[r.mood].label}
+                </span>
+                <span className="truncate">
+                  {r.trip} | {r.user}
+                </span>
+              </figcaption>
+            </motion.figure>
+          )
+        })}
       </div>
-      <motion.div layout transition={MOTION.standard} key={bottom.key + '-b'}>
-        <p className="t-label" style={{ color: C.ter }}>
-          {bottom.label}
-        </p>
-        <p className="t-h3 mt-1 tabular" style={{ fontWeight: 700, color: C.sub }}>
-          {bottom.node}
-        </p>
-      </motion.div>
-      <div className="t-label mt-4 flex items-center justify-between rounded-xl px-3" style={{ background: C.bg, color: C.sub }}>
-        <span>환율</span>
-        <RateEdit />
-      </div>
-    </section>
+      {reviews.length > 1 && (
+        <div className="mt-2 flex items-center justify-center gap-2">
+          <button aria-label="이전 후기" disabled={i === 0} onClick={() => go(i - 1)} className="hit grid size-8 place-items-center rounded-full disabled:opacity-30" style={{ background: C.line }}>
+            <ChevronLeft className="size-4" strokeWidth={1.8} />
+          </button>
+          <div className="flex items-center gap-1.5 px-2">
+            {reviews.map((_, idx) => (
+              <button key={idx} aria-label={`후기 ${idx + 1}`} aria-current={idx === i} onClick={() => go(idx)} className="hit grid h-8 place-items-center">
+                <motion.span animate={{ width: idx === i ? 24 : 8 }} transition={MOTION.standard} className="block h-2 rounded-full" style={{ background: idx === i ? C.ink : C.line }} />
+              </button>
+            ))}
+          </div>
+          <button aria-label="다음 후기" disabled={i === max} onClick={() => go(i + 1)} className="hit grid size-8 place-items-center rounded-full disabled:opacity-30" style={{ background: C.line }}>
+            <ChevronRight className="size-4" strokeWidth={1.8} />
+          </button>
+        </div>
+      )}
+    </div>
   )
 }

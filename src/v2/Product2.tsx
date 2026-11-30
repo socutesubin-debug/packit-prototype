@@ -7,9 +7,9 @@ import { useApp } from '@/lib/store'
 import type { Priority, Product, Review } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { celebrateCarry } from './celebrate'
-import { BackButton, C, IconBtn, ProductImg, wonStr, yenStr, MOTION } from './ui'
+import { BackButton, C, IconBtn, ProductImg, MOTION } from './ui'
 import { TalkCard } from './TalkCard'
-import { MemoSticky, PRICE_V, PriceCard, RateEdit, ReviewStack, PriceColumn } from './ProductParts'
+import { MemoSticky, PriceCard, REV_V, ReviewCarousel, ReviewStack } from './ProductParts'
 
 const PRI_LABEL: Record<Priority, string> = { must: '꼭 살래', maybe: '고민', skip: '안 살래' }
 
@@ -28,7 +28,7 @@ export function MoodIcon({ mood, className }: { mood: Review['mood']; className?
 }
 
 export function Product2({ id, z }: { id: string; z: number }) {
-  const { products, close, update, rate, notify, setPriority } = useApp()
+  const { products, close, update, notify, setPriority } = useApp()
   const p = products.find((x) => x.id === id)
   const [more, setMore] = useState(false)
   const [lang, setLang] = useState(false)
@@ -105,25 +105,8 @@ export function Product2({ id, z }: { id: string; z: number }) {
             {p.ja}
           </p>
 
-          {PRICE_V ? (
-            PRICE_V === 'c' ? (
-              <PriceColumn p={p} />
-            ) : (
-              <PriceCard p={p} swap={PRICE_V === 'b'} />
-            )
-          ) : (
-            <>
-              <div className="mt-6 grid grid-cols-2 gap-4">
-                <PriceBox label="현지 가격" value={yenStr(p.price)} />
-                <PriceBox label="원화로" value={wonStr(p.price, rate)} />
-              </div>
-              {/* 환율: 그 자리에서 고치기 (11/30 확정) */}
-              <div className="t-cap mt-2 flex items-center justify-between" style={{ color: C.ter }}>
-                <span>환율 기준</span>
-                <RateEdit />
-              </div>
-            </>
-          )}
+          {/* 가격: 한 카드 — ¥ 크게, 옆에 원화 작게 (11/30 확정) */}
+          <PriceCard p={p} />
 
           <p className={cn('t-body-m mt-6', !more && 'line-clamp-3')} style={{ color: C.ter, fontWeight: 400, lineHeight: '26px' }}>
             {p.desc}
@@ -143,7 +126,11 @@ export function Product2({ id, z }: { id: string; z: number }) {
           </h2>
           {/* 후기: 겹쳐 쌓인 카드 (11/30 확정) */}
           {p.reviews.length ? (
-            <ReviewStack reviews={p.reviews} />
+            REV_V === 'carousel' ? (
+              <ReviewCarousel reviews={p.reviews} />
+            ) : (
+              <ReviewStack reviews={p.reviews} />
+            )
           ) : (
             <p className="t-label mt-3" style={{ color: C.ter }}>
               아직 후기가 없어요
@@ -197,18 +184,5 @@ export function Product2({ id, z }: { id: string; z: number }) {
         </TalkCard>
       )}
     </motion.div>
-  )
-}
-
-function PriceBox({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl bg-white px-4 py-4">
-      <p className="t-label" style={{ color: C.ter }}>
-        {label}
-      </p>
-      <p className="t-h3 mt-2 tabular" style={{ fontWeight: 700 }}>
-        {value}
-      </p>
-    </div>
   )
 }
