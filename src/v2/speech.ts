@@ -61,12 +61,12 @@ export function useSpeak() {
 type SR = { lang: string; interimResults: boolean; continuous: boolean; start: () => void; stop: () => void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }> }) => void; onend: () => void; onerror: () => void }
 
 /** 일본어로 하는 말을 받아 적는다 */
-export function useListen(onDone: (text: string) => void) {
+export function useListen(onDone: (text: string) => void, demo = false) {
   const dict = useRef<Dict | null>(null)
   const sr = useRef<SR | null>(null)
-  const [listening, setListening] = useState(false)
-  const [partial, setPartial] = useState('')
-  const [can, setCan] = useState(() => typeof window !== 'undefined' && !!((window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition || (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition))
+  const [listening, setListening] = useState(demo)
+  const [partial, setPartial] = useState(demo ? '2階の奥に…' : '')
+  const [can, setCan] = useState(() => demo || (typeof window !== 'undefined' && !!((window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition || (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition)))
   const acc = useRef('')
   const done = useRef(onDone)
   done.current = onDone

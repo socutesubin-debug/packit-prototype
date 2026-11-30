@@ -4,10 +4,9 @@
  * 제품 현지어 카드와 매장 주소 카드가 같이 쓴다.
  */
 import { AnimatePresence, motion } from 'motion/react'
-import { Loader2, Mic, PencilLine, Square, Volume2 } from 'lucide-react'
+import { Loader2, Mic, PencilLine, Volume2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { cn } from '@/lib/utils'
 import { translate, useListen, useSpeak } from './speech'
 import { C, CenterCard, MOTION } from './ui'
 
@@ -16,6 +15,8 @@ export type Line = { ko: string; ja: string; say?: string }
 
 /** 스크린샷 확인용: ?langdemo=1 이면 점원 대답 예시를 미리 채움(실제 동작 아님) */
 const DEMO = typeof location !== 'undefined' && new URLSearchParams(location.search).get('langdemo') === '1'
+/** 스크린샷 확인용: ?langdemo=listen 이면 듣는 중 화면 */
+const DEMO_LISTEN = typeof location !== 'undefined' && new URLSearchParams(location.search).get('langdemo') === 'listen'
 
 export function TalkCard({ label, lines, context, children, onClose }: { label: string; lines: Line[]; context: string; children?: ReactNode; onClose: () => void }) {
   const [list, setList] = useState(lines)
@@ -31,7 +32,7 @@ export function TalkCard({ label, lines, context, children, onClose }: { label: 
     setReply({ ja, ko: null })
     const ko = await translate(ja, 'ko', context).catch(() => null)
     setReply({ ja, ko: ko ?? '' })
-  })
+  }, DEMO_LISTEN)
 
   const write = async () => {
     const t = draft.trim()
@@ -108,33 +109,52 @@ export function TalkCard({ label, lines, context, children, onClose }: { label: 
         <AnimatePresence initial={false}>
           {(reply || listen.listening) && !writing && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={MOTION.standard} className="overflow-hidden">
-              <div className="mt-6 rounded-2xl bg-white p-4" style={{ boxShadow: `inset 0 0 0 1px ${C.line}` }}>
-                <p className="t-cap2" style={{ color: C.ter }}>
-                  상대가 한 말
-                </p>
-                <p lang="ja" className="t-label mt-1" style={{ color: C.sub }}>
-                  {listen.listening ? listen.partial || '듣고 있어요…' : reply?.ja}
-                </p>
-                {!listen.listening && reply && (
-                  <p className="t-body-m mt-2 font-semibold" aria-live="polite">
-                    {reply.ko === null ? '번역 중…' : reply.ko || '번역은 Claude 안에서 열었을 때 돼요'}
+              {listen.listening ? (
+                /* 듣는 동안: 점원이 읽을 일본어를 크게 */
+                <div className="mt-6 rounded-2xl bg-white p-4" style={{ boxShadow: `inset 0 0 0 2px ${C.ink}` }}>
+                  <p lang="ja" className="text-[24px] leading-8 font-bold">
+                    どうぞお話しください。
                   </p>
-                )}
-              </div>
+                  <p className="t-cap mt-1" style={{ color: C.ter }}>
+                    말씀해 주세요 · 상대가 말하면 받아 적어요
+                  </p>
+                  {listen.partial && (
+                    <p lang="ja" className="t-label mt-3" style={{ color: C.sub }}>
+                      {listen.partial}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="mt-6 rounded-2xl bg-white p-4" style={{ boxShadow: `inset 0 0 0 1px ${C.line}` }}>
+                  <p className="t-cap2" style={{ color: C.ter }}>
+                    상대가 한 말
+                  </p>
+                  <p lang="ja" className="t-label mt-1" style={{ color: C.sub }}>
+                    {reply?.ja}
+                  </p>
+                  {reply && (
+                    <p className="t-body-m mt-2 font-semibold" aria-live="polite">
+                      {reply.ko === null ? '번역 중…' : reply.ko || '번역은 Claude 안에서 열었을 때 돼요'}
+                    </p>
+                  )}
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* 아래: 상대의 차례 — 점원·기사가 직접 눌러도 알 수 있게 일본어로 */}
+        {/* 아래: 상대 말 듣기 — 누르는 사람은 사용자라 한국어만. 듣는 동안 위에 일본어 안내가 뜸 */}
         {listen.can && !writing && (
-          <button onClick={listen.listening ? listen.stop : listen.start} className={cn('mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full font-semibold text-white')} style={{ background: listen.listening ? C.pinkLine : C.btn }}>
-            {listen.listening ? <Square className="size-4" fill="currentColor" /> : <Mic className="size-5" strokeWidth={1.6} />}
-            <span className="flex flex-col items-start leading-tight">
-              <span lang="ja" className="text-[14px] leading-5">
-                {listen.listening ? '話し終わったら押してください' : 'こちらを押して話してください'}
-              </span>
-              <span className="text-[12px] leading-4 font-normal opacity-80">{listen.listening ? '다 들었으면 눌러 주세요' : '상대 말 듣기 · 한국어로 보여줘요'}</span>
-            </span>
+          <button onClick={listen.listening ? listen.stop : listen.start} className="t-body-l mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-full font-semibold text-white" style={{ background: C.btn }}>
+            {listen.listening ? (
+              <>
+                <motion.span className="size-2 rounded-full" style={{ background: C.pink }} animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.2, repeat: Infinity }} />다 들었어요
+              </>
+            ) : (
+              <>
+                <Mic className="size-5" strokeWidth={1.6} /> 상대 말 듣기
+              </>
+            )}
           </button>
         )}
       </CenterCard>
