@@ -40,7 +40,7 @@ function OverlayView({ o, depth }: { o: Overlay; depth: number }) {
     case 'save':
       return <SaveSheet2 />
     case 'analyze':
-      return <Analyze2 />
+      return <Analyze2 images={o.images} />
     case 'swipe':
       return <Swipe2 ids={o.ids} fresh={o.fresh} />
     case 'find':

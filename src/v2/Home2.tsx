@@ -457,16 +457,33 @@ export function SaveSheet2() {
 }
 
 /* ───────── 스크린샷 분석 → 리스트 ───────── */
-export function Analyze2() {
-  const { close, open, scan, addProducts } = useApp()
+/** 분석 중: 고른 사진 겹침 + 지나가는 줄(21st Analyzing Image), 찾은 상품이 하나씩 쌓임
+ *  분석 결과: 찾은 상품마다 체크(기본 켜짐, Brink '스크린샷에서 가져오기'), 빠진 상품 직접 추가(Rodeo), 버튼에 담길 개수 */
+export function Analyze2({ images = [] }: { images?: string[] }) {
+  const { close, open, scan, addProducts, addManual } = useApp()
+  const reduce = useReducedMotion()
   const results = useMemo(() => scan(8), []) // eslint-disable-line react-hooks/exhaustive-deps
   const [shown, setShown] = useState(0)
+  const [off, setOff] = useState<Set<string>>(new Set())
+  const [extra, setExtra] = useState<Product[]>([])
+  const [adding, setAdding] = useState(false)
+  const [newName, setNewName] = useState('')
   useEffect(() => {
     if (shown >= results.length) return
-    const t = window.setTimeout(() => setShown((n) => n + 1), shown === 0 ? 700 : 450)
+    const t = window.setTimeout(() => setShown((n) => n + 1), shown === 0 ? 900 : 450)
     return () => window.clearTimeout(t)
   }, [shown, results.length])
   const done = shown >= results.length
+  const picked = results.filter((p) => !off.has(p.id))
+  const count = picked.length + extra.length
+  const n = Math.max(1, images.length)
+  const toggle = (id: string) =>
+    setOff((s) => {
+      const x = new Set(s)
+      if (x.has(id)) x.delete(id)
+      else x.add(id)
+      return x
+    })
   return (
     <motion.div className="pk fixed inset-0 z-[60] overflow-y-auto" style={{ background: C.bg }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col pt-[env(safe-area-inset-top)]">
@@ -475,36 +492,68 @@ export function Analyze2() {
             <X className="size-6" strokeWidth={1.6} />
           </IconBtn>
         </header>
-        <h1 className="t-h3 px-5" style={{ fontWeight: 500 }} aria-live="polite">
+
+        {/* 고른 사진 겹침 + 분석 중엔 밝은 줄이 위아래로 지나감 */}
+        <div className="relative mx-5 h-[104px] w-[136px]" aria-hidden>
+          {(images.length ? images.slice(0, 3) : [null, null]).map((src, i, arr) => (
+            <span key={i} className="absolute top-2 h-[88px] w-16 overflow-hidden rounded-xl" style={{ left: i * 28, rotate: `${(i - (arr.length - 1) / 2) * 6}deg`, background: C.soft, boxShadow: '0 0 0 2px #fff', zIndex: i }}>
+              {src && <img src={src} alt="" className="size-full object-cover" />}
+              {!done && !reduce && <motion.span className="absolute inset-x-0 h-6" style={{ background: 'linear-gradient(to bottom, transparent, rgba(255,255,255,0.7), transparent)' }} initial={{ top: -24 }} animate={{ top: 88 }} transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.15 }} />}
+            </span>
+          ))}
+          {done && (
+            <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={MOTION.standard} className="absolute -right-2 bottom-0 z-10 grid size-8 place-items-center rounded-full text-white" style={{ background: C.btn, boxShadow: '0 0 0 2px #fff' }}>
+              <Check className="size-4" strokeWidth={2.4} />
+            </motion.span>
+          )}
+        </div>
+
+        <h1 className="t-h3 mt-4 px-5" style={{ fontWeight: 500 }} aria-live="polite">
           {done ? (
             <>
-              <b className="font-bold">{results.length}개</b>의 상품을
-              <br />
-              찾았어요
+              <b className="font-bold">{results.length}개</b>를 찾았어요
             </>
           ) : (
             <>
-              Packit이 열심히
-              <br />
-              스크린샷을 분석 중이에요 <Dots />
+              {n}장에서 상품을 찾고 있어요 <Dots />
             </>
           )}
         </h1>
+
         <ul className="mt-4 flex flex-col gap-2 px-5">
-          {results.slice(0, shown).map((p) => (
-            <motion.li key={p.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex h-[96px] items-center gap-6 rounded-2xl bg-white pr-5 pl-4">
-              <span className="grid size-[72px] shrink-0 place-items-center">
-                <ProductImg p={p} className="max-h-[72px] max-w-[72px]" />
-              </span>
-              <span className="min-w-0">
-                <span className="t-label line-clamp-2">{p.name}</span>
-                <Price yen={p.price} size="s" className="mt-1" />
+          {results.slice(0, shown).map((p) => {
+            const on = !off.has(p.id)
+            return (
+              <motion.li key={p.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
+                <button role={done ? 'checkbox' : undefined} aria-checked={done ? on : undefined} disabled={!done} onClick={() => toggle(p.id)} className="flex h-[96px] w-full items-center gap-4 rounded-2xl bg-white pr-4 pl-4 text-left transition" style={{ opacity: on ? 1 : 0.48 }}>
+                  <span className="grid size-[72px] shrink-0 place-items-center">
+                    <ProductImg p={p} className="max-h-[72px] max-w-[72px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="t-label line-clamp-2">{p.name}</span>
+                    <Price yen={p.price} size="s" className="mt-1" />
+                  </span>
+                  {done && (
+                    <span className="grid size-7 shrink-0 place-items-center rounded-full transition" style={on ? { background: C.btn, color: '#fff' } : { boxShadow: `inset 0 0 0 2px ${C.g3}` }}>
+                      {on && <Check className="size-4" strokeWidth={2.4} />}
+                    </span>
+                  )}
+                </button>
+              </motion.li>
+            )
+          })}
+          {/* 직접 추가한 상품 */}
+          {extra.map((p) => (
+            <motion.li key={p.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex h-16 items-center justify-between rounded-2xl bg-white px-4">
+              <span className="t-label truncate">{p.name}</span>
+              <span className="t-cap shrink-0" style={{ color: C.ter }}>
+                직접 추가
               </span>
             </motion.li>
           ))}
           {/* 아직 못 찾은 자리: 스켈레톤(최대 3칸) */}
           {Array.from({ length: Math.min(3, results.length - shown) }, (_, k) => (
-            <li key={`sk${k}`} aria-hidden className="flex h-[96px] items-center gap-6 rounded-2xl bg-white pr-5 pl-4">
+            <li key={`sk${k}`} aria-hidden className="flex h-[96px] items-center gap-4 rounded-2xl bg-white pr-5 pl-4">
               <Skeleton className="size-[72px] shrink-0 rounded-xl" />
               <span className="flex flex-1 flex-col gap-2">
                 <Skeleton className="h-4 w-4/5 rounded-full" />
@@ -513,17 +562,45 @@ export function Analyze2() {
             </li>
           ))}
         </ul>
+
+        {/* 빠진 상품 직접 추가 (Rodeo 'Anything missing?') */}
+        {done && (
+          <div className="mt-3 px-5">
+            {adding ? (
+              <div className="flex h-12 items-center gap-2 rounded-xl bg-white px-4" style={{ boxShadow: `inset 0 0 0 1px ${newName ? C.ink : '#DCDCDA'}` }}>
+                <input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="빠진 상품 이름" aria-label="빠진 상품 이름" className="t-body-m min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
+                <button
+                  disabled={!newName.trim()}
+                  onClick={() => {
+                    const p = addManual(newName.trim(), 0, '잡화')
+                    setExtra((x) => [...x, p])
+                    setNewName('')
+                    setAdding(false)
+                  }}
+                  className="hit t-label shrink-0 font-semibold disabled:opacity-40"
+                >
+                  추가
+                </button>
+              </div>
+            ) : (
+              <button onClick={() => setAdding(true)} className="hit t-label flex h-11 items-center gap-1" style={{ color: C.sub }}>
+                <Plus className="size-4" strokeWidth={1.8} /> 빠진 상품이 있나요? 직접 추가
+              </button>
+            )}
+          </div>
+        )}
+
         <div className="sticky bottom-0 mt-auto px-5 pt-4 pb-[max(34px,env(safe-area-inset-bottom))]" style={{ background: `linear-gradient(to top, ${C.bg} 76%, transparent)` }}>
           <PillButton
-            disabled={!done}
-            dark={done}
+            disabled={!done || !count}
+            dark={done && count > 0}
             onClick={() => {
-              addProducts(results)
+              addProducts(picked)
               close()
-              window.setTimeout(() => open({ type: 'swipe', ids: results.map((r) => r.id), fresh: true }), 60)
+              window.setTimeout(() => open({ type: 'swipe', ids: [...picked, ...extra].map((r) => r.id), fresh: true }), 60)
             }}
           >
-            우선순위 정하기
+            {!done ? '찾는 중이에요' : count ? `${count}개 담고 우선순위 정하기` : '담을 상품을 골라 주세요'}
           </PillButton>
         </div>
       </div>

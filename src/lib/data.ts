@@ -4,6 +4,12 @@ import pShiseido from '@/assets/products/shiseido.png'
 import pJagarico from '@/assets/products/jagarico.png'
 import pOhta from '@/assets/products/ohta.png'
 import pRohto from '@/assets/products/rohto.png'
+import pAnessa from '@/assets/products/anessa.png'
+import pJagaSalad from '@/assets/products/jagarico-salad.png'
+import pKabezin from '@/assets/products/kabezin.png'
+import pKitkat from '@/assets/products/kitkat-matcha.png'
+import pKyusoku from '@/assets/products/kyusoku.png'
+import pShiroi from '@/assets/products/shiroi-koibito.png'
 import phMiffy1 from '@/assets/photos/miffy1.jpg'
 import phMiffy2 from '@/assets/photos/miffy2.jpg'
 import phKiriko from '@/assets/photos/find-kiriko.jpg'
@@ -255,6 +261,7 @@ export const CATALOG: Seed[] = [
   {
     id: 'p10',
     name: '킷캣 말차 미니 12개입',
+    photo: pKitkat,
     ja: 'キットカット 抹茶 ミニ 12枚',
     brand: 'NESTLÉ',
     category: '식품',
@@ -281,6 +288,7 @@ export const CATALOG: Seed[] = [
   {
     id: 'p12',
     name: '카베진 알파 위장약 300정',
+    photo: pKabezin,
     ja: 'キャベジンコーワα',
     brand: 'KOWA',
     category: '의약품',
@@ -299,6 +307,7 @@ export const SCAN_POOL: Seed[] = [
   {
     id: 'q1',
     name: '시세이도 아넷사 퍼펙트 UV 밀크',
+    photo: pAnessa,
     ja: 'アネッサ パーフェクトUV スキンケアミルク',
     brand: 'ANESSA',
     category: '뷰티',
@@ -309,11 +318,25 @@ export const SCAN_POOL: Seed[] = [
     pickRate: 79,
     reviews: [R.min],
   },
-  { id: 'q2', name: '자가리코 감자 스틱 샐러드맛', ja: 'じゃがりこ サラダ', brand: 'CALBEE', category: '식품', price: 150, desc: '컵에 담긴 바삭한 감자 스틱. 편의점과 마트 어디서나 찾기 쉬워요.', art: { shape: 'can', color: '#E85B3C', accent: '#FFE07A', bg: '#FCE6DE' }, storeIds: ['s2'], pickRate: 52, reviews: [] },
-  { id: 'q3', name: '휴족시간 쿨링 시트 18매', ja: '休足時間 18枚', brand: 'LION', category: '잡화', price: 698, desc: '많이 걸은 날 밤 다리에 붙이는 쿨링 시트.', art: { shape: 'pouch', color: '#7FB8E8', accent: '#FFFFFF', bg: '#E4F0FB' }, storeIds: ['s1', 's2'], pickRate: 61, reviews: [R.dan] },
+  {
+    id: 'q2',
+    name: '자가리코 감자 스틱 샐러드맛',
+    photo: pJagaSalad,
+    ja: 'じゃがりこ サラダ',
+    brand: 'CALBEE',
+    category: '식품',
+    price: 150,
+    desc: '컵에 담긴 바삭한 감자 스틱. 편의점과 마트 어디서나 찾기 쉬워요.',
+    art: { shape: 'can', color: '#E85B3C', accent: '#FFE07A', bg: '#FCE6DE' },
+    storeIds: ['s2'],
+    pickRate: 52,
+    reviews: [],
+  },
+  { id: 'q3', name: '휴족시간 쿨링 시트 18매', photo: pKyusoku, ja: '休足時間 18枚', brand: 'LION', category: '잡화', price: 698, desc: '많이 걸은 날 밤 다리에 붙이는 쿨링 시트.', art: { shape: 'pouch', color: '#7FB8E8', accent: '#FFFFFF', bg: '#E4F0FB' }, storeIds: ['s1', 's2'], pickRate: 61, reviews: [R.dan] },
   {
     id: 'q4',
     name: '시로이 코이비토 화이트 12개입',
+    photo: pShiroi,
     ja: '白い恋人 12枚入',
     brand: 'ISHIYA',
     category: '면세품',
