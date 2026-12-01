@@ -1,4 +1,5 @@
-import { ChevronLeft, Compass, House, Luggage, Map as MapIcon, Plus, Search, Sticker, X } from 'lucide-react'
+import { ChevronLeft, Compass, House, Luggage, Map as MapIcon, Plus, Search, X } from 'lucide-react'
+import { packsOf, PackBag, SecurityBin } from './StickerPack'
 import { motion } from 'motion/react'
 import { useId, type CSSProperties, type ReactNode } from 'react'
 import { ProductArt } from '@/components/art/ProductArt'
@@ -125,6 +126,23 @@ export function Screen({ children, nav = true, className }: { children: ReactNod
   )
 }
 
+/** 스티커 보관함 입구: 공항 검색대 바구니 안에 여행별 스티커 팩이 담겨 있어요 */
+export function BinButton({ onClick }: { onClick: () => void }) {
+  const { trips, products } = useApp()
+  const packs = packsOf(trips, products).slice(0, 3)
+  return (
+    <motion.button aria-label="스티커 보관함" onClick={onClick} whileTap={{ scale: 0.94 }} className="relative" style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.08))' }}>
+      <SecurityBin w={80} h={60}>
+        {packs.map((p, i) => (
+          <motion.span key={p.id} className="absolute" style={{ left: 2 + i * 18, top: 4 + (i % 2) * 6, rotate: [-10, 6, -4][i] }} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 + i * 0.08 }}>
+            <PackBag pack={p} w={30} />
+          </motion.span>
+        ))}
+      </SecurityBin>
+    </motion.button>
+  )
+}
+
 const NAV: { tab: Tab; label: string; Icon: typeof House }[] = [
   { tab: 'home', label: '홈', Icon: House },
   { tab: 'magazine', label: '발견', Icon: Compass },
@@ -134,14 +152,9 @@ const NAV: { tab: Tab; label: string; Icon: typeof House }[] = [
 
 /** 하단 네비: 흰 알약(아이콘 4개) + 오른쪽 FAB — 탭마다 FAB 기능이 달라요 */
 export function BottomNav2() {
-  const { tab, setTab, open, overlays, trip } = useApp()
+  const { tab, setTab, open, overlays, notify } = useApp()
   if (overlays.some((o) => o.type !== 'benefits')) return null
-  const fab =
-    tab === 'magazine'
-      ? { label: '발견 올리기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'post' }) }
-      : tab === 'carry'
-        ? { label: '캐리어 꾸미기', icon: <Sticker className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'carry', tripId: trip.id }) }
-        : { label: '상품 담기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'save' }) }
+  const fab = tab === 'magazine' ? { label: '발견 올리기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'post' }) } : tab === 'carry' ? null : { label: '상품 담기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'save' }) }
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40">
       <div className="pk mx-auto flex w-full max-w-[480px] items-end justify-between px-5 pb-[max(34px,env(safe-area-inset-bottom))]">
@@ -157,9 +170,13 @@ export function BottomNav2() {
         </nav>
         <div className="pointer-events-auto flex flex-col items-end gap-2">
           {/* 강조는 한 화면에 하나 (§10.2): 매거진 탭도 + 버튼만 두고 말풍선은 두지 않는다 */}
-          <button aria-label={fab.label} onClick={fab.act} className="grid size-[52px] place-items-center rounded-full text-white transition active:scale-95" style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
-            {fab.icon}
-          </button>
+          {!fab ? (
+            <BinButton onClick={() => notify('스티커 보관함 화면은 다음 단계에서 만들어요')} />
+          ) : (
+            <button aria-label={fab.label} onClick={fab.act} className="grid size-[52px] place-items-center rounded-full text-white transition active:scale-95" style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
+              {fab.icon}
+            </button>
+          )}
         </div>
       </div>
     </div>

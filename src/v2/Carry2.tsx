@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { ArrowDownUp, Camera, List, X } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Sticker } from '@/components/art/Stickers'
 import { SUITCASE_COLORS } from '@/lib/data'
 import { useApp } from '@/lib/store'
@@ -8,6 +8,8 @@ import type { Product, Review, StickerKind } from '@/lib/types'
 import { cn, shortRange, uid } from '@/lib/utils'
 import { TintedCarrier } from '@/screens/CreateTrip'
 import { MOOD, MoodIcon } from './Product2'
+import type { Suitcase3DHandle } from './Suitcase3D'
+import { packsOf, PackBag, SecurityBin, StickerFace, StickerTextures, faceKey, TactileSticker, type Pack, type PackSticker } from './StickerPack'
 import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION, CenterCard, SegTabs } from './ui'
 
 const tintOf = (hex: string) => SUITCASE_COLORS.find((c) => c.value.toLowerCase() === hex.toLowerCase())?.tint ?? null
@@ -47,8 +49,14 @@ export function Carry2() {
                 <span className="t-label mt-1 tabular" style={{ color: C.ter }}>
                   {shortRange(t.start, t.end)}
                 </span>
-                <span className="mt-4 block h-[148px] w-[100px]">
+                {/* 여행마다 직접 붙인 스티커가 그대로 보이는 캐리어 */}
+                <span className="relative mt-4 block h-[148px] w-[100px]">
                   <TintedCarrier tint={tintOf(t.suitcase.color)} />
+                  {t.stickers.map((s) => (
+                    <span key={s.id} className="absolute w-[32px] -translate-x-1/2 -translate-y-1/2" style={{ left: `${s.x}%`, top: `${s.y}%`, rotate: `${s.rot}deg` }}>
+                      <StickerFace s={s} className="w-full" />
+                    </span>
+                  ))}
                 </span>
                 <span className="t-cap mt-auto" style={{ color: C.ter }}>
                   구매 {bought}개
@@ -61,6 +69,8 @@ export function Carry2() {
     </Screen>
   )
 }
+
+const Suitcase3D = lazy(() => import('./Suitcase3D').then((m) => ({ default: m.Suitcase3D })))
 
 /* ───────── 캐리어 꾸미기 (겉면 · 내부) ───────── */
 const SHEET_STICKERS: StickerKind[] = ['tokyo', 'tower', 'osaka', 'fuji', 'onigiri', 'sakura', 'packit', 'ticket', 'cat']
@@ -104,73 +114,260 @@ export function CarryDetail2({ tripId, z }: { tripId: string; z: number }) {
   )
 }
 
+/** 스티커가 들릴 때(Peel Elevation): 1.08배 · 4도 기울기 · 아래로 깊게 퍼지는 그림자 */
+const PEEL = { scale: 1.08, rotate: 4, filter: 'drop-shadow(0 6px 6px rgba(0,0,0,0.08)) drop-shadow(0 18px 24px rgba(0,0,0,0.08))' }
+
 function Outside({ tripId }: { tripId: string }) {
-  const { trips, updateTrip } = useApp()
+  const { trips, products, updateTrip } = useApp()
   const t = trips.find((x) => x.id === tripId)!
-  const box = useRef<HTMLDivElement>(null)
-  const [up, setUp] = useState(false)
-  const drag = useDragControls()
-  const add = (kind: StickerKind) => {
-    updateTrip(t.id, { stickers: [...t.stickers, { id: uid(), kind, x: 30 + Math.random() * 40, y: 30 + Math.random() * 40, rot: Math.round(Math.random() * 24 - 12) }] })
-    setUp(false)
+  const mine = packsOf(trips, products).find((p) => p.id === t.id)!
+  const suit = useRef<Suitcase3DHandle>(null)
+  const [tex, setTex] = useState<Map<string, HTMLCanvasElement>>(new Map())
+  const place = (it: PackSticker, h: { p3?: number[]; x: number; y: number }) => updateTrip(t.id, { stickers: [...t.stickers, { id: uid(), kind: it.kind, src: it.src, art: it.art, from: it.id, p3: h.p3, x: h.x, y: h.y, rot: Math.round(Math.random() * 16 - 8) }] })
+  /** 손가락을 뗀 곳이 캐리어 표면이면, 그 자리 굴곡을 따라 붙여요 */
+  const dropAt = (cx: number, cy: number, it: PackSticker) => {
+    const h = suit.current?.hit(cx, cy)
+    if (!h) return false
+    place(it, h)
+    return true
   }
-  const move = (id: string, dx: number, dy: number) => {
-    const r = box.current?.getBoundingClientRect()
-    if (!r) return
-    updateTrip(t.id, {
-      stickers: t.stickers.map((s) => (s.id === id ? { ...s, x: Math.min(96, Math.max(4, s.x + (dx / r.width) * 100)), y: Math.min(96, Math.max(4, s.y + (dy / r.height) * 100)) } : s)),
-    })
-  }
+  const used = new Set(t.stickers.map((s) => s.from).filter(Boolean) as string[])
   return (
     <>
-      <div className="flex flex-1 items-start justify-center pt-14">
-        <div ref={box} className="relative h-[452px] w-[308px]">
-          <TintedCarrier tint={tintOf(t.suitcase.color)} />
-          {t.stickers.map((s) => (
-            <motion.div
-              key={s.id + s.x + s.y}
-              drag
-              dragMomentum={false}
-              onDragEnd={(_, info) => move(s.id, info.offset.x, info.offset.y)}
-              onDoubleClick={() => updateTrip(t.id, { stickers: t.stickers.filter((x) => x.id !== s.id) })}
-              className="absolute w-[76px] -translate-x-1/2 -translate-y-1/2 cursor-grab touch-none active:cursor-grabbing"
-              style={{ left: `${s.x}%`, top: `${s.y}%`, rotate: s.rot }}
-              title="끌어서 옮기고, 두 번 눌러 떼요"
-            >
-              <Sticker kind={s.kind} color className="w-full" />
-            </motion.div>
-          ))}
-        </div>
+      <div className="relative flex-1">
+        <Suspense fallback={null}>
+          <Suitcase3D
+            ref={suit}
+            color={t.suitcase.color}
+            stickers={t.stickers}
+            textures={tex}
+            faceKey={faceKey}
+            onRemove={(id: string) => updateTrip(t.id, { stickers: t.stickers.filter((x) => x.id !== id) })}
+            onMoveSticker={(id: string, h: { p3: number[]; x: number; y: number }) => updateTrip(t.id, { stickers: t.stickers.map((x) => (x.id === id ? { ...x, p3: h.p3, x: h.x, y: h.y } : x)) })}
+            className="absolute inset-x-0 top-0 h-[640px]"
+          />
+        </Suspense>
       </div>
+      <StickerTextures faces={[...t.stickers, ...mine.items]} onReady={setTex} />
+      <PackDrawer pack={mine} used={used} dropAt={dropAt} onTapPlace={(it) => place(it, { x: 50, y: 46 })} />
+    </>
+  )
+}
 
-      {/* 스티커 시트: 위로 끌어올리면 전부 보여요 */}
+/** 스티커 바텀시트 = 스티커 팩(대지). 상태: peek(헤더만) ↔ half(대지 전체) ↔ hidden(스티커를 들고 캔버스로 갈 때 아래로 비켜남)
+ *  - 처음 한 번은 맨 위 걸이 띠를 뜯어서 열어요
+ *  - 스티커를 끌어 캐리어 위에 놓으면 그 자리에 붙고, 대지의 원래 자리에는 연한 칼선만 남아요 */
+const SHEET_H = 520
+const PEEK = 112
+type SheetState = 'peek' | 'half' | 'hidden'
+const PACK_SPOTS = [
+  { x: 8, y: 4, r: -6 },
+  { x: 38, y: 2, r: 4 },
+  { x: 68, y: 6, r: -3 },
+  { x: 6, y: 36, r: 8 },
+  { x: 37, y: 34, r: -10 },
+  { x: 68, y: 38, r: 6 },
+  { x: 10, y: 66, r: -4 },
+  { x: 40, y: 68, r: 10 },
+  { x: 70, y: 68, r: -8 },
+]
+type Ghost = { it: PackSticker; x: number; y: number; ox: number; oy: number; w: number; h: number; rot: number; back?: boolean; home: { x: number; y: number } }
+
+function PackDrawer({ pack, used, dropAt, onTapPlace }: { pack: Pack; used: Set<string>; dropAt: (cx: number, cy: number, it: PackSticker) => boolean; onTapPlace: (it: PackSticker) => void }) {
+  const [state, setState] = useState<SheetState>('peek')
+  const [ghost, setGhost] = useState<Ghost | null>(null)
+  const layer = useRef<HTMLDivElement>(null)
+  const drag = useDragControls()
+  const onHead = () => setState(state !== 'half' ? 'half' : 'peek')
+
+  /** 대지에서 스티커 집기 → 일정 거리 이상 움직이면 '떼어 들기' 시작 */
+  const pick = (e: React.PointerEvent, it: PackSticker, rot: number) => {
+    if (state !== 'half') return setState('half')
+    const el = e.currentTarget as HTMLElement
+    const r = el.getBoundingClientRect()
+    const L = layer.current!.getBoundingClientRect()
+    const sx = e.clientX
+    const sy = e.clientY
+    let started = false
+    const toLayer = (cx: number, cy: number) => ({ x: cx - L.left, y: cy - L.top })
+    const onMove = (ev: PointerEvent) => {
+      if (!started && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return
+      if (!started) {
+        started = true
+        setState('hidden')
+      }
+      const p = toLayer(ev.clientX, ev.clientY)
+      setGhost({ it, x: p.x, y: p.y, ox: sx - r.left - r.width / 2, oy: sy - r.top - r.height / 2, w: r.width, h: r.height, rot, home: toLayer(r.left + r.width / 2, r.top + r.height / 2) })
+    }
+    const onUp = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      if (!started) return onTapPlace(it) // 그냥 누르면 캐리어 가운데에 붙어요
+      const ok = dropAt(ev.clientX - 0, ev.clientY - 0, it)
+      if (ok) {
+        setGhost(null)
+        setState('half')
+      } else {
+        setState('half')
+        setGhost((g) => (g ? { ...g, back: true } : g))
+        setTimeout(() => setGhost(null), 320)
+      }
+    }
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+  }
+
+  const y = state === 'half' ? 0 : state === 'peek' ? SHEET_H - PEEK : SHEET_H - 56
+  return (
+    <>
+      <AnimatePresence>{state === 'half' && !ghost && <motion.button aria-label="스티커 팩 내리기" className="absolute inset-0 z-10" onClick={() => setState('peek')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ background: 'rgba(0,0,0,0.06)' }} />}</AnimatePresence>
       <motion.div
-        className="absolute inset-x-0 bottom-0 z-10 rounded-t-[32px] bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.06)]"
-        animate={{ y: up ? 0 : 334 }}
+        className="absolute inset-x-0 bottom-0 z-20"
+        style={{ height: SHEET_H }}
         initial={false}
+        animate={{ y, opacity: state === 'hidden' ? 0.55 : 1 }}
         transition={MOTION.enter}
         drag="y"
         dragControls={drag}
         dragListener={false}
         dragConstraints={{ top: 0, bottom: 0 }}
         dragElastic={0.2}
-        onDragEnd={(_, i) => setUp(i.offset.y < -30 ? true : i.offset.y > 30 ? false : up)}
-        style={{ height: 440 }}
+        onDragEnd={(_, i) => setState(i.offset.y < -30 ? 'half' : i.offset.y > 30 ? 'peek' : state)}
       >
-        <button onPointerDown={(e) => drag.start(e)} onClick={() => setUp((v) => !v)} aria-label={up ? '스티커 접기' : '스티커 펼치기'} className="flex h-11 w-full touch-none items-center justify-center">
-          <span className="h-1 w-10 rounded-full bg-[#D9D9DC]" />
-        </button>
-        <ul className="grid grid-cols-3 gap-y-6 px-6 pt-1">
-          {SHEET_STICKERS.map((k) => (
-            <li key={k} className="grid place-items-center">
-              <button onClick={() => add(k)} aria-label={`${k} 스티커 붙이기`} className="w-[84px] transition active:scale-95">
-                <Sticker kind={k} color className="w-full" />
-              </button>
-            </li>
-          ))}
-        </ul>
+        {/* 안내 한 줄 (헤더 밖, 필요할 때만) */}
+        <AnimatePresence>
+          {state === 'half' && (
+            <motion.span initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="t-cap pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 rounded-full px-3 py-1 font-semibold whitespace-nowrap text-white" style={{ background: C.btn }}>
+              끌어서 캐리어에 붙여요
+            </motion.span>
+          )}
+        </AnimatePresence>
+        {/* 헤더 카드 (레퍼런스: STICKER PACK) — 도시 + 연도 · 걸이 구멍 · 바코드 */}
+        <PackHeader pack={pack} left={pack.items.length - pack.items.filter((it) => used.has(it.id)).length} label={state === 'half' ? '스티커 팩 내리기' : `${pack.title} 스티커 팩 열기`} onPointerDown={(e) => drag.start(e)} onClick={onHead} raised />
+        {/* 대지(투명 비닐 안의 스티커 시트) */}
+        <div className="absolute inset-x-0 top-[112px] bottom-0" style={{ background: 'linear-gradient(160deg,rgba(255,255,255,0.97) 0%,rgba(242,242,244,0.96) 100%)', boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.06)' }}>
+          <div className="absolute inset-x-6 top-6 bottom-8">
+            {pack.items.slice(0, 9).map((it, i) => {
+              const gone = used.has(it.id) || ghost?.it.id === it.id
+              return (
+                <div key={it.id} className="absolute grid h-[88px] w-[96px] place-items-center" style={{ left: `${PACK_SPOTS[i].x}%`, top: `${PACK_SPOTS[i].y}%` }}>
+                  {gone ? (
+                    <DieCut it={it} rot={PACK_SPOTS[i].r} />
+                  ) : (
+                    <motion.div
+                      aria-label="스티커 떼어서 붙이기"
+                      role="button"
+                      tabIndex={0}
+                      onPointerDown={(e) => pick(e, it, PACK_SPOTS[i].r)}
+                      className="grid cursor-grab touch-none place-items-center select-none"
+                      style={{ rotate: PACK_SPOTS[i].r }}
+                      whileHover={{ y: -3, scale: 1.03, rotate: [PACK_SPOTS[i].r, PACK_SPOTS[i].r - 3, PACK_SPOTS[i].r + 2, PACK_SPOTS[i].r] }}
+                      whileTap={PEEL}
+                      transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                    >
+                      <StickerFace s={it} className="pointer-events-none w-[80px]" />
+                    </motion.div>
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          {/* 비닐 필름이 스티커 위를 덮고 있는 느낌: 옅은 뿌연 막 · 구김 하이라이트 · 구김 그늘 · 접착 테두리 */}
+          <span className="pointer-events-none absolute inset-0" style={{ background: 'rgba(255,255,255,0.14)' }} />
+          <span
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(40% 18% at 22% 30%, rgba(255,255,255,0.55), transparent 70%), radial-gradient(30% 14% at 74% 58%, rgba(255,255,255,0.5), transparent 70%), radial-gradient(50% 10% at 40% 84%, rgba(255,255,255,0.45), transparent 70%), radial-gradient(36% 12% at 60% 22%, rgba(0,0,0,0.035), transparent 70%), radial-gradient(40% 10% at 30% 62%, rgba(0,0,0,0.03), transparent 70%)',
+            }}
+          />
+          <span className="pointer-events-none absolute inset-y-0 left-0 w-2" style={{ background: 'repeating-linear-gradient(180deg, rgba(255,255,255,0.7) 0 2px, rgba(0,0,0,0.03) 2px 3px)' }} />
+          <span className="pointer-events-none absolute inset-y-0 right-0 w-2" style={{ background: 'repeating-linear-gradient(180deg, rgba(255,255,255,0.7) 0 2px, rgba(0,0,0,0.03) 2px 3px)' }} />
+          {/* OPP 비닐: 가장자리 반사 · 주름 결 · 스펙큘러 하이라이트 */}
+          <span className="pointer-events-none absolute inset-0" style={{ boxShadow: 'inset 6px 0 10px -6px rgba(255,255,255,0.9), inset -6px 0 10px -6px rgba(0,0,0,0.06), inset 0 -8px 12px -8px rgba(0,0,0,0.06)' }} />
+          <span className="pointer-events-none absolute inset-0 opacity-70" style={{ background: 'repeating-linear-gradient(100deg, transparent 0 46px, rgba(255,255,255,0.55) 48px, transparent 52px, transparent 110px)', mixBlendMode: 'screen' }} />
+          <span className="pointer-events-none absolute top-6 right-8 h-24 w-6 rotate-12 rounded-full" style={{ background: 'linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0))', filter: 'blur(2px)' }} />
+        </div>
       </motion.div>
+      {/* 들고 있는 스티커 (시트 밖 레이어에서 손가락을 따라와요) */}
+      <div ref={layer} className="pointer-events-none absolute inset-0 z-40">
+        {ghost && (
+          <motion.div
+            className="absolute grid place-items-center"
+            style={{ width: ghost.w, height: ghost.h, left: 0, top: 0 }}
+            initial={{ x: ghost.home.x - ghost.w / 2, y: ghost.home.y - ghost.h / 2, scale: 1, rotate: ghost.rot }}
+            animate={ghost.back ? { x: ghost.home.x - ghost.w / 2, y: ghost.home.y - ghost.h / 2, scale: 1, rotate: ghost.rot, filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' } : { x: ghost.x - ghost.ox - ghost.w / 2, y: ghost.y - ghost.oy - ghost.h / 2, ...PEEL, rotate: ghost.rot + 4 }}
+            transition={ghost.back ? { type: 'spring', stiffness: 380, damping: 28 } : { type: 'spring', stiffness: 900, damping: 50, mass: 0.4 }}
+          >
+            <StickerFace s={ghost.it} className="w-[80px]" />
+          </motion.div>
+        )}
+      </div>
     </>
+  )
+}
+
+/** 스티커 팩 헤더: 연회색 종이 카드에 큰 제목, 유로 슬롯(걸이 구멍), 작은 고정폭 글씨, 바코드 */
+function PackHeader({ pack, left, label, onPointerDown, onClick, raised }: { pack: Pack; left: number; label: string; onPointerDown: (e: React.PointerEvent) => void; onClick: () => void; raised: boolean }) {
+  const [city, year] = pack.title.split(' ')
+  const seed = [...pack.id].reduce((a, c) => a + c.charCodeAt(0), 7)
+  const bars = Array.from({ length: 34 }, (_, i) => 1 + ((seed * (i + 3) * 7) % 3))
+  const digits = `2 ${String(seed * 7919)
+    .padStart(5, '0')
+    .slice(0, 5)} ${String(seed * 104729)
+    .padStart(5, '0')
+    .slice(0, 5)} ${seed % 10}`
+  const mono = 'ui-monospace, "SF Mono", Menlo, monospace'
+  return (
+    <button
+      aria-label={label}
+      onPointerDown={onPointerDown}
+      onClick={onClick}
+      className="absolute inset-x-0 top-0 h-[112px] touch-none rounded-t-[16px] px-6 text-left"
+      style={{ background: 'linear-gradient(180deg,#F8F8F9 0%,#EFEFF1 100%)', boxShadow: `${raised ? '0 -4px 24px rgba(0,0,0,0.06), ' : ''}inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(0,0,0,0.06)` }}
+    >
+      {/* 제목 */}
+      <span className="absolute top-4 left-6 block text-[30px] leading-[32px] tracking-[0.04em]" style={{ color: '#151515', fontFamily: '"Avenir Next", Futura, Montserrat, "Noto Sans KR", sans-serif', fontWeight: 500 }}>
+        {city?.toUpperCase()}
+        <br />
+        {year ?? 'PACK'}
+      </span>
+      {/* 유로 슬롯 (걸이 구멍) — 손잡이 자리도 겸해요 */}
+      <span className="absolute top-6 left-[56%] h-8 w-[112px] -translate-x-1/2" aria-hidden>
+        <span className="absolute -top-2 left-1/2 size-6 -translate-x-1/2 rounded-full" style={{ background: C.bg, boxShadow: 'inset 0 2px 3px rgba(0,0,0,0.10)' }} />
+        <span className="absolute inset-0 rounded-full" style={{ background: C.bg, boxShadow: 'inset 0 2px 3px rgba(0,0,0,0.10), 0 1px 0 rgba(255,255,255,0.9)' }} />
+        <span className="absolute -top-2 left-1/2 h-4 w-5 -translate-x-1/2 rounded-t-full" style={{ background: C.bg }} />
+      </span>
+      {/* 작은 고정폭 글씨 */}
+      <span className="absolute bottom-3 left-6 text-[12px] leading-[16px] tracking-[0.04em]" style={{ color: '#55555A', fontFamily: mono }}>
+        @packit · {left}/{pack.items.length}
+      </span>
+      {/* 바코드 */}
+      <span className="absolute right-6 bottom-3 flex flex-col items-end" aria-hidden>
+        <span className="flex h-7 items-stretch gap-[1px]">
+          {bars.map((w, i) => (
+            <span key={i} style={{ width: w, background: i % 2 ? 'transparent' : '#1A1A1A' }} />
+          ))}
+        </span>
+        <span className="mt-0.5 text-[8px] leading-[10px] tracking-[0.08em]" style={{ color: '#333', fontFamily: mono }}>
+          {digits}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/** 떼어 낸 자리: 연한 회색 칼선(다이컷 라인) + 아주 옅은 실루엣 */
+function DieCut({ it, rot }: { it: PackSticker; rot: number }) {
+  return (
+    <span className="relative grid place-items-center" style={{ rotate: `${rot}deg` }} aria-hidden>
+      <span className="grid place-items-center" style={{ filter: 'brightness(0) invert(0.86)', opacity: 0.9 }}>
+        <StickerFace s={it} className="w-[80px]" />
+      </span>
+      <span className="absolute inset-0 grid scale-[0.95] place-items-center" style={{ filter: 'brightness(0) invert(0.97)' }}>
+        <StickerFace s={it} className="w-[80px]" />
+      </span>
+    </span>
   )
 }
 

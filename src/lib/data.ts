@@ -1,3 +1,4 @@
+import sCups from '@/assets/stickers/cups.png'
 import pTokyoBanana from '@/assets/products/tokyobanana.png'
 import pBiore from '@/assets/products/biore.png'
 import pShiseido from '@/assets/products/shiseido.png'
@@ -365,9 +366,8 @@ export const SEED_TRIPS: Trip[] = [
     suitcase: { model: 'ribbed', color: '#E5E5EA' },
     sample: true,
     stickers: [
-      { id: 'st1', kind: 'tokyo', x: 26, y: 20, rot: -16 },
-      { id: 'st2', kind: 'sakura', x: 82, y: 58, rot: 8 },
-      { id: 'st3', kind: 'cat', x: 28, y: 78, rot: 0 },
+      { id: 'st1', kind: 'packit', art: { t: 'text', text: 'packed & ready', tone: 'cream' }, from: 'b-1', x: 34, y: 22, rot: -8 },
+      { id: 'st2', kind: 'packit', art: { t: 'ticket', from: 'ICN', to: 'NRT' }, from: 'b-5', x: 66, y: 64, rot: 6 },
     ],
   },
   {
@@ -380,8 +380,10 @@ export const SEED_TRIPS: Trip[] = [
     suitcase: { model: 'ribbed', color: '#F2B5CA' },
     sample: true,
     stickers: [
-      { id: 'st4', kind: 'osaka', x: 30, y: 30, rot: -6 },
-      { id: 'st5', kind: 'sakura', x: 66, y: 64, rot: 10 },
+      { id: 'st4', kind: 'packit', art: { t: 'text', text: '食い倒れ', tone: 'cream' }, from: 't2-t1', x: 30, y: 24, rot: -6 },
+      { id: 'st5', kind: 'packit', src: sCups, from: 't2-cups', x: 64, y: 44, rot: 8 },
+      { id: 'st6', kind: 'packit', art: { t: 'price', text: '¥580' }, from: 't2-price', x: 32, y: 66, rot: -10 },
+      { id: 'st7', kind: 'packit', art: { t: 'label', text: 'OSAKA' }, from: 't2-label', x: 70, y: 80, rot: 4 },
     ],
   },
 ]

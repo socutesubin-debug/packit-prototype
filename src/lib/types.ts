@@ -41,9 +41,22 @@ export interface Product {
 }
 
 export type SuitcaseModel = 'ribbed' | 'classic' | 'soft'
+export type ArtSticker =
+  | { t: 'text'; text: string; tone: 'cream' | 'black' | 'sage' | 'red' }
+  | { t: 'price'; text: string }
+  | { t: 'label'; text: string }
+  | { t: 'ticket'; from: string; to: string }
 export interface PlacedSticker {
   id: string
   kind: StickerKind
+  /** 사진으로 만든 스티커(누끼 이미지). 있으면 kind 대신 이 이미지를 보여 줘요 */
+  src?: string
+  /** 코드로 그리는 에폭시·라벨·가격표·티켓 스티커 */
+  art?: ArtSticker
+  /** 어느 팩의 어느 칸에서 떼어 왔는지 (대지에 칼선을 남기려고) */
+  from?: string
+  /** 3D 캐리어 위 위치: [x, y, z, 법선 x, y, z] (캐리어 그룹 기준) */
+  p3?: number[]
   x: number
   y: number
   rot: number
