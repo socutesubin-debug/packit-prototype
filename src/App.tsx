@@ -19,6 +19,7 @@ import { FindDetail2, Magazine2, Profile2, Write2 } from '@/v2/Magazine2'
 import { Map2, Store2 } from '@/v2/Map2'
 import { Carry2, CarryDetail2 } from '@/v2/Carry2'
 import { BottomNav2 } from '@/v2/ui'
+import { StickerBin2 } from '@/v2/StickerBin'
 import { CelebrationLayer } from '@/v2/celebrate'
 import { Benefits2, Collection2, Plan2, Series2, Story2, TravelerSeries2 } from '@/v2/Editorial2'
 
@@ -34,7 +35,9 @@ function OverlayView({ o, depth }: { o: Overlay; depth: number }) {
     case 'ask':
       return <AskCard id={o.id} />
     case 'carry':
-      return <CarryDetail2 tripId={o.tripId} z={z} />
+      return <CarryDetail2 tripId={o.tripId} packId={o.packId} z={z} />
+    case 'stickers':
+      return <StickerBin2 z={z} />
     case 'create':
       return <CreateTrip first={o.first} />
     case 'save':

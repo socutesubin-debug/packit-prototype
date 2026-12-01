@@ -206,12 +206,19 @@ export function PackBag({ pack, w, sealed = true, className, style }: { pack: Pa
       {/* 비닐 몸통 */}
       <span className="absolute inset-x-0 bottom-0 overflow-hidden rounded-b-[4px]" style={{ top: head - 2, background: 'linear-gradient(160deg,rgba(255,255,255,0.92) 0%,rgba(244,244,246,0.86) 100%)', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.08)' }}>
         <span className="absolute inset-0 grid grid-cols-3 content-start gap-[6%] p-[10%]">
-          {pack.items
-            .filter((it) => it.src || !it.art)
+          {/* 사진 스티커를 먼저 보여 주고, 글자·라벨만 있는 팩(Packit 기본 팩)은 줄여서 보여 줘요 */}
+          {[...pack.items]
+            .sort((a, b) => Number(!!b.src) - Number(!!a.src))
             .slice(0, 6)
             .map((it, i) => (
-              <span key={it.id} className="grid aspect-square place-items-center" style={{ rotate: `${(i % 2 ? 1 : -1) * (4 + (i % 3) * 3)}deg` }}>
-                <StickerFace s={it} className="max-h-full w-full" />
+              <span key={it.id} className="relative grid aspect-square place-items-center" style={{ rotate: `${(i % 2 ? 1 : -1) * (4 + (i % 3) * 3)}deg` }}>
+                {it.art ? (
+                  <span className="absolute top-1/2 left-1/2 grid w-[96px] place-items-center" style={{ transform: `translate(-50%,-50%) scale(${(w * 0.26) / 96})` }}>
+                    <StickerFace s={it} />
+                  </span>
+                ) : (
+                  <StickerFace s={it} className="max-h-full w-full" />
+                )}
               </span>
             ))}
         </span>

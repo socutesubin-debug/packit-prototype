@@ -124,7 +124,7 @@ const Suitcase3D = lazy(() => import('./Suitcase3D').then((m) => ({ default: m.S
 /* ───────── 캐리어 꾸미기 (겉면 · 내부) ───────── */
 const SHEET_STICKERS: StickerKind[] = ['tokyo', 'tower', 'osaka', 'fuji', 'onigiri', 'sakura', 'packit', 'ticket', 'cat']
 
-export function CarryDetail2({ tripId, z }: { tripId: string; z: number }) {
+export function CarryDetail2({ tripId, packId, z }: { tripId: string; packId?: string; z: number }) {
   const { trips, close, notify } = useApp()
   const t = trips.find((x) => x.id === tripId)
   const [side, setSide] = useState<'out' | 'in'>('out')
@@ -157,7 +157,7 @@ export function CarryDetail2({ tripId, z }: { tripId: string; z: number }) {
             onChange={setSide}
           />
         </div>
-        {side === 'out' ? <Outside tripId={t.id} /> : <Inside tripId={t.id} />}
+        {side === 'out' ? <Outside tripId={t.id} packId={packId} /> : <Inside tripId={t.id} />}
       </div>
     </motion.div>
   )
@@ -166,10 +166,12 @@ export function CarryDetail2({ tripId, z }: { tripId: string; z: number }) {
 /** 스티커가 들릴 때(Peel Elevation): 1.08배 · 4도 기울기 · 아래로 깊게 퍼지는 그림자 */
 const PEEL = { scale: 1.08, rotate: 4, filter: 'drop-shadow(0 6px 6px rgba(0,0,0,0.08)) drop-shadow(0 18px 24px rgba(0,0,0,0.08))' }
 
-function Outside({ tripId }: { tripId: string }) {
+function Outside({ tripId, packId }: { tripId: string; packId?: string }) {
   const { trips, products, updateTrip } = useApp()
   const t = trips.find((x) => x.id === tripId)!
-  const mine = packsOf(trips, products).find((p) => p.id === t.id)!
+  /* 보관함에서 다른 팩의 스티커를 붙이러 왔으면 그 팩을 열어 둬요 */
+  const all = packsOf(trips, products)
+  const mine = all.find((p) => p.id === (packId ?? t.id)) ?? all.find((p) => p.id === t.id)!
   const suit = useRef<Suitcase3DHandle>(null)
   const [tex, setTex] = useState<Map<string, HTMLCanvasElement>>(new Map())
   const place = (it: PackSticker, h: { p3?: number[]; x: number; y: number }) => updateTrip(t.id, { stickers: [...t.stickers, { id: uid(), kind: it.kind, src: it.src, art: it.art, from: it.id, p3: h.p3, x: h.x, y: h.y, rot: Math.round(Math.random() * 16 - 8) }] })
@@ -198,7 +200,7 @@ function Outside({ tripId }: { tripId: string }) {
         </Suspense>
       </div>
       <StickerTextures faces={[...t.stickers, ...mine.items]} onReady={setTex} />
-      <PackDrawer pack={mine} used={used} dropAt={dropAt} onTapPlace={(it) => place(it, { x: 50, y: 46 })} />
+      <PackDrawer pack={mine} startHalf={!!packId} used={used} dropAt={dropAt} onTapPlace={(it) => place(it, { x: 50, y: 46 })} />
     </>
   )
 }
@@ -222,8 +224,8 @@ const PACK_SPOTS = [
 ]
 type Ghost = { it: PackSticker; x: number; y: number; ox: number; oy: number; w: number; h: number; rot: number; back?: boolean; home: { x: number; y: number } }
 
-function PackDrawer({ pack, used, dropAt, onTapPlace }: { pack: Pack; used: Set<string>; dropAt: (cx: number, cy: number, it: PackSticker) => boolean; onTapPlace: (it: PackSticker) => void }) {
-  const [state, setState] = useState<SheetState>('peek')
+function PackDrawer({ pack, startHalf, used, dropAt, onTapPlace }: { pack: Pack; startHalf?: boolean; used: Set<string>; dropAt: (cx: number, cy: number, it: PackSticker) => boolean; onTapPlace: (it: PackSticker) => void }) {
+  const [state, setState] = useState<SheetState>(startHalf ? 'half' : 'peek')
   const [ghost, setGhost] = useState<Ghost | null>(null)
   const layer = useRef<HTMLDivElement>(null)
   const drag = useDragControls()

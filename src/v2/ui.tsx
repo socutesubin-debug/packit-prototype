@@ -171,7 +171,7 @@ export function BottomNav2() {
         <div className="pointer-events-auto flex flex-col items-end gap-2">
           {/* 강조는 한 화면에 하나 (§10.2): 매거진 탭도 + 버튼만 두고 말풍선은 두지 않는다 */}
           {!fab ? (
-            <BinButton onClick={() => notify('스티커 보관함 화면은 다음 단계에서 만들어요')} />
+            <BinButton onClick={() => open({ type: 'stickers' })} />
           ) : (
             <button aria-label={fab.label} onClick={fab.act} className="grid size-[52px] place-items-center rounded-full text-white transition active:scale-95" style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
               {fab.icon}

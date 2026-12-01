@@ -9,7 +9,8 @@ export type Overlay =
   | { type: 'ask'; id: string }
   | { type: 'reviews'; id: string }
   | { type: 'store'; id: string }
-  | { type: 'carry'; tripId: string }
+  | { type: 'carry'; tripId: string; packId?: string }
+  | { type: 'stickers' }
   | { type: 'create'; first?: boolean }
   | { type: 'save' }
   | { type: 'analyze'; mode: 'shots' | 'link' | 'manual'; images: string[] }
