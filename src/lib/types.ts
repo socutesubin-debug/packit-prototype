@@ -41,11 +41,7 @@ export interface Product {
 }
 
 export type SuitcaseModel = 'ribbed' | 'classic' | 'soft'
-export type ArtSticker =
-  | { t: 'text'; text: string; tone: 'cream' | 'black' | 'sage' | 'red' }
-  | { t: 'price'; text: string }
-  | { t: 'label'; text: string }
-  | { t: 'ticket'; from: string; to: string }
+export type ArtSticker = { t: 'text'; text: string; tone: 'cream' | 'black' | 'sage' | 'red' } | { t: 'price'; text: string } | { t: 'label'; text: string } | { t: 'ticket'; from: string; to: string }
 export interface PlacedSticker {
   id: string
   kind: StickerKind
@@ -72,6 +68,8 @@ export interface Trip {
   budget: number
   suitcase: { model: SuitcaseModel; color: string }
   stickers: PlacedSticker[]
+  /** 사진으로 만든 스티커(이 여행 팩에 들어가요) */
+  made?: { id: string; src: string }[]
   sample?: boolean
 }
 

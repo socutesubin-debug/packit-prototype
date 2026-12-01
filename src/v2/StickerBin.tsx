@@ -1,15 +1,21 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronRight, Plus, X } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
+import { makeSticker } from '@/lib/photoSticker'
+import type { Trip } from '@/lib/types'
 import { useApp } from '@/lib/store'
-import { cn, shortRange } from '@/lib/utils'
+import { cn, shortRange, uid } from '@/lib/utils'
 import { BackButton, BIN_MOVE, C, MOTION } from './ui'
 import { packsOf, PackBag, StickerFace, type Pack, type PackSticker } from './StickerPack'
 
 /** 스티커 보관함 (12/1 2차): 바구니 없이 연한 배경 위에 팩이 2열로 진열되고, 팩 아래에 여행 이름이 붙어요.
  *  열 때는 아이콘 트레이에 겹쳐 있던 팩이 같은 layoutId로 이 자리까지 이어서 커지고, 닫으면 트레이로 돌아가요. */
 export function StickerBin2({ z }: { z: number }) {
-  const { trips, products, close, open, notify } = useApp()
+  const { trips, products, close, open, notify, updateTrip } = useApp()
+  const maker = usePhotoStickers((tripId, src) => {
+    const t = trips.find((x) => x.id === tripId)
+    if (t) updateTrip(t.id, { made: [{ id: uid(), src }, ...(t.made ?? [])] })
+  })
   const packs = packsOf(trips, products)
   const total = packs.reduce((n, p) => n + p.items.length, 0)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -45,7 +51,7 @@ export function StickerBin2({ z }: { z: number }) {
         <div className="relative mt-6 px-5">
           <motion.ul className="grid grid-cols-2" style={{ columnGap: gap, rowGap: 24 }} animate={{ opacity: opened ? 0.24 : 1 }} transition={MOTION.standard}>
             {packs.map((p, i) => (
-              <li key={p.id} className="flex flex-col items-center">
+              <li key={p.id} data-pack={p.id} className="flex flex-col items-center">
                 {/* 앞의 세 팩은 아이콘 트레이에서 날아오고, 나머지는 살짝 올라오며 나타나요 */}
                 <motion.div layoutId={i < 3 ? `binpack-${p.id}` : undefined} layoutCrossfade={false} transition={BIN_MOVE} initial={i < 3 ? undefined : { y: 24, opacity: 0 }} animate={i < 3 ? undefined : { y: 0, opacity: 1 }} style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.08))' }}>
                   <motion.button layoutId={`bag-${p.id}`} aria-label={`${p.title} 팩 열기`} onClick={() => setOpenId(p.id)} whileTap={{ scale: 0.96 }} className="block">
@@ -65,10 +71,10 @@ export function StickerBin2({ z }: { z: number }) {
 
         {/* + : 사진으로 스티커 만들기 입구 (다음 작업) — 보관함을 닫을 때 같이 사라져요(propagate) */}
         <AnimatePresence propagate>
-          {!pick && !opened && (
+          {!pick && !opened && !maker.busy && (
             <motion.button
               aria-label="사진으로 스티커 만들기"
-              onClick={() => notify('사진으로 스티커 만들기는 다음 단계에서 만들어요')}
+              onClick={maker.pick}
               className="fixed right-[max(20px,calc(50vw-220px))] bottom-[calc(34px+env(safe-area-inset-bottom))] z-10 grid size-14 place-items-center rounded-full text-white"
               style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
               initial={{ scale: 0.8, opacity: 0 }}
@@ -81,6 +87,8 @@ export function StickerBin2({ z }: { z: number }) {
             </motion.button>
           )}
         </AnimatePresence>
+
+        {maker.ui}
 
         {/* 고른 스티커를 붙이러 가기 */}
         <AnimatePresence>
@@ -162,6 +170,157 @@ function ChooseCarrier({ onClose, onPick }: { onClose: () => void; onPick: (trip
       <button aria-label="닫기" className="absolute inset-0 bg-black/20" onClick={onClose} />
       <motion.div className="absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[24px] bg-white px-5 pt-6 pb-[calc(24px+env(safe-area-inset-bottom))]" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={MOTION.page}>
         <p className="t-title font-semibold">어느 캐리어에 붙일까요?</p>
+        <ul className="mt-4">
+          {list.map((t) => (
+            <li key={t.id}>
+              <button onClick={() => onPick(t.id)} className="flex h-16 w-full items-center gap-4 text-left">
+                <span className="size-10 shrink-0 rounded-[10px]" style={{ background: t.suitcase.color, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)' }} />
+                <span className="min-w-0 flex-1">
+                  <span className="t-body-m block truncate font-semibold">{t.name}</span>
+                  <span className="t-cap tabular" style={{ color: C.ter }}>
+                    {shortRange(t.start, t.end)}
+                  </span>
+                </span>
+                <ChevronRight className="size-5" style={{ color: C.ter }} strokeWidth={1.6} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+/* ── 사진으로 스티커 만들기 ─────────────────────────────── */
+type Job = { id: string; file: File; url: string }
+type Fly = { id: string; src: string; tripId: string; to: { x: number; y: number } }
+
+/** 사진 찍은 날짜가 여행 기간 안에 있는 여행 */
+const tripOf = (trips: Trip[], date: string | null) => (date ? (trips.find((t) => t.start <= date && date <= t.end) ?? null) : null)
+
+/** + → 사진 여러 장 고르기 → 한 장씩 누끼·흰 테두리 → 날짜가 맞는 여행 팩으로 날아가 들어가요.
+ *  맞는 여행이 없는 스티커만 다 끝난 뒤 '어느 여행 팩에 넣을까요?'를 물어요. */
+function usePhotoStickers(add: (tripId: string, src: string) => void): { pick: () => void; busy: boolean; ui: ReactNode } {
+  const { trips, notify } = useApp()
+  const input = useRef<HTMLInputElement>(null)
+  const [jobs, setJobs] = useState<Job[]>([])
+  const [done, setDone] = useState(0)
+  const [load, setLoad] = useState<number | null>(null)
+  const [flies, setFlies] = useState<Fly[]>([])
+  const [ask, setAsk] = useState<string[]>([])
+  const busy = jobs.length > 0
+  const flyTo = (src: string, tripId: string) => {
+    const el = document.querySelector(`[data-pack="${tripId}"]`)
+    const r = el?.getBoundingClientRect()
+    const to = r ? { x: r.left + r.width / 2, y: r.top + r.height * 0.4 } : { x: innerWidth / 2, y: 200 }
+    setFlies((f) => [...f, { id: uid(), src, tripId, to }])
+  }
+  const run = async (files: File[]) => {
+    const list = files.map((file) => ({ id: uid(), file, url: URL.createObjectURL(file) }))
+    setJobs(list)
+    setDone(0)
+    const left: string[] = []
+    for (const [i, j] of list.entries()) {
+      try {
+        const m = await makeSticker(j.file, (p) => setLoad(p < 1 ? p : null))
+        setLoad(null)
+        const t = tripOf(trips, m.date)
+        if (t) flyTo(m.src, t.id)
+        else left.push(m.src)
+      } catch {
+        setLoad(null)
+        notify('사진에서 물건을 찾지 못했어요')
+      }
+      setDone(i + 1)
+    }
+    list.forEach((j) => URL.revokeObjectURL(j.url))
+    setJobs([])
+    setAsk(left)
+  }
+  const cur = jobs[Math.min(done, jobs.length - 1)]
+  const ui = (
+    <>
+      <input ref={input} type="file" accept="image/*" multiple hidden onChange={(e) => (e.target.files?.length && run([...e.target.files]), (e.target.value = ''))} />
+
+      {/* 만드는 중 */}
+      <AnimatePresence propagate>
+        {busy && cur && (
+          <motion.div className="fixed inset-x-0 bottom-0 z-10 mx-auto max-w-[480px] px-5 pb-[calc(24px+env(safe-area-inset-bottom))]" initial={{ y: 96, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 96, opacity: 0 }} transition={MOTION.enter}>
+            <div className="flex items-center gap-4 rounded-[20px] bg-white p-4" style={{ boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
+              <span className="relative size-12 shrink-0 overflow-hidden rounded-[12px]" style={{ background: C.bg }}>
+                <img src={cur.url} alt="" className="size-full object-cover" />
+                <motion.span className="absolute inset-0" style={{ background: 'linear-gradient(100deg,transparent 30%,rgba(255,255,255,0.7) 50%,transparent 70%)' }} animate={{ x: ['-100%', '100%'] }} transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="t-body-m block font-semibold tabular">
+                  스티커 만드는 중 {Math.min(done + 1, jobs.length)}/{jobs.length}
+                </span>
+                <span className="t-cap block tabular" style={{ color: C.ter }}>
+                  {load !== null ? `처음 한 번만 준비해요 ${Math.round(load * 100)}%` : '사진에서 물건만 오려 내고 있어요'}
+                </span>
+                <span className="mt-2 block h-1 overflow-hidden rounded-full" style={{ background: C.line }}>
+                  <motion.span className="block h-full rounded-full" style={{ background: C.ink }} animate={{ width: `${(((load ?? 0) * 0.3 + done) / jobs.length) * 100}%` }} transition={MOTION.standard} />
+                </span>
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 완성된 스티커가 가운데 나타났다가 그 여행 팩으로 날아가요 */}
+      {flies.map((f) => (
+        <motion.img
+          key={f.id}
+          src={f.src}
+          alt=""
+          className="pointer-events-none fixed top-0 left-0 z-30 w-[160px]"
+          style={{ x: '-50%', y: '-50%', filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.08))' }}
+          initial={{ left: innerWidth / 2, top: innerHeight * 0.42, scale: 0.6, opacity: 0, rotate: -6 }}
+          animate={{ left: [innerWidth / 2, innerWidth / 2, f.to.x], top: [innerHeight * 0.42, innerHeight * 0.42, f.to.y], scale: [0.6, 1, 0.24], opacity: [0, 1, 0.9], rotate: [-6, 4, 0] }}
+          transition={{ duration: 1.2, times: [0, 0.4, 1], ease: [0.22, 1, 0.36, 1] }}
+          onAnimationComplete={() => {
+            add(f.tripId, f.src)
+            setFlies((x) => x.filter((y) => y.id !== f.id))
+          }}
+        />
+      ))}
+
+      {/* 날짜가 맞는 여행이 없을 때만 물어요 */}
+      <AnimatePresence>
+        {ask.length > 0 && !busy && (
+          <AskPack
+            key={ask[0]}
+            src={ask[0]}
+            onPick={(tripId) => {
+              flyTo(ask[0], tripId)
+              setAsk((a) => a.slice(1))
+            }}
+            onSkip={() => setAsk((a) => a.slice(1))}
+          />
+        )}
+      </AnimatePresence>
+    </>
+  )
+  return { pick: () => input.current?.click(), busy, ui }
+}
+
+/** 어느 여행 팩에 넣을지 고르는 바텀시트 (사진 날짜가 어느 여행에도 안 맞을 때) */
+function AskPack({ src, onPick, onSkip }: { src: string; onPick: (tripId: string) => void; onSkip: () => void }) {
+  const { trips } = useApp()
+  const list = [...trips].sort((a, b) => b.start.localeCompare(a.start))
+  return (
+    <motion.div className="fixed inset-0 z-20" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.standard}>
+      <button aria-label="넣지 않기" className="absolute inset-0 bg-black/20" onClick={onSkip} />
+      <motion.div className="absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[24px] bg-white px-5 pt-6 pb-[calc(24px+env(safe-area-inset-bottom))]" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={MOTION.page}>
+        <div className="flex items-center gap-4">
+          <img src={src} alt="만든 스티커" className="size-16 object-contain" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.08))' }} />
+          <span>
+            <span className="t-title block font-semibold">어느 여행 팩에 넣을까요?</span>
+            <span className="t-cap block" style={{ color: C.ter }}>
+              사진 날짜와 맞는 여행이 없어요
+            </span>
+          </span>
+        </div>
         <ul className="mt-4">
           {list.map((t) => (
             <li key={t.id}>

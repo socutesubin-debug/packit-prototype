@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 누끼 모델 파일 (scripts/fetch-bgdata.mjs 로 받기)
+public/bgdata/

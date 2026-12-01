@@ -23,6 +23,7 @@ const ar = (id: string, art: ArtSticker): PackSticker => ({ id, kind: 'packit', 
 function tripItems(t: Trip): PackSticker[] {
   const en = CITY_EN[t.city] ?? t.city
   return [
+    ...(t.made ?? []).map((m) => ph(m.id, m.src)),
     ph(`${t.id}-kiriko`, sKiriko),
     ar(`${t.id}-t1`, { t: 'text', text: t.city === '오사카' ? '食い倒れ' : 'また来るね :)', tone: 'cream' }),
     ph(`${t.id}-bowl`, sBowl),
