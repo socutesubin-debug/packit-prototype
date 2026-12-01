@@ -196,6 +196,33 @@ export function SecurityBin({ w, h, children, className }: { w: number; h: numbe
   )
 }
 
+/** 정사각 매트 회색 트레이 (위에서 내려다본 모습): 두꺼운 테두리 → 안쪽 벽 그림자 → 바닥 홈 */
+export function SquareTray({ size, children, over, className }: { size: number; children?: React.ReactNode; /** 바닥에 놓이지만 잘리지 않아야 하는 것(날아가는 팩) */ over?: React.ReactNode; className?: string }) {
+  const r = Math.round((size * 0.2) / 2) * 2
+  const rim = Math.max(6, Math.round((size * 0.1) / 2) * 2)
+  return (
+    <span className={'relative block ' + (className ?? '')} style={{ width: size, height: size }}>
+      {/* 테두리 윗면: 매트 회색, 위쪽이 살짝 밝게 */}
+      <span className="absolute inset-0" style={{ borderRadius: r, background: 'linear-gradient(170deg,#A9ACB0 0%,#93979B 100%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(0,0,0,0.12)' }} />
+      {/* 안쪽 벽 + 바닥: 벽이 바닥에 드리우는 은은한 그림자 */}
+      <span
+        className="absolute overflow-hidden"
+        style={{
+          inset: rim,
+          borderRadius: r - rim / 2,
+          background: '#B7BABD',
+          boxShadow: `inset 0 ${rim * 0.6}px ${rim}px rgba(60,64,70,0.32), inset 0 -${rim * 0.3}px ${rim * 0.6}px rgba(255,255,255,0.22), inset ${rim * 0.3}px 0 ${rim * 0.8}px rgba(60,64,70,0.14), inset -${rim * 0.3}px 0 ${rim * 0.8}px rgba(60,64,70,0.14)`,
+        }}
+      >
+        {/* 바닥 홈 */}
+        <span className="absolute inset-[10%] opacity-60" style={{ borderRadius: 4, background: 'repeating-linear-gradient(90deg, transparent 0 14%, rgba(0,0,0,0.07) 14% 15%, transparent 15% 16.6%)' }} />
+        {children}
+      </span>
+      {over}
+    </span>
+  )
+}
+
 /** 흰 헤더 + 투명 비닐 스티커 팩 */
 export function PackBag({ pack, w, sealed = true, className, style }: { pack: Pack; w: number; sealed?: boolean; className?: string; style?: React.CSSProperties }) {
   const h = Math.round((w * 1.32) / 2) * 2
@@ -229,9 +256,14 @@ export function PackBag({ pack, w, sealed = true, className, style }: { pack: Pa
       {/* 흰 헤더 카드 */}
       <span className="absolute inset-x-0 top-0 flex flex-col justify-between bg-white px-[8%] py-[6%]" style={{ height: head, borderRadius: 4, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06)' }}>
         <span className="absolute top-[14%] left-1/2 h-[14%] w-[22%] -translate-x-1/2 rounded-full" style={{ background: '#EDEDEF', boxShadow: 'inset 0 1px 1px rgba(0,0,0,0.12)' }} />
-        <span className="mt-auto truncate leading-none font-bold tracking-tight" style={{ fontSize: small ? 10 : Math.round(w / 9 / 2) * 2, color: '#111' }}>
-          {pack.title}
-        </span>
+        {w < 60 ? (
+          /* 아이콘 크기에서는 글자 대신 작은 바코드만 (글자가 잘려 보이지 않게) */
+          <span className="mt-auto ml-auto h-[30%] w-[40%]" style={{ background: 'repeating-linear-gradient(90deg,#222 0 1px,transparent 1px 2px,#222 2px 2.6px,transparent 2.6px 4px)' }} />
+        ) : (
+          <span className="mt-auto truncate leading-none font-bold tracking-tight" style={{ fontSize: small ? 10 : Math.round(w / 9 / 2) * 2, color: '#111' }}>
+            {pack.title}
+          </span>
+        )}
         {!small && (
           <span className="mt-1 truncate leading-none" style={{ fontSize: 10, color: '#737370' }}>
             {pack.items.length} stickers

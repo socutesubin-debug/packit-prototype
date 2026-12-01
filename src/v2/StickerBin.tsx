@@ -1,14 +1,15 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronRight, X } from 'lucide-react'
+import { ChevronRight, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useApp } from '@/lib/store'
 import { cn, shortRange } from '@/lib/utils'
-import { BackButton, C, MOTION } from './ui'
-import { packsOf, PackBag, SecurityBin, StickerFace, type Pack, type PackSticker } from './StickerPack'
+import { BackButton, BIN_MOVE, C, MOTION } from './ui'
+import { packsOf, PackBag, StickerFace, type Pack, type PackSticker } from './StickerPack'
 
-/** 스티커 보관함: 공항 검색대 바구니 안에 여행마다 한 팩 + Packit 기본 팩이 2열로 놓여요 (12/1 확정 — 여행이 쌓여도 찾기 쉽게) */
+/** 스티커 보관함 (12/1 2차): 바구니 없이 연한 배경 위에 팩이 2열로 진열되고, 팩 아래에 여행 이름이 붙어요.
+ *  열 때는 아이콘 트레이에 겹쳐 있던 팩이 같은 layoutId로 이 자리까지 이어서 커지고, 닫으면 트레이로 돌아가요. */
 export function StickerBin2({ z }: { z: number }) {
-  const { trips, products, close, open } = useApp()
+  const { trips, products, close, open, notify } = useApp()
   const packs = packsOf(trips, products)
   const total = packs.reduce((n, p) => n + p.items.length, 0)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -20,17 +21,15 @@ export function StickerBin2({ z }: { z: number }) {
     setOpenId(null)
     setPick(null)
   }
-  /* 2열 격자 크기 */
-  const rim = 22
+  /* 2열 진열 크기 */
   const gap = 16
-  const bagW = Math.floor((W - rim * 2 - gap * 3) / 2 / 2) * 2
-  const bagH = Math.round((bagW * 1.32) / 2) * 2
-  const rows = Math.ceil(packs.length / 2)
-  const binH = rows * bagH + (rows + 1) * gap + rim * 2
+  const bagW = Math.floor((W - gap) / 2 / 2) * 2
   return (
-    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
+    <div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z }}>
+      {/* 배경만 서서히 — 팩은 아이콘 자리에서 이어서 움직여요 */}
+      <motion.div className="fixed inset-0" style={{ background: C.bg }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.standard} />
       <div className="relative mx-auto min-h-dvh w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[120px]">
-        <header className="flex h-[60px] items-center justify-between px-5 pt-2">
+        <motion.header className="flex h-[60px] items-center justify-between px-5 pt-2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.standard}>
           <BackButton onClick={close} />
           <div className="text-center">
             <p className="t-title" style={{ fontWeight: 600 }}>
@@ -41,34 +40,47 @@ export function StickerBin2({ z }: { z: number }) {
             </p>
           </div>
           <span className="size-10" />
-        </header>
+        </motion.header>
 
         <div className="relative mt-6 px-5">
-          <motion.div animate={{ opacity: opened ? 0.24 : 1 }} transition={MOTION.standard}>
-            <SecurityBin w={W} h={binH}>
-              <span className="absolute inset-0 grid grid-cols-2 content-start justify-items-center" style={{ padding: gap, gap }}>
-                {packs.map((p, i) => (
-                  <motion.button
-                    key={p.id}
-                    layoutId={`bag-${p.id}`}
-                    aria-label={`${p.title} 팩 열기`}
-                    onClick={() => setOpenId(p.id)}
-                    style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.08))' }}
-                    initial={{ y: 24, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ ...MOTION.enter, delay: 0.1 + i * 0.06 }}
-                    whileTap={{ scale: 0.96 }}
-                  >
+          <motion.ul className="grid grid-cols-2" style={{ columnGap: gap, rowGap: 24 }} animate={{ opacity: opened ? 0.24 : 1 }} transition={MOTION.standard}>
+            {packs.map((p, i) => (
+              <li key={p.id} className="flex flex-col items-center">
+                {/* 앞의 세 팩은 아이콘 트레이에서 날아오고, 나머지는 살짝 올라오며 나타나요 */}
+                <motion.div layoutId={i < 3 ? `binpack-${p.id}` : undefined} layoutCrossfade={false} transition={BIN_MOVE} initial={i < 3 ? undefined : { y: 24, opacity: 0 }} animate={i < 3 ? undefined : { y: 0, opacity: 1 }} style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.08))' }}>
+                  <motion.button layoutId={`bag-${p.id}`} aria-label={`${p.title} 팩 열기`} onClick={() => setOpenId(p.id)} whileTap={{ scale: 0.96 }} className="block">
                     <PackBag pack={p} w={bagW} />
                   </motion.button>
-                ))}
-              </span>
-            </SecurityBin>
-          </motion.div>
+                </motion.div>
+                <motion.span className="t-label mt-3 w-full truncate text-center" style={{ color: C.sub }} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.3 } }} exit={{ opacity: 0 }}>
+                  {p.sub}
+                </motion.span>
+              </li>
+            ))}
+          </motion.ul>
 
           {/* 누른 팩이 그 자리에서 펼쳐져요 */}
           <AnimatePresence>{opened && <OpenPack key={opened.id} pack={opened} pick={pick} onPick={(s) => setPick((x) => (x?.id === s.id ? null : s))} onClose={shut} />}</AnimatePresence>
         </div>
+
+        {/* + : 사진으로 스티커 만들기 입구 (다음 작업) — 보관함을 닫을 때 같이 사라져요(propagate) */}
+        <AnimatePresence propagate>
+          {!pick && !opened && (
+            <motion.button
+              aria-label="사진으로 스티커 만들기"
+              onClick={() => notify('사진으로 스티커 만들기는 다음 단계에서 만들어요')}
+              className="fixed right-[max(20px,calc(50vw-220px))] bottom-[calc(34px+env(safe-area-inset-bottom))] z-10 grid size-14 place-items-center rounded-full text-white"
+              style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.8, opacity: 0 }}
+              transition={MOTION.standard}
+              whileTap={{ scale: 0.94 }}
+            >
+              <Plus className="size-6" strokeWidth={1.6} />
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         {/* 고른 스티커를 붙이러 가기 */}
         <AnimatePresence>
@@ -93,7 +105,7 @@ export function StickerBin2({ z }: { z: number }) {
           )}
         </AnimatePresence>
       </div>
-    </motion.div>
+    </div>
   )
 }
 
