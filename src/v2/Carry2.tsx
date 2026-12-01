@@ -1,12 +1,11 @@
 import { AnimatePresence, motion, useDragControls } from 'motion/react'
 import { ArrowDownUp, Camera, List, X } from 'lucide-react'
-import { lazy, Suspense, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Sticker } from '@/components/art/Stickers'
 import { SUITCASE_COLORS } from '@/lib/data'
 import { useApp } from '@/lib/store'
-import type { Product, Review, StickerKind } from '@/lib/types'
+import type { Product, Review, StickerKind, Trip } from '@/lib/types'
 import { cn, shortRange, uid } from '@/lib/utils'
-import { TintedCarrier } from '@/screens/CreateTrip'
 import { MOOD, MoodIcon } from './Product2'
 import type { Suitcase3DHandle } from './Suitcase3D'
 import { packsOf, PackBag, SecurityBin, StickerFace, StickerTextures, faceKey, TactileSticker, type Pack, type PackSticker } from './StickerPack'
@@ -19,6 +18,7 @@ export function Carry2() {
   const { trips, products, open } = useApp()
   // 위아래 전환 아이콘 하나: 기본은 최신(출발일 늦은) 순, 누르면 오래된 순
   const [newest, setNewest] = useState(true)
+  const [shots, setShots] = useState<Record<string, string>>({})
   const list = [...trips].sort((a, b) => (newest ? b.start.localeCompare(a.start) : a.start.localeCompare(b.start)))
   return (
     <Screen>
@@ -44,19 +44,20 @@ export function Carry2() {
           const bought = products.filter((p) => p.tripId === t.id && p.purchased).length
           return (
             <li key={t.id}>
-              <button onClick={() => open({ type: 'carry', tripId: t.id })} className="flex h-[274px] w-full flex-col items-center rounded-xl bg-white px-2 pt-4 pb-4 text-center">
+              <button onClick={() => open({ type: 'carry', tripId: t.id })} className="flex h-[316px] w-full flex-col items-center rounded-xl bg-white px-2 pt-4 pb-4 text-center">
                 <span className="t-body-m w-full truncate font-semibold">{t.name}</span>
                 <span className="t-label mt-1 tabular" style={{ color: C.ter }}>
                   {shortRange(t.start, t.end)}
                 </span>
-                {/* 여행마다 직접 붙인 스티커가 그대로 보이는 캐리어 */}
-                <span className="relative mt-4 block h-[148px] w-[100px]">
-                  <TintedCarrier tint={tintOf(t.suitcase.color)} />
-                  {t.stickers.map((s) => (
-                    <span key={s.id} className="absolute w-[32px] -translate-x-1/2 -translate-y-1/2" style={{ left: `${s.x}%`, top: `${s.y}%`, rotate: `${s.rot}deg` }}>
-                      <StickerFace s={s} className="w-full" />
-                    </span>
-                  ))}
+                {/* 꾸미기 화면의 3D 캐리어를 같은 각도로 찍은 사진 (다가오는 여행은 스티커 없이) */}
+                <span className="relative mt-2 grid h-[216px] w-full place-items-center">
+                  <AnimatePresence initial={false}>
+                    {shots[t.id] ? (
+                      <motion.img key={shots[t.id]} src={shots[t.id]} alt={`${t.name} 캐리어`} className="absolute inset-0 size-full object-contain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.enter} />
+                    ) : (
+                      <motion.span key="ph" className="h-[184px] w-[112px] rounded-[18px]" style={{ background: C.bg }} exit={{ opacity: 0 }} />
+                    )}
+                  </AnimatePresence>
                 </span>
                 <span className="t-cap mt-auto" style={{ color: C.ter }}>
                   구매 {bought}개
@@ -66,7 +67,55 @@ export function Carry2() {
           )
         })}
       </ul>
+      <CarrierShots trips={trips} onShots={setShots} />
     </Screen>
+  )
+}
+
+/** 목록 카드 사진 만들기: 화면 밖의 3D 캐리어 하나로 여행마다 차례로 찍어요. 스티커가 바뀌면 그 여행만 다시 찍어요 */
+const isUpcoming = (t: Trip) => t.end >= new Date().toISOString().slice(0, 10)
+function CarrierShots({ trips, onShots }: { trips: Trip[]; onShots: (m: Record<string, string>) => void }) {
+  const cam = useRef<Suitcase3DHandle>(null)
+  const [tex, setTex] = useState<Map<string, HTMLCanvasElement>>(new Map())
+  const done = useRef<Record<string, string>>({})
+  const sigs = useRef<Record<string, string>>({})
+  const faces = trips.filter((t) => !isUpcoming(t)).flatMap((t) => t.stickers)
+  const key = trips.map((t) => t.id + t.suitcase.color + (isUpcoming(t) ? '' : JSON.stringify(t.stickers))).join('|') + tex.size
+  useEffect(() => {
+    let stop = false
+    const run = async () => {
+      for (let i = 0; i < 40 && !cam.current; i++) await new Promise((r) => setTimeout(r, 100))
+      let changed = false
+      for (const t of trips) {
+        if (stop || !cam.current) return
+        const st = isUpcoming(t) ? [] : t.stickers
+        if (st.some((s) => !tex.has(faceKey(s)))) continue // 스티커 그림이 준비되면 다시 찍어요
+        const sig = t.suitcase.color + JSON.stringify(st)
+        if (sigs.current[t.id] === sig) continue
+        const url = cam.current.shot(t.suitcase.color, st, tex)
+        if (url) {
+          done.current = { ...done.current, [t.id]: url }
+          sigs.current[t.id] = sig
+          changed = true
+        }
+        await new Promise((r) => setTimeout(r, 0))
+      }
+      if (changed && !stop) onShots(done.current)
+    }
+    run()
+    return () => {
+      stop = true
+    }
+  }, [key])
+  return (
+    <>
+      <StickerTextures faces={faces} onReady={setTex} />
+      <div aria-hidden className="pointer-events-none fixed top-0 -left-[3000px] h-[432px] w-[300px]">
+        <Suspense fallback={null}>
+          <Suitcase3D ref={cam} mode="shot" color="#ffffff" stickers={[]} textures={tex} faceKey={faceKey} className="size-full" />
+        </Suspense>
+      </div>
+    </>
   )
 }
 

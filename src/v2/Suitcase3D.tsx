@@ -21,15 +21,23 @@ const R = 0.046
 const STICKER_W = 0.1
 
 export type Hit = { p3: number[]; x: number; y: number }
-export type Suitcase3DHandle = { hit: (clientX: number, clientY: number) => Hit | null }
+export type Suitcase3DHandle = {
+  hit: (clientX: number, clientY: number) => Hit | null
+  /** 목록 카드용 사진: 지금 캐리어를 정면에서 찍어 PNG 주소로 돌려줘요 */
+  shot: (color: string, stickers: PlacedSticker[], textures: Map<string, HTMLCanvasElement>) => string | null
+}
+/** 여행 캐리어 색을 은색에 섞는 비율 (12/1 확정: 60% — 목록에서 여행끼리 구분되도록) */
+const TINT = 0.6
 type Props = {
   color: string
   stickers: PlacedSticker[]
   textures: Map<string, HTMLCanvasElement>
   faceKey: (s: Pick<PlacedSticker, 'kind' | 'src' | 'art'>) => string
-  onRemove: (id: string) => void
+  onRemove?: (id: string) => void
   /** 붙인 스티커를 끌어 옮겼을 때 */
-  onMoveSticker: (id: string, h: Hit) => void
+  onMoveSticker?: (id: string, h: Hit) => void
+  /** 'shot' = 화면에 그리지 않고 목록 카드용 사진만 찍는 용도(바닥 그림자 없음, 꽉 찬 구도) */
+  mode?: 'deco' | 'shot'
   className?: string
 }
 
@@ -127,12 +135,13 @@ function mixHex(a: string, b: string, t: number) {
   return new THREE.Color(a).lerp(new THREE.Color(b), t)
 }
 
-export const Suitcase3D = forwardRef<Suitcase3DHandle, Props>(function Suitcase3D({ color, stickers, textures, faceKey, onRemove, onMoveSticker, className }, ref) {
+export const Suitcase3D = forwardRef<Suitcase3DHandle, Props>(function Suitcase3D({ color, stickers, textures, faceKey, onRemove, onMoveSticker, mode = 'deco', className }, ref) {
   const host = useRef<HTMLDivElement>(null)
   const api = useRef<{
     hit: (cx: number, cy: number) => Hit | null
     setStickers: (s: PlacedSticker[], tex: Map<string, HTMLCanvasElement>) => void
     setColor: (c: string) => void
+    shot: (c: string, s: PlacedSticker[], tex: Map<string, HTMLCanvasElement>) => string | null
   } | null>(null)
   const removeRef = useRef(onRemove)
   removeRef.current = onRemove
@@ -141,7 +150,7 @@ export const Suitcase3D = forwardRef<Suitcase3DHandle, Props>(function Suitcase3
   const keyRef = useRef(faceKey)
   keyRef.current = faceKey
 
-  useImperativeHandle(ref, () => ({ hit: (cx, cy) => api.current?.hit(cx, cy) ?? null }), [])
+  useImperativeHandle(ref, () => ({ hit: (cx, cy) => api.current?.hit(cx, cy) ?? null, shot: (c, st, tex) => api.current?.shot(c, st, tex) ?? null }), [])
 
   useEffect(() => {
     const el = host.current
@@ -186,8 +195,14 @@ export const Suitcase3D = forwardRef<Suitcase3DHandle, Props>(function Suitcase3
     scene.add(keyL, fillL, rimL, new THREE.HemisphereLight('#ffffff', '#b8bcc2', 0.45))
 
     const camera = new THREE.PerspectiveCamera(35, 1, 0.3, 6)
-    camera.position.set(0, 0.16, 1.42)
-    camera.lookAt(0, 0.03, 0)
+    const shotMode = mode === 'shot'
+    if (shotMode) {
+      camera.position.set(0, 0.16, 1.22)
+      camera.lookAt(0, 0.035, 0)
+    } else {
+      camera.position.set(0, 0.16, 1.42)
+      camera.lookAt(0, 0.03, 0)
+    }
 
     /* ── 재질 ── */
     const alu = new THREE.MeshPhysicalMaterial({ color: '#e3e6ea', metalness: 0.9, roughness: 0.26, clearcoat: 0.2, clearcoatRoughness: 0.25 })
@@ -313,18 +328,18 @@ export const Suitcase3D = forwardRef<Suitcase3DHandle, Props>(function Suitcase3
     const soft = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.4), blob(0.12))
     soft.rotation.x = -Math.PI / 2
     soft.position.y = ground.position.y + 0.001
-    scene.add(soft)
+    if (!shotMode) scene.add(soft)
     for (const sx of [-1, 1])
       for (const sz of [-1, 1]) {
         const w = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.075), blob(0.3))
         w.rotation.x = -Math.PI / 2
         w.position.set(sx * (W / 2 - 0.04), ground.position.y + 0.002, sz * (D / 2 - 0.038))
-        scene.add(w)
+        if (!shotMode) scene.add(w)
       }
 
     /* ── 색: 알루미늄 은색에 여행 캐리어 색을 살짝 섞어요 ── */
     const setColor = (c: string) => {
-      const base = c && c.toLowerCase() !== '#ffffff' ? mixHex('#e3e6ea', c, 0.12) : new THREE.Color('#e3e6ea')
+      const base = c && c.toLowerCase() !== '#ffffff' ? mixHex('#e3e6ea', c, TINT) : new THREE.Color('#e3e6ea')
       alu.color.copy(base)
       ribAlu.color.copy(base)
     }
@@ -465,7 +480,7 @@ export const Suitcase3D = forwardRef<Suitcase3DHandle, Props>(function Suitcase3
       if (moving) {
         const m = moving
         moving = null
-        if (m.last) moveRef.current(m.id, m.last)
+        if (m.last) moveRef.current?.(m.id, m.last)
         else setStickers(m.list, m.tex)
       }
       dragging = false
@@ -479,11 +494,20 @@ export const Suitcase3D = forwardRef<Suitcase3DHandle, Props>(function Suitcase3
         decals.children.filter((d) => d.userData.id),
         false,
       )[0]
-      if (h) removeRef.current(h.object.userData.id)
+      if (h) removeRef.current?.(h.object.userData.id)
     }
     renderer.domElement.addEventListener('dblclick', onDbl)
 
-    api.current = { hit, setStickers, setColor }
+    /* 목록 카드용 사진 찍기 (꾸미기 화면과 같은 각도, 바닥 그림자 없이) */
+    const shot = (c: string, list: PlacedSticker[], tex: Map<string, HTMLCanvasElement>) => {
+      setColor(c)
+      setStickers(list, tex)
+      suitcaseGroup.rotation.y = -0.03
+      suitcaseGroup.position.y = 0.04
+      renderer.render(scene, camera)
+      return renderer.domElement.toDataURL('image/png')
+    }
+    api.current = { hit, setStickers, setColor, shot }
 
     /* ── 크기 맞추기 · 그리기 ── */
     const fit = () => {
@@ -507,7 +531,7 @@ export const Suitcase3D = forwardRef<Suitcase3DHandle, Props>(function Suitcase3
       renderer.render(scene, camera)
       raf = requestAnimationFrame(loop)
     }
-    loop()
+    if (!shotMode) loop()
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
