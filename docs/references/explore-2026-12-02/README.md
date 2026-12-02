@@ -322,3 +322,16 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ⑤ 비핸스 | 못 찾음 | — | 'loyalty points app profile', 'user profile mobile app ui' 모두 표지·다른 화면 |
 
 시도한 검색어: Mobbin profile points balance / Musinsa my page(빗나감) / Toss points · Dribbble profile rewards points mobile · 핀터레스트 profile page points rewards app ui · 21st reward points balance card chevron · Layro points balance rewards.
+
+## ④ 여행자 프로필 · 포스트 내역 (`profile-posts/`, 12/3)
+
+앞 섹션 프로필 화면을 목록 부분 기준으로 다시 묶었어요(링크는 위 표). 새로 찾은 것만 적어요.
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① 21st | Empty State | https://21st.dev/@wensity/components/empty-state | 빈 상태: 제목 + 설명 + 버튼 |
+| ① 21st | Empty State with Marquee | https://21st.dev/@shadcnui-blocks/components/empty-state-04 | 빈 상태 + 만들기 버튼 |
+| ① Layro | Empty | https://layro.dev/@preetsuthar17/empty | 아이콘 + 문구 + 버튼 |
+| ③ Mobbin | Phantom 비공개 프로필 | https://mobbin.com/screens/a8016457-2246-44cd-b2d7-9e122bc66882 | 비었을 때 가운데 안내 |
+
+목록 제목별: 제목 있음 = TradingView · TravelMate · 핀터레스트 / 개수 제목 = 당근 '판매물품 0개' / 제목 없이 바로 그리드 = Lemon8 · TikTok · 핀터레스트 2.
