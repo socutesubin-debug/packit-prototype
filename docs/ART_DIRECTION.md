@@ -465,6 +465,7 @@
   - 근거: 레퍼런스 대부분(Airbnb · Klook · Trainline · Waymo · 토스)과 당근 SEED 규칙("글자 항상, 한글 5자 이내"). 아이콘만 있으면 '발견'(나침반)과 '지도'를 헷갈림.
   - 폐기: B 고른 탭만 글자(탭 바꿀 때마다 막대 폭이 달라짐) · C 아이콘만 + 고른 탭 검정(오른쪽 검정 + 버튼과 검정이 두 개).
 - 「디자인 깎기」는 보류(12/3). 아이콘 모양 통일은 그때.
+- **+ 버튼 = 지금 그대로**(12/3 수빈). 수빈이 원한 건 '모양을 재밌게'였는데, 모양이 다른 + 레퍼런스는 Dribbble 'Plus Button Summer Edition'(둥근 네모 + 튜브 장식, shots/26294835)과 3D 물리 버튼(shots/26086155) 정도뿐이라 그대로 감. 기능 시안(A 글자 붙이기 · B 하나의 메뉴 · C 가운데로 솟게)은 폐기: 원한 방향이 아니었음. 시도한 검색어: playful add button, plus button animation, tab bar center button, creative plus button app ui(핀터레스트).
 - 남은 것: 오른쪽 버튼이 탭마다 뜻이 바뀌는 문제, 발견 탭에서 내비가 카드 제목을 덮는 문제(아래 여백).
 - 레퍼런스: `docs/references/nav-2026-12-03/` · 보드: `/mnt/project-files/nav-tab/` (n1 수정 전 · n2 레퍼런스 · n3 시안 · n4 수정 후)
 

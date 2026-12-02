@@ -1,7 +1,7 @@
-import { ChevronLeft, Compass, House, Luggage, Map as MapIcon, PackagePlus, PenLine, Plus, Search, Sticker, X } from 'lucide-react'
+import { ChevronLeft, Compass, House, Luggage, Map as MapIcon, Plus, Search, X } from 'lucide-react'
 import { packsOf, PackBag, SquareTray } from './StickerPack'
 import { motion } from 'motion/react'
-import { useId, useState, type CSSProperties, type ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { ProductArt } from '@/components/art/ProductArt'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
 import { useApp, type Tab } from '@/lib/store'
@@ -172,97 +172,31 @@ const NAV: { tab: Tab; label: string; Icon: typeof House }[] = [
 ]
 
 /** 하단 네비: 흰 알약(아이콘 + 글자 4개) + 오른쪽 FAB — 탭마다 FAB 기능이 달라요 */
-const PL = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('pl') : null
-const PL_OPEN = typeof location !== 'undefined' && new URLSearchParams(location.search).has('plopen')
-
 export function BottomNav2() {
-  const { tab, setTab, open, overlays } = useApp()
-  const [menu, setMenu] = useState(PL_OPEN)
+  const { tab, setTab, open, overlays, notify } = useApp()
   if (overlays.some((o) => o.type !== 'benefits')) return null
-  const fab = tab === 'magazine' ? { label: '발견 올리기', short: '올리기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'post' }) } : tab === 'carry' ? null : { label: '상품 담기', short: '담기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'save' }) }
-  const tabBtn = ({ tab: t, label, Icon }: (typeof NAV)[number]) => {
-    const on = tab === t
-    // 글자 항상 (12/3 수빈 확정 · 아트 디렉션 §9.5): 아이콘 20 + 글자 12, 고른 탭 = 회색 알약 + 진한 글자
-    return (
-      <button key={t} aria-current={on ? 'page' : undefined} onClick={() => setTab(t)} className="flex h-[52px] w-16 flex-col items-center justify-center gap-0.5 rounded-full transition" style={{ background: on ? C.line : 'transparent', color: on ? C.ink : C.ter }}>
-        <Icon className="size-5" strokeWidth={on ? 2 : 1.6} />
-        <span className="text-[12px] leading-4" style={{ fontWeight: on ? 700 : 500 }}>
-          {label}
-        </span>
-      </button>
-    )
-  }
-  // 시안 C: + 를 막대 가운데로 넣고 위로 솟게 (캐리어 탭도 상품 담기)
-  if (PL === 'c') {
-    const act = fab ?? { label: '상품 담기', act: () => open({ type: 'save' }) }
-    return (
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40">
-        <div className="pk mx-auto flex w-full max-w-[480px] items-end justify-between px-5 pb-[max(34px,env(safe-area-inset-bottom))]">
-          <nav aria-label="메인 메뉴" className="pointer-events-auto flex h-[60px] items-center gap-0 rounded-full bg-white px-1 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-            {NAV.slice(0, 2).map(tabBtn)}
-            <span className="grid w-16 place-items-center">
-              <button aria-label={act.label} onClick={act.act} className="-mt-8 grid size-14 place-items-center rounded-full border-4 border-white text-white active:scale-95" style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
-                <Plus className="size-6" strokeWidth={2} />
-              </button>
-            </span>
-            {NAV.slice(2).map(tabBtn)}
-          </nav>
-          {!fab && (
-            <div className="pointer-events-auto">
-              <BinButton onClick={() => open({ type: 'stickers' })} />
-            </div>
-          )}
-        </div>
-      </div>
-    )
-  }
+  const fab = tab === 'magazine' ? { label: '발견 올리기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'post' }) } : tab === 'carry' ? null : { label: '상품 담기', icon: <Plus className="size-6" strokeWidth={1.6} />, act: () => open({ type: 'save' }) }
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40">
-      {PL === 'b' && menu && <button aria-label="닫기" className="pointer-events-auto fixed inset-0 bg-black/20" onClick={() => setMenu(false)} />}
-      <div className="pk relative mx-auto flex w-full max-w-[480px] items-end justify-between px-5 pb-[max(34px,env(safe-area-inset-bottom))]">
+      <div className="pk mx-auto flex w-full max-w-[480px] items-end justify-between px-5 pb-[max(34px,env(safe-area-inset-bottom))]">
         <nav aria-label="메인 메뉴" className="pointer-events-auto flex h-[60px] items-center gap-0 rounded-full bg-white px-1 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-          {NAV.map(tabBtn)}
-        </nav>
-        <div className="pointer-events-auto relative flex flex-col items-end gap-2">
-          {PL === 'b' ? (
-            <>
-              {/* 시안 B: + 는 늘 같은 일 = 메뉴 열기. 탭과 상관없이 같은 메뉴 */}
-              {menu && (
-                <div className="absolute right-0 bottom-[64px] flex flex-col items-end gap-2">
-                  {[
-                    { label: '상품 담기', Icon: PackagePlus, act: () => open({ type: 'save' }) },
-                    { label: '발견 올리기', Icon: PenLine, act: () => open({ type: 'post' }) },
-                    { label: '스티커 보관함', Icon: Sticker, act: () => open({ type: 'stickers' }) },
-                  ].map(({ label, Icon, act }) => (
-                    <button
-                      key={label}
-                      onClick={() => {
-                        setMenu(false)
-                        act()
-                      }}
-                      className="t-label flex h-11 items-center gap-2 rounded-full bg-white pr-4 pl-3 whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.08)]"
-                      style={{ color: C.ink, fontWeight: 600 }}
-                    >
-                      <Icon className="size-5" strokeWidth={1.8} />
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <button aria-label={menu ? '닫기' : '만들기'} aria-expanded={menu} onClick={() => setMenu((m) => !m)} className="grid size-[52px] place-items-center rounded-full text-white transition active:scale-95" style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
-                <Plus className="size-6 transition-transform" strokeWidth={1.6} style={{ transform: menu ? 'rotate(45deg)' : 'none' }} />
+          {NAV.map(({ tab: t, label, Icon }) => {
+            const on = tab === t
+            // 글자 항상 (12/3 수빈 확정 · 아트 디렉션 §9.5): 아이콘 20 + 글자 12, 고른 탭 = 회색 알약 + 진한 글자
+            return (
+              <button key={t} aria-current={on ? 'page' : undefined} onClick={() => setTab(t)} className="flex h-[52px] w-16 flex-col items-center justify-center gap-0.5 rounded-full transition" style={{ background: on ? C.line : 'transparent', color: on ? C.ink : C.ter }}>
+                <Icon className="size-5" strokeWidth={on ? 2 : 1.6} />
+                <span className="text-[12px] leading-4" style={{ fontWeight: on ? 700 : 500 }}>
+                  {label}
+                </span>
               </button>
-            </>
-          ) : !fab ? (
+            )
+          })}
+        </nav>
+        <div className="pointer-events-auto flex flex-col items-end gap-2">
+          {/* 강조는 한 화면에 하나 (§10.2): 매거진 탭도 + 버튼만 두고 말풍선은 두지 않는다 */}
+          {!fab ? (
             <BinButton onClick={() => open({ type: 'stickers' })} />
-          ) : PL === 'a' ? (
-            /* 시안 A: 글자를 붙인 넓은 + (당근 '+ 글쓰기' 방식) */
-            <button aria-label={fab.label} onClick={fab.act} className="flex h-[52px] items-center gap-1 rounded-full pr-5 pl-4 text-white transition active:scale-95" style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
-              <Plus className="size-5" strokeWidth={2} />
-              <span className="t-label whitespace-nowrap" style={{ fontWeight: 700 }}>
-                {fab.short}
-              </span>
-            </button>
           ) : (
             <button aria-label={fab.label} onClick={fab.act} className="grid size-[52px] place-items-center rounded-full text-white transition active:scale-95" style={{ background: C.btn, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
               {fab.icon}

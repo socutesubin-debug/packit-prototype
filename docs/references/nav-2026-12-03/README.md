@@ -26,3 +26,9 @@
 | 비핸스 | TabBar 선택 강도 | r-three.jpg | https://www.behance.net/gallery/253482691/Designing-a-TabBar-for-thousands-of-apps | 강조 3단계: 배경 / 점 / 작게 |
 
 시도한 검색어: Mobbin 'tab bar', 'floating tab bar'(관련 없는 화면) → 앱 이름(Airbnb 여행 묶음, Toss 금융 묶음)으로 찾음. Dribbble 'floating-tab-bar'. 핀터레스트 'floating tab bar app'. 비핸스 'tab bar navigation app'.
+
+## + 버튼 (12/3)
+
+보드: `/mnt/project-files/nav-tab/n5-plus-refboard.jpg`(기능 쪽 레퍼런스), `n7-plus-shape-refs.jpg`(모양 쪽). 파일은 `q-*.jpg`.
+- 기능 쪽: 21st Floating Action Button · Layro Create New Disclosure · Clubhouse · 당근 앱 '+ 글쓰기' · Dribbble FAB 메뉴(6288899)·펼침(4632889)·Extended(14374217) · 당근 SEED Floating Action Button(seed-design.io/components/floating-action-button) · 네이버페이 · 핀터레스트 M3 메뉴(1142577367997890302)·Add 펼침(436708495101192680) · 비핸스 Liquid FAB(230975153)·Save to Wishlist(152282989)
+- 모양 쪽(수빈이 원한 방향): Dribbble Plus Button Summer Edition(26294835) · 3D 물리 버튼(26086155). 이 외에는 못 찾음 → 지금 그대로.
