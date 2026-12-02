@@ -161,7 +161,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           )}
         </header>
 
-        {/* 사진: 화면 폭 꽉 차게 넘김 + 'n/전체' 표시 (12/2 탐색 확정) */}
+        {/* 사진: 화면 폭 꽉 차게 넘김 + 'n/전체' 표시만 (12/2 탐색 확정 · 12/2 밤 아래 점 삭제) */}
         <div className="mt-2">
           {photos.length ? (
             <div className="relative">
@@ -180,11 +180,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
                 <>
                   <span className="t-cap absolute top-4 right-4 flex h-6 items-center rounded-full bg-black/60 px-2 text-white tabular">
                     {slide + 1}/{photos.length}
-                  </span>
-                  <span className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1">
-                    {photos.map((_, i) => (
-                      <span key={i} className="h-1.5 rounded-full bg-white transition-all" style={{ width: i === slide ? 36 : 12, opacity: i === slide ? 1 : 0.6 }} />
-                    ))}
                   </span>
                 </>
               )}
