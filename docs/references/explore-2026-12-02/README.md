@@ -211,3 +211,11 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ⑤ 비핸스 | Create Post Screen | https://www.behance.net/gallery/56775185/Create-Post-Screen-Motion-App | 큰 사진 칸 하나 |
 
 시도한 검색어: Mobbin Karrot add photos / Instagram new post photos · Dribbble upload photos post mobile / add photo create listing app(둘 다 빗나가 앞 섹션 Riders · UI Ants를 다시 씀) · 핀터레스트 중고거래 글쓰기 사진 첨부 ui · 21st image upload thumbnails remove reorder · Layro file-uploads image upload preview.
+
+## ③ 글 작성 · 제목 (`write-title/`, 12/3)
+
+앞 섹션(머리 · 댓글)에서 찾은 화면 중 제목 칸이 보이는 것을 다시 썼어요. 링크는 위 표와 같아요.
+- ③ Reddit 큰 굵은 제목 · Lemon8 작은 회색 + 밑줄 · Dribbble Riders 상자 + 글자 수
+- ④ 당근 동네생활 글쓰기(16 굵게, 선 없음) · SEED Text Input(글자 수) https://seed-design.io/components/text-input · 토스 TextField(회색 채움)
+- ⑤ 핀터레스트 Edits · 비핸스 Create Post(밑줄)
+- ① 21st Textarea(글자 수) — 제목 전용 컴포넌트는 21st · Layro 모두 못 찾음
