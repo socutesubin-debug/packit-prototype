@@ -280,15 +280,9 @@ export function Chip2({ active, onClick, children, dark, className }: { active?:
 
 /** 섹션 제목 + 1.5px 검정 선 */
 /* 시안(12/2 탐색 3번): ?sh=a 큰 제목·선 없음(Surf Coffee) · b 지금 크기·선만 뺌 */
-const SH_VER = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('sh')) || 'now'
+/* 섹션 제목(12/2 탐색 확정): 큰 제목, 밑줄 없음 — 여백으로 구분 */
 export function SectionHead({ children, className }: { children: ReactNode; className?: string }) {
-  if (SH_VER === 'a') return <h2 className={cn('t-h3', className)}>{children}</h2>
-  if (SH_VER === 'b') return <h2 className={cn('t-body-l font-semibold', className)}>{children}</h2>
-  return (
-    <div className={cn('flex h-6 items-end border-b-2 pb-1', className)} style={{ borderColor: C.ink }}>
-      <h2 className="t-label font-semibold">{children}</h2>
-    </div>
-  )
+  return <h2 className={cn('t-h3', className)}>{children}</h2>
 }
 
 /**

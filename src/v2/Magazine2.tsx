@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag } from 'lucide-react'
+import { Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import cover from '@/assets/photos/mag-cover.jpg'
 import cups1 from '@/assets/photos/cups1.jpg'
@@ -96,45 +96,22 @@ export function Magazine2() {
   )
 }
 
-/* 시안(12/2 탐색 4번): ?fc=b 홈과 같은 순서(장소 → 이름 → 가격·원화), 작성자는 상세에서 · c b + 맨 위 줄에 '장소 · 작성자' */
-const FC_VER = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fc')) || 'now'
+/* 발견 카드(12/2 탐색 확정): 맨 위 '역 · 작성자' → 제목 → 엔화 + 원화, 사진 모서리 12. 프로필은 상세의 작성자 줄에서 연다 */
 export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
   const { open } = useApp()
-  if (FC_VER !== 'now')
-    return (
-      <li>
-        <button onClick={() => open({ type: 'find', id: f.id })} className="block w-full text-left">
-          <FindImage f={f} className="h-[200px] w-full" />
-          <span className="t-cap mt-2 block truncate" style={{ color: C.ter }}>
-            {f.station ?? f.area}
-            {FC_VER === 'c' && !hideMeta && ` · ${f.author}`}
-          </span>
-          <span className="t-label mt-1 line-clamp-2 block" style={{ fontWeight: 500 }}>
-            {f.title}
-          </span>
-          {f.price != null && <Price yen={f.price} size="s" className="mt-1" />}
-        </button>
-      </li>
-    )
   return (
     <li>
       <button onClick={() => open({ type: 'find', id: f.id })} className="block w-full text-left">
-        <FindImage f={f} className="h-[200px] w-full" />
-        <p className="t-cap mt-2" style={{ color: C.ter, fontSize: 12 }}>
+        <FindImage f={f} className="h-[200px] w-full overflow-hidden rounded-xl" />
+        <span className="t-cap mt-2 block truncate" style={{ color: C.ter }}>
           {f.station ?? f.area}
-        </p>
-        <p className="t-label mt-1 line-clamp-2" style={{ fontWeight: 500 }}>
+          {!hideMeta && ` · ${f.author}`}
+        </span>
+        <span className="t-label mt-1 line-clamp-2 block" style={{ fontWeight: 500 }}>
           {f.title}
-        </p>
+        </span>
+        {f.price != null && <Price yen={f.price} size="s" className="mt-1" />}
       </button>
-      {!hideMeta && (
-        <p className="t-cap mt-2" style={{ color: C.ter }}>
-          <button onClick={() => open({ type: 'author', name: f.author })} className="hit hover:underline">
-            {f.author}
-          </button>
-          {f.price != null && ` · ${yenStr(f.price)}`}
-        </p>
-      )}
     </li>
   )
 }
@@ -161,14 +138,10 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   return (
     <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
-        <header className="relative flex h-[60px] items-center px-5">
+        {/* 머리 = 뒤로 + 작성자 줄 (12/2 탐색 확정, Lemon8식) */}
+        <header className="flex h-[60px] items-center gap-2 pr-6 pl-5" aria-label={`${kindLabel} 글`}>
           <BackButton onClick={close} />
-          <span className="t-body-m absolute left-1/2 -translate-x-1/2 font-semibold">{kindLabel}</span>
-        </header>
-
-        {/* 작성자 */}
-        <div className="mt-2 flex h-11 items-center justify-between px-6">
-          <button onClick={() => open({ type: 'author', name: f.author })} className="flex items-center gap-2 text-left">
+          <button onClick={() => open({ type: 'author', name: f.author })} className="flex min-w-0 flex-1 items-center gap-2 text-left">
             <Avatar name={f.author} />
             <span>
               <span className="t-label block font-semibold">{AUTHORS[f.author]?.name ?? f.author}</span>
@@ -182,29 +155,34 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
               {fol ? '팔로잉' : '팔로우'}
             </button>
           )}
-        </div>
+        </header>
 
-        {/* 사진 캐러셀 */}
-        <div className="mt-5">
+        {/* 사진: 화면 폭 꽉 차게 넘김 + 'n/전체' 표시 (12/2 탐색 확정) */}
+        <div className="mt-2">
           {photos.length ? (
             <div className="relative">
               <div
-                className="no-scrollbar flex snap-x snap-mandatory gap-1 overflow-x-auto"
+                className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
                 onScroll={(e) => {
                   const el = e.currentTarget
-                  setSlide(Math.round(el.scrollLeft / 270))
+                  setSlide(Math.round(el.scrollLeft / el.clientWidth))
                 }}
               >
                 {photos.map((src, i) => (
-                  <img key={i} src={src} alt="" className="h-[374px] w-[266px] shrink-0 snap-start object-cover" />
+                  <img key={i} src={src} alt="" className="h-[400px] w-full shrink-0 snap-start object-cover" />
                 ))}
               </div>
               {photos.length > 1 && (
-                <span className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1">
-                  {photos.map((_, i) => (
-                    <span key={i} className="h-1.5 rounded-full bg-white transition-all" style={{ width: i === slide ? 36 : 12, opacity: i === slide ? 1 : 0.6 }} />
-                  ))}
-                </span>
+                <>
+                  <span className="t-cap absolute top-4 right-4 flex h-6 items-center rounded-full bg-black/60 px-2 text-white tabular">
+                    {slide + 1}/{photos.length}
+                  </span>
+                  <span className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1">
+                    {photos.map((_, i) => (
+                      <span key={i} className="h-1.5 rounded-full bg-white transition-all" style={{ width: i === slide ? 36 : 12, opacity: i === slide ? 1 : 0.6 }} />
+                    ))}
+                  </span>
+                </>
               )}
             </div>
           ) : (
@@ -233,7 +211,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           <div className="receipt-edge bg-white px-2 pt-2 pb-5">
             <button
               onClick={() => {
-                setMapFocus(`f:${f.id}`)
+                setMapFocus(`post:${f.id}`)
                 closeAll()
                 setTab('map')
               }}
@@ -361,34 +339,38 @@ export function Profile2({ name, z }: { name: string; z: number }) {
         <header className="flex h-[60px] items-center px-5">
           <BackButton onClick={close} />
         </header>
-        <div className="mt-4 flex flex-col items-center text-center">
+        {/* 프로필 정보: 왼쪽 정렬, 숫자 줄 오른쪽에 팔로우 (12/2 탐색 확정, AllTrails식) */}
+        <div className="mt-4 px-5">
           <Avatar name={name} size={60} />
           <h1 className="t-title mt-4">{a.name}</h1>
           <p className="t-label mt-1" style={{ color: C.ter, fontWeight: 400 }}>
             {a.bio}
           </p>
-          <dl className="mt-6 grid w-full grid-cols-3 px-6">
-            {[
-              [a.subs + (sub ? 1 : 0), '구독자'],
-              [posts.length, '포스트'],
-              [24, '여행'],
-            ].map(([n, l]) => (
-              <div key={l} className="flex flex-col-reverse items-center gap-1">
-                <dt className="t-label" style={{ color: C.ter, fontWeight: 400 }}>
-                  {l}
-                </dt>
-                <dd className="t-title tabular">{n}</dd>
-              </div>
-            ))}
-          </dl>
-          {me ? (
+          <div className="mt-6 flex items-center justify-between gap-4">
+            <dl className="flex gap-6">
+              {[
+                [a.subs + (sub ? 1 : 0), '팔로워'],
+                [posts.length, '포스트'],
+                [24, '여행'],
+              ].map(([n, l]) => (
+                <div key={l} className="flex flex-col-reverse gap-1">
+                  <dt className="t-cap" style={{ color: C.ter }}>
+                    {l}
+                  </dt>
+                  <dd className="t-title tabular">{n}</dd>
+                </div>
+              ))}
+            </dl>
+            {!me && (
+              <button onClick={() => toggleFollow(name)} aria-pressed={sub} className="t-body-m h-11 shrink-0 rounded-full px-5 font-semibold" style={sub ? { background: C.soft, color: C.sub } : { background: C.btn, color: '#fff' }}>
+                {sub ? '팔로잉' : '팔로우'}
+              </button>
+            )}
+          </div>
+          {me && (
             <button onClick={() => open({ type: 'benefits' })} className="t-body-m mt-6 flex h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold">
               내 포인트 <span className="tabular">{points.toLocaleString()}P</span>
               <ChevronRight className="size-5" strokeWidth={1.6} />
-            </button>
-          ) : (
-            <button onClick={() => toggleFollow(name)} className="t-body-m mt-6 h-12 rounded-full px-5 text-white" style={{ background: sub ? C.gray : C.ink }}>
-              {sub ? '구독 중' : '구독하기'}
             </button>
           )}
         </div>
@@ -415,7 +397,7 @@ export function Write2() {
   const bodyRef = useRef<HTMLDivElement>(null)
   const fs = useFormatState(bodyRef)
   const [fmt, setFmt] = useState(false)
-  const [focused, setFocused] = useState(false)
+  const [, setFocused] = useState(false)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [place, setPlace] = useState<Place | null>(null)
@@ -455,14 +437,18 @@ export function Write2() {
     <motion.div className="pk fixed inset-0 z-[58] flex flex-col" style={{ background: C.bg }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}>
       <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pt-[env(safe-area-inset-top)]">
         <header className="flex h-[60px] shrink-0 items-center justify-between px-5 pt-4">
-          <BackButton onClick={close} label="취소" />
-          <button onClick={submit} aria-disabled={!valid} className="t-body-m h-12 rounded-full px-5 font-semibold text-white" style={{ background: C.ink, opacity: valid ? 1 : 0.9 }}>
-            글쓰기
+          {/* 아래에서 올라온 화면이라 '닫기(×)' (12/2 탐색 확정) */}
+          <IconBtn label="닫기" onClick={close} className="-ml-2">
+            <X className="size-6" strokeWidth={1.6} />
+          </IconBtn>
+          {/* '올리기' · 제목과 위치가 없으면 회색 (12/2 탐색 확정) */}
+          <button onClick={submit} aria-disabled={!valid} className="t-body-m h-12 rounded-full px-5 font-semibold transition-colors" style={valid ? { background: C.ink, color: '#fff' } : { background: C.soft, color: C.ter }}>
+            올리기
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto pb-6">
           {/* 사진 288×268 */}
-          <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-6">
+          <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5">
             {photos.map((src, i) => (
               <img key={i} src={src} alt="" className="h-[268px] w-[288px] shrink-0 object-cover" />
             ))}
@@ -484,7 +470,7 @@ export function Write2() {
             />
             <div className="h-px" style={{ background: C.g3 }} />
             <ul className="mt-2">
-              <WriteRow icon={<MapPin className="size-5" strokeWidth={1.6} />} label={place ? place.name : '위치 추가'} on={!!place} onClick={() => setSheet('place')} />
+              <WriteRow icon={<MapPin className="size-5" strokeWidth={1.6} />} label={place ? place.name : '위치 추가'} on={!!place} required onClick={() => setSheet('place')} />
               <WriteRow icon={<Grid2x2 className="size-5" strokeWidth={1.6} />} label={cat ?? '카테고리'} on={!!cat} onClick={() => setSheet('cat')} />
               <WriteRow icon={<Tag className="size-5" strokeWidth={1.6} />} label={price ? `¥${Number(price).toLocaleString()}` : '가격 추가'} on={!!price} onClick={() => setSheet('price')} />
             </ul>
@@ -509,7 +495,7 @@ export function Write2() {
           {fmt ? (
             <FormatPanel fs={fs} onClose={() => setFmt(false)} />
           ) : (
-            <div className={cn('flex h-12 items-center gap-2 rounded-full border bg-white px-3 transition', focused && 'shadow-[0_2px_12px_rgba(0,0,0,0.08)]')} style={{ borderColor: C.g4 }}>
+            <div className={cn('flex h-12 items-center gap-2 rounded-full bg-white px-3 shadow-[0_2px_12px_rgba(0,0,0,0.08)]')}>
               <IconBtn label="사진" onClick={() => file.current?.click()} className="size-11">
                 <ImageIcon className="size-6" strokeWidth={1.6} />
               </IconBtn>
@@ -593,7 +579,7 @@ export function Write2() {
   )
 }
 
-function WriteRow({ icon, label, on, onClick }: { icon: React.ReactNode; label: string; on: boolean; onClick: () => void }) {
+function WriteRow({ icon, label, on, required, onClick }: { icon: React.ReactNode; label: string; on: boolean; required?: boolean; onClick: () => void }) {
   return (
     <li>
       <button onClick={onClick} className="flex h-11 w-full items-center gap-2 px-2 text-left">
@@ -601,6 +587,11 @@ function WriteRow({ icon, label, on, onClick }: { icon: React.ReactNode; label: 
         <span className="t-label flex-1 truncate font-semibold" style={{ color: on ? C.ink : C.ink }}>
           {label}
         </span>
+        {required && !on && (
+          <span className="t-cap" style={{ color: C.ter }}>
+            필수
+          </span>
+        )}
         <ChevronRight className="size-5" strokeWidth={1.6} />
       </button>
     </li>
