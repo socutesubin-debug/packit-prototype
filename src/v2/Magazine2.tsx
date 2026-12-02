@@ -325,8 +325,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   )
 }
 
-const WT = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('wt') ?? 'a') : 'a'
-
 /** 글 작성 사진 칸 — 모서리 12, 오른쪽 위 지우기, 첫 장은 '대표' 배지 (SEED Attachment Input) */
 function PhotoThumb({ src, first, onRemove, className }: { src: string; first: boolean; onRemove: () => void; className: string }) {
   return (
@@ -505,7 +503,7 @@ export function Write2() {
             </button>
           </div>
           <div className="px-5">
-            {/* 제목 시안 ?wt=a|b|c (12/3) */}
+            {/* 제목(12/3 수빈 확정 B) — 상세 제목과 같은 18, 0/40, 옅은 밑줄 */}
             <div className="relative mt-6">
               <textarea
                 value={title}
@@ -515,14 +513,14 @@ export function Write2() {
                 rows={1}
                 placeholder="제목"
                 aria-label="제목"
-                className={cn('field-sizing-content w-full resize-none bg-transparent pr-14 outline-none placeholder:font-medium placeholder:text-[#737370]', WT === 'a' ? 't-h2 py-1' : 't-title py-3')}
+                className="t-title field-sizing-content w-full resize-none bg-transparent py-3 pr-14 outline-none placeholder:font-medium placeholder:text-[#737370]"
                 style={{ fontWeight: 600 }}
               />
               <span className="t-cap tabular pointer-events-none absolute right-0 bottom-3" style={{ color: C.ter }}>
                 {title.length}/40
               </span>
             </div>
-            {WT !== 'c' && <div className="h-px" style={{ background: WT === 'b' ? C.line : C.g3 }} />}
+            <div className="h-px" style={{ background: C.line }} />
             <ul className="mt-2">
               <WriteRow icon={<MapPin className="size-5" strokeWidth={1.6} />} label={place ? place.name : '위치 추가'} on={!!place} required onClick={() => setSheet('place')} />
               <WriteRow icon={<Grid2x2 className="size-5" strokeWidth={1.6} />} label={cat ?? '카테고리'} on={!!cat} onClick={() => setSheet('cat')} />
