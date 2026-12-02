@@ -527,8 +527,8 @@ export function Write2() {
               <WriteRow name="카테고리" value={cat ?? undefined} hint="카테고리 고르기" onClick={() => setSheet('cat')} />
               <WriteRow name="가격" value={price ? `¥${Number(price).toLocaleString()}` : undefined} hint="가격 추가" onClick={() => setSheet('price')} />
             </ul>
-            {/* 본문 시안 ?wb=a|b|c (12/3) */}
-            <div className={cn(WB === 'b' && '[&_.rich-edit]:text-[14px]! [&_.rich-edit]:leading-6!')} style={WB !== 'now' ? ({ '--ph': C.ter } as React.CSSProperties) : undefined}>
+            {/* 본문 글씨 = 상세 본문과 같은 14/24 (12/3 확정) */}
+            <div className="[&_.rich-edit]:text-[14px]! [&_.rich-edit]:leading-6!">
               <RichEditor
                 ref={bodyRef}
                 initial=""
@@ -540,7 +540,7 @@ export function Write2() {
                     if (document.activeElement !== bodyRef.current) setFmt(false)
                   }, 0)
                 }}
-                placeholder={WB === 'now' ? '어디서 무엇을 발견하셨나요? 마음껏 작성해주세요.\n다양한 #태그도 달 수 있어요' : WB === 'a' ? '어디서 무엇을 발견했는지 자유롭게 적어 주세요.' : '이런 이야기를 적어 보세요.\n· 어디서 샀나요?\n· 왜 마음에 들었나요?\n· 다른 여행자에게 알려 줄 팁이 있나요?'}
+                placeholder={'어디서 무엇을 발견하셨나요? 마음껏 작성해주세요.\n다양한 #태그도 달 수 있어요'}
               />
             </div>
           </div>
@@ -634,8 +634,6 @@ export function Write2() {
     </motion.div>
   )
 }
-
-const WB = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('wb') ?? 'now') : 'now'
 
 function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (
