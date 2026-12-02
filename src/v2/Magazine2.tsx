@@ -489,7 +489,19 @@ export function Write2() {
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto pb-6">
           {/* 사진 시안 ?wp=a|b|c (12/3) */}
-          {WP === 'a' ? (
+          {WP === 'd' ? (
+            <div className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-5 px-5 pt-2">
+              {photos.map((src, i) => (
+                <PhotoThumb key={i} src={src} first={i === 0} onRemove={() => setPhotos((ps) => ps.filter((_, j) => j !== i))} className="h-[370px] w-[296px] snap-start" />
+              ))}
+              <button onClick={() => file.current?.click()} aria-label="사진 추가" className="grid h-[370px] w-[96px] shrink-0 snap-start place-items-center rounded-xl" style={{ background: C.soft, color: C.sub }}>
+                <span className="grid place-items-center gap-1">
+                  <Plus className="size-6" strokeWidth={1.6} />
+                  <span className="t-cap tabular">{photos.length}/10</span>
+                </span>
+              </button>
+            </div>
+          ) : WP === 'a' ? (
             <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5 pt-2">
               <button onClick={() => file.current?.click()} aria-label="사진 추가" className="grid h-[268px] w-[96px] shrink-0 place-items-center rounded-xl border" style={{ borderColor: C.line, color: C.sub }}>
                 <span className="grid place-items-center gap-1">
