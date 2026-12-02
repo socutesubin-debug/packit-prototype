@@ -8,7 +8,7 @@ import type { Product, Review, StickerKind, Trip } from '@/lib/types'
 import { cn, shortRange, uid } from '@/lib/utils'
 import { MOOD, MoodIcon } from './Product2'
 import type { Suitcase3DHandle } from './Suitcase3D'
-import { FreeInside, InsideHint, RateChips } from './CarryInside'
+import { BoughtList, FreeInside, InsideHint, RateChips } from './CarryInside'
 import { packsOf, PackBag, SecurityBin, StickerFace, StickerTextures, faceKey, TactileSticker, type Pack, type PackSticker } from './StickerPack'
 import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION, CenterCard, SegTabs } from './ui'
 
@@ -453,22 +453,9 @@ function Inside({ tripId }: { tripId: string }) {
             </>
           )
         ) : (
-          <ul className="mt-6 flex flex-col gap-2 px-5">
-            {bought.map((p) => (
-              <li key={p.id}>
-                <button onClick={() => setAsk(p)} className="flex h-[96px] w-full items-center gap-6 rounded-2xl bg-white pr-5 pl-4 text-left">
-                  <span className="grid size-[72px] shrink-0 place-items-center">
-                    <ProductImg p={p} className="max-h-[72px] max-w-[72px]" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="t-label line-clamp-2">{p.name}</span>
-                    <Price yen={p.price} size="s" className="mt-1" />
-                  </span>
-                  {p.myMood && <MoodIcon mood={p.myMood} className="size-6" />}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="absolute inset-0 overflow-y-auto">
+            <BoughtList items={bought} onRate={setAsk} />
+          </div>
         )}
       </div>
       <div className="flex shrink-0 items-end justify-between px-6 pb-[max(34px,env(safe-area-inset-bottom))]">

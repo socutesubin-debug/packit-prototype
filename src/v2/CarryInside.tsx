@@ -346,3 +346,69 @@ export function RateChips({ p, onClose, onSaved }: { p: Product; onClose: () => 
     </Sheet>
   )
 }
+
+/* ── 내부 목록 보기 (12/2 확정) ─────────────────────────────
+ *  줄 카드는 스크린샷 분석 결과 리스트와 같은 모양(흰 카드 96 · 사진 72 · 이름 · 가격),
+ *  위에는 내 평가 탭(Mobbin DoorDash 'Loved / Liked / Didn't like' 벤치마킹).
+ *  줄에는 평가만 보이고, 이유 칩·메모는 눌러서 여는 평가 카드에서 봐요.
+ *  '전체'에서는 아직 평가 안 한 물건이 맨 위에 '평가하기'와 함께 모여요. */
+type Tab = 'all' | Review['mood']
+
+function Row({ p, onRate }: { p: Product; onRate: (p: Product) => void }) {
+  return (
+    <li>
+      <button onClick={() => onRate(p)} className="flex h-[96px] w-full items-center gap-4 rounded-2xl bg-white pr-4 pl-4 text-left">
+        <span className="grid size-[72px] shrink-0 place-items-center">
+          <ProductImg p={p} className="max-h-[72px] max-w-[72px]" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="t-label line-clamp-2">{p.name}</span>
+          <Price yen={p.price} size="s" className="mt-1" />
+        </span>
+        {p.myMood ? (
+          <span className="flex w-14 shrink-0 flex-col items-center gap-1">
+            <MoodIcon mood={p.myMood} className="size-6" />
+            <span className="t-cap" style={{ color: C.sub }}>
+              {MOOD[p.myMood].label}
+            </span>
+          </span>
+        ) : (
+          <span className="t-label h-9 shrink-0 rounded-full px-4 leading-9 font-semibold text-white" style={{ background: C.btn }}>
+            평가하기
+          </span>
+        )}
+      </button>
+    </li>
+  )
+}
+
+export function BoughtList({ items, onRate }: { items: Product[]; onRate: (p: Product) => void }) {
+  const [tab, setTab] = useState<Tab>('all')
+  const count = (k: Tab) => (k === 'all' ? items.length : items.filter((p) => p.myMood === k).length)
+  /* 전체: 평가 안 한 물건 먼저, 나머지는 산 순서 그대로 */
+  const shown = tab === 'all' ? [...items.filter((p) => !p.myMood), ...items.filter((p) => p.myMood)] : items.filter((p) => p.myMood === tab)
+  return (
+    <div className="pb-6">
+      <div role="tablist" aria-label="내 평가" className="sticky top-0 z-10 flex gap-5 px-5 pt-4" style={{ background: C.bg, boxShadow: 'inset 0 -1px 0 rgba(0,0,0,0.06)' }}>
+        {(['all', 'good', 'soso', 'bad'] as const).map((k) => (
+          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className="t-label relative flex h-11 items-center gap-1" style={{ color: tab === k ? C.ink : C.ter, fontWeight: tab === k ? 600 : 400 }}>
+            {k !== 'all' && <MoodIcon mood={k} className="size-4" />}
+            {k === 'all' ? '전체' : MOOD[k].label}
+            <span className="tabular">{count(k)}</span>
+            {tab === k && <motion.span layoutId="mood-tab" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full" style={{ background: C.ink }} transition={MOTION.standard} />}
+          </button>
+        ))}
+      </div>
+      {tab === 'all' && items.some((p) => !p.myMood) && (
+        <p className="t-cap mt-4 px-5" style={{ color: C.sub }}>
+          아직 평가 안 한 물건 {items.filter((p) => !p.myMood).length}개가 맨 위에 있어요
+        </p>
+      )}
+      <ul className="mt-3 flex flex-col gap-2 px-5">
+        {shown.map((p) => (
+          <Row key={p.id} p={p} onRate={onRate} />
+        ))}
+      </ul>
+    </div>
+  )
+}
