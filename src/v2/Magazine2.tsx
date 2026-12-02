@@ -16,7 +16,7 @@ import { Avatar, BackButton, C, IconBtn, ME_NAME, PointBadge, Price, Screen, Sec
 import { MiniMap } from './Map2'
 
 const TABS = [
-  { id: 'all', label: 'ALL' },
+  { id: 'all', label: '전체' },
   { id: 'find', label: '발견' },
   { id: 'tip', label: '팁' },
   { id: 'course', label: '코스' },
