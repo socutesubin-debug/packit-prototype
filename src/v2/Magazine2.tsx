@@ -314,41 +314,33 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
       </div>
 
       {/* 하단: 좋아요 · 댓글 · 공유 · 내 여행에 저장 */}
-      {/* 아래 고정 바 — 시안 ?bb=a|b|c (12/2) */}
+      {/* 아래 고정 바(12/3 수빈 확정 A) — 아이콘 3 + 저장 알약, 상품 상세 바와 같은 틀 */}
       <div className="fixed inset-x-0 bottom-0 z-10 bg-white shadow-[inset_0_1px_0_#EDEDED]">
         <div className="mx-auto flex max-w-[480px] items-center gap-2 px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
-          {BB === 'c' && (
-            <button onClick={saveIt} aria-pressed={saved} className="hit t-label flex items-center gap-1 font-semibold" style={{ color: C.ink }}>
-              <Bookmark className="size-6" strokeWidth={1.6} style={saved ? { fill: C.ink } : undefined} />
-              {saved ? '저장했어요' : '내 여행에 저장'} <span style={{ color: C.sub, fontWeight: 400 }}>{f.saves}</span>
-            </button>
-          )}
-          <div className={cn('flex items-center', BB === 'c' ? 'ml-auto gap-4' : BB === 'b' ? 'gap-3' : 'gap-4')}>
+          <div className="flex items-center gap-4">
             <button onClick={() => toggleThank(f.id)} aria-pressed={liked} aria-label="좋아요" className="hit t-label flex min-w-11 items-center justify-center gap-1" style={{ color: C.sub }}>
               <Heart className="size-6" strokeWidth={1.6} style={liked ? { fill: C.pink, color: C.pinkLine } : undefined} />
-              {BB !== 'b' && f.thanks}
+              {f.thanks}
             </button>
             <button aria-label="댓글 쓰기" onClick={openComment} className="hit t-label flex min-w-11 items-center justify-center gap-1" style={{ color: C.sub }}>
               <MessageCircle className="size-6" strokeWidth={1.6} />
-              {BB !== 'b' && cs.length}
+              {cs.length}
             </button>
             <button aria-label="공유" onClick={() => notify('링크를 복사했어요')} className="hit grid min-w-11 place-items-center" style={{ color: C.sub }}>
               <Share2 className="size-6" strokeWidth={1.6} />
             </button>
           </div>
-          {BB !== 'c' && (
-            <button onClick={saveIt} aria-pressed={saved} className={cn('t-body-l flex h-12 items-center justify-center gap-2 rounded-full transition', BB === 'b' ? 'ml-2 flex-1' : 'ml-auto px-6')} style={saved ? { background: C.soft, color: C.ink } : { background: C.btn, color: '#fff' }}>
-              {saved ? <Check className="size-5" strokeWidth={2} /> : <Bookmark className="size-5" strokeWidth={1.6} />}
-              {saved ? '저장했어요' : '내 여행에 저장'}
-            </button>
-          )}
+          {/* 저장 알약 — 44 높이, 저장 전후 같은 폭(12/3 수빈) */}
+          <button id="save-pill" onClick={saveIt} aria-pressed={saved} className="t-label ml-auto flex h-11 w-[136px] items-center justify-center gap-1.5 rounded-full font-semibold transition-colors" style={saved ? { background: C.soft, color: C.ink } : { background: C.btn, color: '#fff' }}>
+            {saved ? <Check className="size-4" strokeWidth={2.2} /> : <Bookmark className="size-4" strokeWidth={1.8} />}
+            {saved ? '저장했어요' : '내 여행에 저장'}
+          </button>
         </div>
       </div>
     </motion.div>
   )
 }
 
-const BB = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('bb') ?? 'a') : 'a'
 const CI = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('ci') : null
 
 function RowLine({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
