@@ -325,9 +325,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   )
 }
 
-const WH = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('wh') ?? 'a') : 'a'
-const WV = typeof location !== 'undefined' && new URLSearchParams(location.search).has('wv')
-
 function RowLine({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
   return (
     <div className="t-label flex min-h-[48px] items-center gap-6 border-b py-3" style={{ borderColor: C.g3 }}>
@@ -431,7 +428,6 @@ export function Write2() {
   const [photos, setPhotos] = useState<string[]>([cups1, cups2])
   const file = useRef<HTMLInputElement>(null)
   const valid = !!title.trim() && !!place
-  const ok = valid || WV
   const submit = () => {
     if (!valid || !place) {
       notify(!title.trim() ? '제목을 적어 주세요' : '위치를 추가해 주세요')
@@ -461,26 +457,18 @@ export function Write2() {
   return (
     <motion.div className="pk fixed inset-0 z-[58] flex flex-col" style={{ background: C.bg }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}>
       <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pt-[env(safe-area-inset-top)]">
-        {/* 머리 시안 ?wh=a|b|c (12/3) */}
+        {/* 머리(12/3 수빈 확정 B) — × + 가운데 제목 + 올리기 알약(상세 팔로우와 같은 36 · 14) */}
         <header className="relative flex h-[60px] shrink-0 items-center justify-between px-5 pt-4">
           {/* 아래에서 올라온 화면이라 '닫기(×)' (12/2 탐색 확정) */}
           <IconBtn label="닫기" onClick={close} className="-ml-2">
             <X className="size-6" strokeWidth={1.6} />
           </IconBtn>
-          {WH !== 'a' && (
-            <p className="t-title pointer-events-none absolute inset-x-0 bottom-0 grid h-11 place-items-center" style={{ fontWeight: 600 }}>
-              글쓰기
-            </p>
-          )}
-          {WH === 'c' ? (
-            <button onClick={submit} aria-disabled={!ok} className="t-body-m hit -mr-2 h-11 px-2 font-semibold transition-colors" style={{ color: ok ? C.ink : C.ter }}>
-              올리기
-            </button>
-          ) : (
-            <button onClick={submit} aria-disabled={!ok} className="hit t-label h-9 rounded-full px-4 font-semibold transition-colors" style={ok ? { background: C.btn, color: '#fff' } : { background: C.soft, color: C.ter }}>
-              올리기
-            </button>
-          )}
+          <h1 className="t-title pointer-events-none absolute inset-x-0 bottom-0 grid h-11 place-items-center" style={{ fontWeight: 600 }}>
+            글쓰기
+          </h1>
+          <button onClick={submit} aria-disabled={!valid} className="hit t-label h-9 rounded-full px-4 font-semibold transition-colors" style={valid ? { background: C.btn, color: '#fff' } : { background: C.soft, color: C.ter }}>
+            올리기
+          </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto pb-6">
           {/* 사진 288×268 */}
