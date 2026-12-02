@@ -30,13 +30,19 @@ const ITEM = { w: 80, h: 96 }
  * - 빈 곳을 잡고 흔들면 물건이 덜컹거려요
  * - 폰을 기울이면 쏠리고, 세게 흔들면 덜컹거려요 (센서가 허락된 곳에서만)
  */
-export function FreeInside({ items, onRate }: { items: Product[]; onRate: (p: Product) => void }) {
+export function FreeInside({ items, onRate, rated }: { items: Product[]; onRate: (p: Product) => void; /** 방금 평가한 물건: 알림 대신 그 물건이 한 번 더 통 튀며 테두리 색이 바뀌어요 */ rated?: { id: string; n: number } | null }) {
   const area = useRef<HTMLDivElement>(null)
   const els = useRef<(HTMLButtonElement | null)[]>([])
   const eng = useRef<{ engine: Matter.Engine; bodies: Matter.Body[] } | null>(null)
   const [shake, setShake] = useState({ x: 0, y: 0 })
   const [hop, setHop] = useState<string | null>(null)
   const list = items.slice(0, SPOTS.length)
+  useEffect(() => {
+    if (!rated) return
+    setHop(rated.id)
+    const t = setTimeout(() => setHop(null), 360)
+    return () => clearTimeout(t)
+  }, [rated?.n])
 
   /* 물리 세계 */
   useEffect(() => {
@@ -288,16 +294,15 @@ function Sheet({ children, onClose, label }: { children: React.ReactNode; onClos
 }
 
 /** 평가 카드: 3단계를 고르면 이유 칩이 나와요. '또 살래요'는 재구매 신호 */
-export function RateChips({ p, onClose }: { p: Product; onClose: () => void }) {
-  const { notify } = useApp()
+export function RateChips({ p, onClose, onSaved }: { p: Product; onClose: () => void; onSaved?: () => void }) {
   return (
     <Sheet onClose={onClose} label="평가하기">
       <RateBody
         p={p}
         withTags
         onDone={() => {
-          notify('평가를 남겼어요')
           onClose()
+          onSaved?.()
         }}
       />
     </Sheet>

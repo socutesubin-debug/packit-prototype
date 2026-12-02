@@ -439,6 +439,7 @@ function Inside({ tripId }: { tripId: string }) {
   const bought = products.filter((p) => p.tripId === tripId && p.purchased)
   const [list, setList] = useState(false)
   const [ask, setAsk] = useState<Product | null>(null)
+  const [rated, setRated] = useState<{ id: string; n: number } | null>(null)
   const sum = bought.reduce((s, p) => s + p.price, 0)
   return (
     <>
@@ -447,7 +448,7 @@ function Inside({ tripId }: { tripId: string }) {
         {!list ? (
           bought.length > 0 && (
             <>
-              <FreeInside items={bought} onRate={setAsk} />
+              <FreeInside items={bought} onRate={setAsk} rated={rated} />
               <InsideHint />
             </>
           )
@@ -484,7 +485,7 @@ function Inside({ tripId }: { tripId: string }) {
           <List className="size-6" strokeWidth={1.6} />
         </IconBtn>
       </div>
-      <AnimatePresence>{ask && <RateChips p={products.find((x) => x.id === ask.id) ?? ask} onClose={() => setAsk(null)} />}</AnimatePresence>
+      <AnimatePresence>{ask && <RateChips p={products.find((x) => x.id === ask.id) ?? ask} onClose={() => setAsk(null)} onSaved={() => setRated((r) => ({ id: ask.id, n: (r?.n ?? 0) + 1 }))} />}</AnimatePresence>
     </>
   )
 }
