@@ -84,3 +84,24 @@
 | 핀터레스트 | UI界面分享 여행 앱 | https://kr.pinterest.com/search/pins/?q=xiaohongshu%20app%20ui%20post | 떠 있는 뒤로 버튼 |
 
 검색어: Mobbin `lemon8 post detail` · `post detail comments follow` · `rednote note detail`(빗나감) / Dribbble `community post detail mobile`(빗나감) · `travel post detail app author` → 2번째 못 찾음 / 21st `sticky header on scroll mobile back button` / Layro `sticky header scroll` → **못 찾음**(표·히어로만) / 국내: 당근은 상세 사진이 가려져 있고, 29CM DESIGN.md에 '스크롤된 머리' 상태가 따로 있다는 글만 확인 / 핀터레스트 `post detail page mobile ui author follow`(빗나감) · `xiaohongshu app ui post`. 수빈 레퍼런스에는 상세 화면이 없음. 비핸스 열지 않음.
+
+## ② 작성글 상세 · 정보 카드(영수증) — `detail-receipt/` (12/2 밤)
+보드: `/mnt/project-files/explore-tab/d4-receipt-refboard.jpg` · 시안: `d4-receipt-drafts.jpg` (`?rc=a|b|c`)
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① MCP 21st | Receipt Pricing | https://21st.dev/@n1m4mz/components/receipt-pricing | 같은 문제: 라벨 왼쪽 · 값 오른쪽, 점선 구분, 합계 강조 |
+| ① MCP 21st | Ticket Confirmation Card | https://21st.dev/@ravikatiyar162/components/ticket-confirmation-card | 같은 문제: 점선 + 양옆 홈으로 '종이' 느낌 |
+| ① MCP Layro | 못 찾음 | — | 검색어 receipt → 결과 없음 |
+| ③ Mobbin | Klook 영수증 | https://mobbin.com/screens/163a16bd-e1cc-4957-99d0-a1af37367a3b | 같은 업종(여행) 영수증 |
+| ③ Mobbin | Wolt 주문 내역 | https://mobbin.com/screens/8ea67f27-cf3e-469b-9fbd-3a578223cc9d | 많이 쓰는 앱: 값 오른쪽 정렬 줄 |
+| ③ Dribbble | Goal | https://dribbble.com/shots/202015-Goal | 지그재그 끝 + 합계 띠 |
+| ③ Dribbble | Monthly Email Invoice | https://dribbble.com/shots/2684333-Monthly-Email-Invoice-Reciept | 위 색 띠 + 지그재그 |
+| ⑤ 핀터레스트 | 물결 테두리 티켓 | https://kr.pinterest.com/pin/688347124334543824/ | 종이 모양 + 바코드 |
+| ⑤ 핀터레스트 | 상품 사진 영수증 | https://kr.pinterest.com/pin/844565736355128874/ | 커머스: 상품 + 가격 영수증 |
+| ⑤ 핀터레스트 | Google 영수증 | https://kr.pinterest.com/pin/414823815701137101/ | 단정한 영수증 + 바코드 |
+| ⑤ 비핸스 | 못 찾음(카드 모양) | https://www.behance.net/gallery/257982835/Never-Lose-a-Receipt-Mobile-App-UXUI-Case-Study | 영수증 '스캔' 앱만 나옴 |
+| ④ 국내 | 당근 중고거래 글 상세 | https://oh-my-design.kr/screens/karrot | 같은 문제(글 상세 정보): 카드 없이 카테고리·가격 한 줄 |
+| ④ 국내 | 마이리얼트립 상세 | https://oh-my-design.kr/screens/myrealtrip | 같은 업종(여행): 회색 정보 상자 |
+
+시도한 검색어: Mobbin receipt · Dribbble receipt app ui / receipt card mobile / paper receipt ui / receipt zigzag · 핀터레스트 receipt ui mobile / receipt card ui design · 비핸스 receipt app ui / receipt ui design mobile · 21st receipt card · Layro receipt.
