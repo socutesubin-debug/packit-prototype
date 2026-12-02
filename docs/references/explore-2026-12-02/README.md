@@ -153,3 +153,25 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | 당근 SEED | Identity Placeholder | https://seed-design.io/components/identity-placeholder | 사진 없는 프로필 자리(아바타 사진/이니셜 미정 항목 참고) |
 
 시도: Mobbin toss comments(결과 없음) · 댓글(영문 결과와 같음) · musinsa snap(무신사 없음) · seed-design.io 컴포넌트 목록 · .claude/data/references toss·karrot·ohouse·kakao·naver·bunjang DESIGN.md(댓글 항목 없음, 입력창 값만).
+
+## ② 작성글 상세 · 아래 고정 바 (`detail-bar/`, 12/2 밤)
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① 21st | Share Popover | https://21st.dev/@emiralbayrak038/components/share-popover | 같은 문제: 하트·댓글·공유 + 저장 버튼 한 줄(핀터레스트식) |
+| ① 21st | Post Card | https://21st.dev/@shadcn (21st 검색 'post card') | 좋아요·댓글·공유를 한 줄로 |
+| ① Layro | 못 찾음 | https://layro.dev/@watermeloncorp/share-sheet | 바 컴포넌트 없음, 가장 가까운 건 공유 시트 |
+| ③ Mobbin | Lemon8 글 상세 | https://mobbin.com/screens/f284e624-4931-4643-b56c-018c42cee6ae | 같은 업종(사진 글): 저장 수 + 아이콘 3 |
+| ③ Mobbin | Pinterest 핀 | https://mobbin.com/screens/f9d2911f-b2a6-4f54-8a2b-f981502d40be | 많이 쓰는 앱: 아이콘 3 + 저장 버튼 |
+| ③ Mobbin | 당근 매물 | https://mobbin.com/screens/fc9fcd1b-4f5b-4c77-ba28-ebf2baf51d3b | 하트 + 큰 버튼 하나 |
+| ③ Dribbble | sandow 소셜 글 | https://dribbble.com/shots/25674137-sandow-v2-AI-Fitness-Nutrition-App-Social-Media-Post-UI | 숫자 붙은 아이콘 줄 |
+| ③ Dribbble | VAEL 상세 | https://dribbble.com/shots/27756384-VAEL-v1-Skincare-Brand-Mobile-Shopping-Experience | 아래 꽉 찬 버튼 |
+| ④ 국내 | 29CM 상세 | https://oh-my-design.kr/screens-img/29cm/390-detail.thumb.jpg | 하트·공유 아이콘 + 글자 버튼 |
+| ④ 국내 | 올리브영 상세 | https://oh-my-design.kr/screens-img/oliveyoung/390-detail.thumb.jpg | 아이콘 + 버튼 2개 |
+| ④ 국내 | 마이리얼트립 상세 | https://oh-my-design.kr/screens-img/myrealtrip/390-detail.thumb.jpg | 같은 업종(여행): 저장은 위, 아래는 가격 + 버튼 |
+| ④ 국내 | 당근 상세 | https://oh-my-design.kr/screens-img/karrot/390-detail.thumb.jpg | 버튼 하나 꽉 채움 |
+| ④ 국내 | SEED Reaction Button | https://seed-design.io/components/reaction-button | 하트 + 숫자 규칙 |
+| ⑤ 비핸스 | Lemon8 Case Study | https://www.behance.net/gallery/258684941/Lemon8-Case-Study | Save + 하트·댓글·공유 |
+| ⑤ 핀터레스트 | 못 찾음 | — | 바가 보이는 핀이 없음(대부분 홈·목록) |
+
+시도한 검색어: Mobbin Pinterest pin detail · Dribbble social post detail app / product detail bottom bar · 핀터레스트 post detail app like save bar / mobile app post detail like comment share bar / travel app place detail save button ui · 비핸스 community app post detail ui / travel community app ui ux / lemon8 app ui / xiaohongshu app redesign · 21st sticky bottom action bar like bookmark · Layro like save share action bar bottom / social post like comment share. oh-my-design 무신사·KREAM 상세 화면은 카탈로그에 없음.
