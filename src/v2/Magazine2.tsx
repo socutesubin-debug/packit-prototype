@@ -373,11 +373,20 @@ export function Profile2({ name, z }: { name: string; z: number }) {
   const a = AUTHORS[name] ?? { name, bio: '', subs: 0, cities: [] }
   const posts = finds.filter((f) => f.author === name && (f.photo || f.mine))
   const sub = following.has(name)
+  const [scrolled, setScrolled] = useState(false)
+  // 머리 시안 ?ph=now|a|b|c (12/3)
+  const headTitle = PH === 'a' ? a.name : PH === 'b' ? '프로필' : PH === 'c' ? a.name : null
+  const showTitle = PH === 'c' ? scrolled : true
   return (
-    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
+    <motion.div className="pk fixed inset-0 overflow-y-auto" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 120)} style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
-        <header className="flex h-[60px] items-center px-5">
+        <header className={cn('relative flex h-[60px] items-center px-5', PH !== 'now' && 'sticky top-0 z-10 transition-shadow')} style={PH !== 'now' ? { background: C.bg, boxShadow: scrolled ? 'inset 0 -1px 0 #EDEDED' : undefined } : undefined}>
           <BackButton onClick={close} />
+          {headTitle && (
+            <p className="t-title pointer-events-none absolute inset-0 grid place-items-center transition-opacity" style={{ fontWeight: 600, opacity: showTitle ? 1 : 0 }}>
+              {headTitle}
+            </p>
+          )}
         </header>
         {/* 프로필 정보: 왼쪽 정렬, 숫자 줄 오른쪽에 팔로우 (12/2 탐색 확정, AllTrails식) */}
         <div className="mt-4 px-5">
@@ -626,6 +635,8 @@ export function Write2() {
     </motion.div>
   )
 }
+
+const PH = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('ph') ?? 'now') : 'now'
 
 function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (

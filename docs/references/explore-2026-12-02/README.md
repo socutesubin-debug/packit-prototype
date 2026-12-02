@@ -267,3 +267,25 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ⑤ 비핸스 | 못 찾음 | — | 'text editor mobile toolbar', 'note app editor ui formatting' 모두 빗나감 |
 
 시도한 검색어: Mobbin text formatting / Karrot write post toolbar · Dribbble text editor toolbar mobile(빗나감) / notes app text formatting · 핀터레스트 mobile editor formatting toolbar ui · 21st rich text editor formatting toolbar · Layro toolbar formatting.
+
+## ④ 여행자 프로필 · 머리 (`profile-header/`, 12/3)
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① 21st | Sticky Header | https://21st.dev/@ddoemonn/components/sticky-header | 같은 문제: 넘기면 제목이 막대에 남음 |
+| ① 21st | Go back Button | https://21st.dev/@originui/components/button | 뒤로 버튼 기본형 |
+| ① Layro | 못 찾음 | https://layro.dev/@watermeloncorp/expandable-profile-card | 'profile header' 결과가 프로필 카드·드롭다운뿐 |
+| ③ Mobbin | TikTok 다른 사람 프로필(넘김) | https://mobbin.com/screens/ef68c03b-1801-4247-ade5-67cebdfcbc6b | 많이 쓰는 앱: 넘기면 머리에 아바타 + 팔로우 |
+| ③ Mobbin | Suno 팔로워 | https://mobbin.com/screens/becb4c8b-f661-4c03-bdad-d1755450246b | 뒤로 + 가운데 이름 |
+| ③ Mobbin | Lemon8 프로필 | https://mobbin.com/screens/c0659b0c-2c12-40c6-9ba4-a692d8f4730d | 같은 업종: 가운데 @아이디 항상 |
+| ③ Mobbin | TradingView 프로필 | https://mobbin.com/screens/cc3c1170-ab69-4686-abdb-6948eee1ab41 | 지금 Packit과 같은 왼쪽 정렬 + 뒤로만 |
+| ③ Dribbble | Travel App Profile | https://dribbble.com/shots/27027098-Travel-App-Profile-Discovery-Mobile-UI | 같은 업종(여행) |
+| ③ Dribbble | TravelMate | https://dribbble.com/shots/27804436-Profile-Page-Travel-Mobile-App-TravelMate | 같은 업종(여행) |
+| ④ 국내 | 당근 프로필 | https://mobbin.com/screens/c1d01159-41e0-4855-8ca4-e60a397d5861 | 국내 대표 앱: 뒤로 + 가운데 '프로필' + 공유 |
+| ④ 국내 | SEED Top Navigation | https://seed-design.io/components/top-navigation | 당근 규격: 뒤로 + 가운데 제목 |
+| ⑤ 핀터레스트 | Social Media Profile App | https://kr.pinterest.com/pin/286260120063517283/ | 머리 없이 큰 아바타 |
+| ⑤ 핀터레스트 | Social Profile UI | https://kr.pinterest.com/pin/523473156709788685/ | 사진 위 뒤로·더보기 |
+| ⑤ 비핸스 | Microfinance app profile | https://www.behance.net/gallery/258717393/Microfinance-app-profile-screens | 뒤로 + 제목 |
+| ⑤ 비핸스 | Daily UI 1-10 | https://www.behance.net/gallery/110179713/DailyUI-1-10 | 로고 + 아이콘 머리 |
+
+시도한 검색어: Mobbin Karrot user profile(빗나감) / other user profile follow / Lemon8 profile / Ohouse user profile(빗나감) / Karrot manner temperature · Dribbble travel app user profile · 핀터레스트 community app user profile page ui · 비핸스 user profile mobile app ui · 21st profile header back button name sticky · Layro profile header.
