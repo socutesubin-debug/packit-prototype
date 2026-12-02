@@ -312,28 +312,29 @@ export function StoreThumb({ s, className, big }: { s: Store; className?: string
  * 폭 200 · 사진 4:3(200×150) · 이름 16/600 · 정보 14 회색 · 총 높이 230.
  * 종류 칩은 사진 왼쪽 위, 길찾기는 사진 오른쪽 아래 동그라미(44). 카드를 누르면 상세로.
  */
-/** 아래 매장 카드(12/3 수빈 확정 B · 작은 사진 카드): 폭 160 · 사진 96 · 이름 14 · 정보 12. 높이 160 → 내 위치 버튼·출처 표기는 카드 위 16 */
-const MC_UP = 288
+/** 아래 매장 카드(12/3 수빈 확정 A · 가로 카드): 왼쪽 사진 80 + 종류 · 이름 · 정보 + 오른쪽 길찾기 44, 높이 104 → 내 위치 버튼·출처 표기는 카드 위 16 */
+const MC_UP = 232
 
 function StoreCard({ s }: { s: Store }) {
   const { open, notify } = useApp()
   const walk = Math.max(1, Math.round(s.distance / 80))
   return (
-    <div className="relative w-[160px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-      <button onClick={() => open({ type: 'store', id: s.id })} className="block w-full text-left">
-        <span className="relative block h-24 w-full">
-          <StoreThumb s={s} big className="size-full" />
-        </span>
-        <span className="block px-3 pt-2 pb-3">
-          <span className="block truncate text-[14px] leading-5 font-semibold">{s.name}</span>
-          <span className="mt-0.5 flex h-[18px] gap-1.5 overflow-hidden text-[12px] leading-[18px] whitespace-nowrap" style={{ color: C.sub }}>
+    <div className="relative w-[calc(100vw-56px)] max-w-[340px] shrink-0 snap-start rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+      <button onClick={() => open({ type: 'store', id: s.id })} className="flex w-full items-center gap-3 p-3 pr-14 text-left">
+        <StoreThumb s={s} big className="size-20 shrink-0 overflow-hidden rounded-xl" />
+        <span className="min-w-0">
+          <span className="t-cap2 block" style={{ color: C.ter }}>
+            {s.kind}
+          </span>
+          <span className="block truncate text-[16px] leading-6 font-semibold">{s.name}</span>
+          <span className="mt-1 flex h-5 gap-2 overflow-hidden text-[14px] leading-5 whitespace-nowrap" style={{ color: C.sub }}>
             <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
             <span>{s.distance}m</span>
             <span className="tabular">{s.hours.split(' - ')[1]}까지</span>
           </span>
         </span>
       </button>
-      <button aria-label={`${s.name} 길찾기`} onClick={() => notify(`${s.name}까지 도보 ${walk}분이에요`)} className="hit absolute top-[52px] right-1 grid size-9 place-items-center rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.16)]" style={{ background: C.gray }}>
+      <button aria-label={`${s.name} 길찾기`} onClick={() => notify(`${s.name}까지 도보 ${walk}분이에요`)} className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full" style={{ background: '#F2F2F0', color: C.ink }}>
         <Route className="size-5" strokeWidth={1.6} />
       </button>
     </div>
