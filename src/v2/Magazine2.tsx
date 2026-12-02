@@ -205,90 +205,28 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           )}
         </article>
 
-        {/* 발견 정보 카드 — 시안 rc=a|b|c (지금: 영수증 + 그림자, 값 16) */}
-        {RC === 'c' ? (
-          <div className="mx-5 mt-8">
-            <button
-              onClick={() => {
-                setMapFocus(`post:${f.id}`)
-                closeAll()
-                setTab('map')
-              }}
-              className="relative isolate block h-[130px] w-full overflow-hidden rounded-xl"
-              style={{ background: '#F4F4F4' }}
-            >
-              <MiniMap f={f} className="absolute inset-0" />
-              <span className="t-label absolute right-2 bottom-2 z-[500] flex h-9 items-center gap-1 rounded-full bg-white px-4">
-                지도보기 <ChevronRight className="size-5" strokeWidth={1.6} />
-              </span>
-            </button>
-            <dl className="mt-2 flex flex-col">
-              <RowLine label="위치" value={f.place} />
-              <RowLine label="카테고리" value={f.category === '잡화' ? '캐릭터 · 굿즈' : f.category} />
-              {f.price != null && <RowLine label="가격" value={yenStr(f.price)} sub={`약 ${wonStr(f.price, rate).replace(/^약\s*/, '')}`} strong />}
-            </dl>
-          </div>
-        ) : RC === 'b' ? (
-          <div className="mx-5 mt-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
-            <div className="receipt-edge2 bg-white px-2 pt-4 pb-6">
-              <button
-                onClick={() => {
-                  setMapFocus(`post:${f.id}`)
-                  closeAll()
-                  setTab('map')
-                }}
-                className="relative isolate block h-[130px] w-full overflow-hidden rounded-xl"
-                style={{ background: '#F4F4F4' }}
-              >
-                <MiniMap f={f} className="absolute inset-0" />
-                <span className="t-label absolute right-2 bottom-2 z-[500] flex h-9 items-center gap-1 rounded-full bg-white px-4">
-                  지도보기 <ChevronRight className="size-5" strokeWidth={1.6} />
-                </span>
-              </button>
-              <dl className="t-label mt-4 flex flex-col gap-3 px-3">
-                <RowR label="위치" value={f.place} />
-                <RowR label="카테고리" value={f.category === '잡화' ? '캐릭터 · 굿즈' : f.category} />
-                <div className="border-t border-dashed" style={{ borderColor: C.g3 }} />
-                {f.price != null && (
-                  <div className="flex items-baseline justify-between">
-                    <dt style={{ color: C.sub, fontWeight: 400 }}>가격</dt>
-                    <dd className="text-right">
-                      <span className="t-body-l font-bold">{yenStr(f.price)}</span>
-                      <span className="t-cap block" style={{ color: C.sub }}>
-                        {wonStr(f.price, rate)}
-                      </span>
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </div>
-          </div>
-        ) : (
-          <div className={(RC === 'a' ? 'mx-5' : 'mx-6') + ' mt-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.08)]'}>
-            <div className="receipt-edge bg-white px-2 pt-2 pb-5">
-              <button
-                onClick={() => {
-                  setMapFocus(`post:${f.id}`)
-                  closeAll()
-                  setTab('map')
-                }}
-                className="relative isolate block h-[130px] w-full overflow-hidden rounded-xl"
-                style={{ background: '#F4F4F4' }}
-              >
-                <MiniMap f={f} className="absolute inset-0" />
-                <span className="t-label absolute right-2 bottom-2 z-[500] flex h-9 items-center gap-1 rounded-full bg-white px-4">
-                  지도보기 <ChevronRight className="size-5" strokeWidth={1.6} />
-                </span>
-              </button>
-              <dl className="t-label mt-3 flex flex-col gap-3 px-3">
-                <Row label="위치" value={f.place} small={RC === 'a'} />
-                <Row label="카테고리" value={f.category === '잡화' ? '캐릭터 · 굿즈' : f.category} small={RC === 'a'} />
-                <div className="border-t border-dashed" style={{ borderColor: C.g3 }} />
-                {f.price != null && <Row label="가격" value={`${yenStr(f.price)}`} sub={`(${wonStr(f.price, rate)})`} small={RC === 'a'} />}
-              </dl>
-            </div>
-          </div>
-        )}
+        {/* 발견 정보 카드(12/2 수빈 확정 C) — 카드 없이 지도 + 구분선 줄(당근식) */}
+        <div className="mx-5 mt-8">
+          <button
+            onClick={() => {
+              setMapFocus(`post:${f.id}`)
+              closeAll()
+              setTab('map')
+            }}
+            className="relative isolate block h-[130px] w-full overflow-hidden rounded-xl"
+            style={{ background: '#F4F4F4' }}
+          >
+            <MiniMap f={f} className="absolute inset-0" />
+            <span className="t-label absolute right-2 bottom-2 z-[500] flex h-9 items-center gap-1 rounded-full bg-white px-4">
+              지도보기 <ChevronRight className="size-5" strokeWidth={1.6} />
+            </span>
+          </button>
+          <dl className="mt-2 flex flex-col">
+            <RowLine label="위치" value={f.place} />
+            <RowLine label="카테고리" value={f.category === '잡화' ? '캐릭터 · 굿즈' : f.category} />
+            {f.price != null && <RowLine label="가격" value={yenStr(f.price)} sub={`약 ${wonStr(f.price, rate).replace(/^약\s*/, '')}`} strong />}
+          </dl>
+        </div>
 
         <p className="t-cap mt-4 px-6" style={{ color: C.ter }}>
           {f.date ?? '26.11.26'} · 좋아요 {f.thanks} · 내 여행 저장 {f.saves} · 조회 58
@@ -357,19 +295,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   )
 }
 
-const RC = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('rc') : null
-
-function RowR({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-6">
-      <dt className="shrink-0" style={{ color: C.sub, fontWeight: 400 }}>
-        {label}
-      </dt>
-      <dd className="text-right font-semibold">{value}</dd>
-    </div>
-  )
-}
-
 function RowLine({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
   return (
     <div className="t-label flex min-h-[48px] items-center gap-6 border-b py-3" style={{ borderColor: C.g3 }}>
@@ -378,24 +303,6 @@ function RowLine({ label, value, sub, strong }: { label: string; value: string; 
       </dt>
       <dd className={strong ? 'font-bold' : 'font-semibold'}>
         {value} {sub && <span style={{ color: C.sub, fontWeight: 400 }}>({sub})</span>}
-      </dd>
-    </div>
-  )
-}
-
-function Row({ label, value, sub, small }: { label: string; value: string; sub?: string; small?: boolean }) {
-  return (
-    <div className="flex gap-6">
-      <dt className="w-14 shrink-0" style={{ color: C.sub, fontWeight: 400 }}>
-        {label}
-      </dt>
-      <dd className={(small ? 't-label' : 't-body-m') + ' font-semibold'}>
-        {value}{' '}
-        {sub && (
-          <span className="t-label" style={{ color: C.sub, fontWeight: 400 }}>
-            {sub}
-          </span>
-        )}
       </dd>
     </div>
   )
