@@ -38,3 +38,21 @@
 | 국내 | 직방 · 카카오T · 트리플 DESIGN.md | oh-my-design.kr/design-systems/zigbang · kakaot · triple | 핀 크기 고정 + 옅은 그림자 / 고른 표시만 강조 / 핀 누르면 카드 |
 | MCP | 21st mapcn MarkerLabel · wensity Marker | https://21st.dev/@mapcn/components/mapcn-marker-label · https://21st.dev/@wensity/components/marker | 핀 + 이름표, 상태별 핀 |
 | 못 찾음 | Layro(지도 핀 없음), 비핸스('map marker app', 'travel map pin ui'), 다방(핀 기록 없음) | | |
+
+## ③ 아래 매장 카드 — `cards/`
+
+보드: `/mnt/project-files/map-tab/m3-card-refboard.jpg`, 시안 `m3-card-drafts.jpg` (`?mc=now|a|b|c`).
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| Mobbin | Wolt 지도 카드 | https://mobbin.com/screens/ab3f783b-8b75-460b-9b6c-da385ff1b4e0 | 같은 문제: 작은 가로 카드 + 다음 카드 살짝 |
+| Mobbin | Klook 지도 | (②와 같음) | 같은 업종(여행, 도쿄): 가로 카드 + 오른쪽 길찾기 |
+| Mobbin | Airbnb 매장 목록 | https://mobbin.com/screens/69ae862c-b11e-4c9c-94ce-d645ca8ccc0a | 사진 + 이름·종류·주소 줄 |
+| Mobbin | Airbnb 큰 카드 | https://mobbin.com/screens/538cf0e6-0926-489b-bfd9-c8669cf2bf29 | 반대 사례: 큰 사진 카드가 지도를 가림 |
+| Dribbble | Location Card UI | https://dribbble.com/shots/27389166 | 이름 + 주소 + 거리 + 동그라미 버튼 |
+| Dribbble | Trip Planner Map | https://dribbble.com/shots/27734500 | 지도 넓게, 카드 아래 |
+| 핀터레스트 | 지도 + 가로 카드 | https://kr.pinterest.com/pin/526499012706570193/ | 사진 72 + 글 3줄 가로 카드 |
+| 핀터레스트 | corner | https://kr.pinterest.com/pin/89649848826407129/ | 반대 사례: 사진이 주인공일 때 큰 카드 |
+| 국내 | 카카오T · 당근 · 트리플 · 직방 DESIGN.md | oh-my-design.kr/design-systems/kakaot · karrot · triple · zigbang | 지도가 주인공 / 1:1 사진 + 두 줄 / 옆으로 넘김 / 폭 고정 |
+| MCP | 21st Map Placeholder · Place Card | https://21st.dev/@aadixc0de/components/map-placeholder · https://21st.dev/@shadcnspace/components/card-23 | 장소 카드 + 길찾기 |
+| 못 찾음 | Layro('map marker pin', 'location card'), 비핸스 | | |

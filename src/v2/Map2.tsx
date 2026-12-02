@@ -237,7 +237,7 @@ export function Map2() {
       </AnimatePresence>
 
       {/* 지도 출처 표기 */}
-      <p className={`t-cap2 absolute left-5 z-[10] bottom-[calc(352px+env(safe-area-inset-bottom))] rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
+      <p className={`t-cap2 absolute left-5 z-[10] rounded-full bg-white/80 px-2`} style={{ color: C.sub, bottom: `calc(${MC_UP}px + env(safe-area-inset-bottom))` }}>
         <a href="https://openfreemap.org" target="_blank" rel="noreferrer">
           OpenFreeMap
         </a>{' '}
@@ -252,7 +252,7 @@ export function Map2() {
       </p>
 
       {/* 내 위치로 */}
-      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] bottom-[calc(352px+env(safe-area-inset-bottom))] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
+      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`} style={{ bottom: `calc(${MC_UP}px + env(safe-area-inset-bottom))` }}>
         <Crosshair className="size-6" strokeWidth={1.6} />
       </IconBtn>
 
@@ -312,9 +312,77 @@ export function StoreThumb({ s, className, big }: { s: Store; className?: string
  * 폭 200 · 사진 4:3(200×150) · 이름 16/600 · 정보 14 회색 · 총 높이 230.
  * 종류 칩은 사진 왼쪽 위, 길찾기는 사진 오른쪽 아래 동그라미(44). 카드를 누르면 상세로.
  */
+/** 아래 매장 카드 시안 ?mc=now|a|b|c (12/3) — 카드 높이에 따라 내 위치 버튼·출처 표기 높이가 바뀜 */
+const MC = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('mc') ?? 'now') : 'now'
+const MC_UP = { now: 352, a: 232, b: 288, c: 204 }[MC as 'now'] ?? 352
+
 function StoreCard({ s }: { s: Store }) {
   const { open, notify } = useApp()
   const walk = Math.max(1, Math.round(s.distance / 80))
+  const info = (
+    <>
+      <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
+      <span>{s.distance}m</span>
+      <span className="tabular">{s.hours.split(' - ')[1]}까지</span>
+    </>
+  )
+  const route = (cls: string, size = 'size-11') => (
+    <button aria-label={`${s.name} 길찾기`} onClick={() => notify(`${s.name}까지 도보 ${walk}분이에요`)} className={`absolute grid ${size} place-items-center rounded-full ${cls}`}>
+      <Route className="size-5" strokeWidth={1.6} />
+    </button>
+  )
+  if (MC === 'a')
+    return (
+      <div className="relative w-[calc(100vw-56px)] max-w-[340px] shrink-0 snap-start rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+        <button onClick={() => open({ type: 'store', id: s.id })} className="flex w-full items-center gap-3 p-3 pr-14 text-left">
+          <StoreThumb s={s} big className="size-20 shrink-0 overflow-hidden rounded-xl" />
+          <span className="min-w-0">
+            <span className="t-cap2 block" style={{ color: C.ter }}>
+              {s.kind}
+            </span>
+            <span className="block truncate text-[16px] leading-6 font-semibold">{s.name}</span>
+            <span className="mt-1 flex h-5 gap-2 overflow-hidden text-[14px] leading-5 whitespace-nowrap" style={{ color: C.sub }}>
+              {info}
+            </span>
+          </span>
+        </button>
+        {route('top-1/2 right-2 -translate-y-1/2 bg-[#F2F2F0]', 'size-11')}
+      </div>
+    )
+  if (MC === 'b')
+    return (
+      <div className="relative w-[160px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+        <button onClick={() => open({ type: 'store', id: s.id })} className="block w-full text-left">
+          <span className="relative block h-24 w-full">
+            <StoreThumb s={s} big className="size-full" />
+          </span>
+          <span className="block px-3 pt-2 pb-3">
+            <span className="block truncate text-[14px] leading-5 font-semibold">{s.name}</span>
+            <span className="mt-0.5 flex h-[18px] gap-1.5 overflow-hidden text-[12px] leading-[18px] whitespace-nowrap" style={{ color: C.sub }}>
+              {info}
+            </span>
+          </span>
+        </button>
+        {route('top-[52px] right-1 bg-[#6B6B70] text-white shadow-[0_2px_8px_rgba(0,0,0,0.16)]', 'size-9')}
+      </div>
+    )
+  if (MC === 'c')
+    return (
+      <div className="relative w-[calc(100vw-56px)] max-w-[340px] shrink-0 snap-start rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+        <button onClick={() => open({ type: 'store', id: s.id })} className="block h-[76px] w-full px-4 py-3 pr-14 text-left">
+          <span className="flex items-center gap-2">
+            <span className="truncate text-[16px] leading-6 font-semibold">{s.name}</span>
+            <span className="t-cap2 shrink-0" style={{ color: C.ter }}>
+              {s.kind}
+            </span>
+          </span>
+          <span className="mt-1 flex h-5 gap-2 overflow-hidden text-[14px] leading-5 whitespace-nowrap" style={{ color: C.sub }}>
+            {info}
+          </span>
+        </button>
+        {route('top-1/2 right-2 -translate-y-1/2 bg-[#F2F2F0]', 'size-11')}
+      </div>
+    )
   return (
     <div className="relative w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
       <button onClick={() => open({ type: 'store', id: s.id })} className="block w-full text-left">
