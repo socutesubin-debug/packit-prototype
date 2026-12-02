@@ -126,7 +126,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   const f = finds.find((x) => x.id === id)
   const [text, setText] = useState('')
   const [slide, setSlide] = useState(0)
-  const [cmOpen, setCmOpen] = useState(false)
   const cmRef = useRef<HTMLInputElement>(null)
   if (!f) return null
   const photos = f.photos ?? (f.photo ? [f.photo] : [])
@@ -139,7 +138,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
     addComment(f.id, text.trim())
     setText('')
   }
-  const pill = CM !== null
   const form = (
     <form
       onSubmit={(e) => {
@@ -148,20 +146,13 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
       }}
       className="relative"
     >
-      <input ref={cmRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="댓글을 남겨 주세요" aria-label="댓글" className={cn('t-label h-11 w-full border bg-white px-5 outline-none', pill ? 'rounded-full pr-14' : 'rounded-xl')} style={{ borderColor: C.line }} />
-      {pill && (
-        <button type="submit" aria-label="댓글 올리기" disabled={!text.trim()} className="t-label absolute top-0 right-0 grid h-11 place-items-center px-4 font-semibold" style={{ color: text.trim() ? C.ink : C.ter }}>
-          올리기
-        </button>
-      )}
+      <input ref={cmRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="댓글을 남겨 주세요" aria-label="댓글" className="t-label h-11 w-full rounded-full border bg-white px-5 pr-14 outline-none" style={{ borderColor: C.line }} />
+      <button type="submit" aria-label="댓글 올리기" disabled={!text.trim()} className="t-label absolute top-0 right-0 grid h-11 place-items-center px-4 font-semibold" style={{ color: text.trim() ? C.ink : C.ter }}>
+        올리기
+      </button>
     </form>
   )
   const openComment = () => {
-    if (CM === 'c') {
-      setCmOpen(true)
-      setTimeout(() => cmRef.current?.focus(), 50)
-      return
-    }
     document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     setTimeout(() => cmRef.current?.focus({ preventScroll: true }), 400)
   }
@@ -265,11 +256,10 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           {f.date ?? '26.11.26'} · 좋아요 {f.thanks} · 내 여행 저장 {f.saves} · 조회 58
         </p>
 
-        {/* 댓글 — 시안 cm=a|b|c */}
+        {/* 댓글(12/2 수빈 확정 A): 목록 끝 알약 입력창 + 올리기, 하단 댓글 아이콘 → 여기로 내려와 입력 */}
         <section className="mt-8 px-5" id="comments">
           <h2 className="t-label font-semibold">댓글 {cs.length}</h2>
-          {CM === 'b' && <div className="mt-3">{form}</div>}
-          {cs.length === 0 && CM && (
+          {cs.length === 0 && (
             <p className="t-label py-8 text-center" style={{ color: C.ter, fontWeight: 400 }}>
               아직 댓글이 없어요.
               <br />
@@ -291,20 +281,9 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
               </li>
             ))}
           </ul>
-          {(CM === null || CM === 'a') && <div className="mt-5">{form}</div>}
+          <div className="mt-5">{form}</div>
         </section>
       </div>
-
-      {CM === 'c' && cmOpen && (
-        <div className="fixed inset-x-0 bottom-0 z-20 bg-white shadow-[0_-2px_8px_rgba(0,0,0,0.08)]">
-          <div className="mx-auto flex max-w-[480px] items-center gap-2 px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-            <div className="flex-1">{form}</div>
-            <IconBtn label="닫기" onClick={() => setCmOpen(false)}>
-              <X className="size-5" strokeWidth={1.6} />
-            </IconBtn>
-          </div>
-        </div>
-      )}
 
       {/* 하단: 좋아요 · 댓글 · 공유 · 내 여행에 저장 */}
       <div className="fixed inset-x-0 bottom-0 z-10 rounded-t-[32px] bg-white shadow-[inset_0_1px_0_#EDEDED]">
@@ -336,8 +315,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
     </motion.div>
   )
 }
-
-const CM = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('cm') : null
 
 function RowLine({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
   return (
