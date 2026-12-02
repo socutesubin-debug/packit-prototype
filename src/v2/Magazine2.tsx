@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Bookmark, Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag, X } from 'lucide-react'
+import { ArrowUp, Bookmark, Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import cups1 from '@/assets/photos/cups1.jpg'
 import cups2 from '@/assets/photos/cups2.jpg'
@@ -146,10 +146,26 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
       }}
       className="relative"
     >
-      <input ref={cmRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="댓글을 남겨 주세요" aria-label="댓글" className="t-label h-11 w-full rounded-full border bg-white px-5 pr-14 outline-none" style={{ borderColor: C.line }} />
-      <button type="submit" aria-label="댓글 올리기" disabled={!text.trim()} className="t-label absolute top-0 right-0 grid h-11 place-items-center px-4 font-semibold" style={{ color: text.trim() ? C.ink : C.ter }}>
-        올리기
-      </button>
+      <input
+        ref={cmRef}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="댓글을 남겨 주세요"
+        aria-label="댓글"
+        className={cn('t-label h-11 w-full rounded-full px-5 pr-14 outline-none', CI ? 'border-0 focus:shadow-[inset_0_0_0_2px_#111]' : 'border bg-white')}
+        style={CI ? { background: '#EDEDEB' } : { borderColor: C.line }}
+      />
+      {CI === 'c' ? (
+        <button type="submit" aria-label="댓글 올리기" disabled={!text.trim()} className="absolute top-0 right-0 grid size-11 place-items-center">
+          <span className="grid size-8 place-items-center rounded-full text-white" style={{ background: text.trim() ? C.ink : '#C4C4C0' }}>
+            <ArrowUp className="size-4" strokeWidth={2.4} />
+          </span>
+        </button>
+      ) : (
+        <button type="submit" aria-label="댓글 올리기" disabled={!text.trim()} className="t-label absolute top-0 right-0 grid h-11 place-items-center px-4 font-semibold" style={{ color: text.trim() ? C.ink : C.ter }}>
+          올리기
+        </button>
+      )}
     </form>
   )
   const openComment = () => {
@@ -315,6 +331,8 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
     </motion.div>
   )
 }
+
+const CI = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('ci') : null
 
 function RowLine({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
   return (

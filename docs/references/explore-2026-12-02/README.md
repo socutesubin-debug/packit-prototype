@@ -142,3 +142,14 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | Magic UI | Tweet Card | https://magicui.design/docs/components/tweet-card | 이름·아이디·본문 위계 |
 
 시도한 검색어: 21st comment input / social post comments mobile · Layro comment section / reply thread chat · Magic UI 전체 컴포넌트 목록(댓글 전용 없음).
+
+### ② 댓글 · 국내 디자인 시스템 (수빈 요청) — 보드 `/mnt/project-files/explore-tab/d5-comments-kr-board.jpg` (시안 `?ci=b|c`)
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| 토스 TDS | TextField | https://tossmini-docs.toss.im/tds-mobile/components/TextField/text-field/ | 많이 쓰는 앱: 입력창 = 회색 채움, 테두리 없음 (Packit 칩 #EDEDEB 규칙과 같은 방식) |
+| 토스 TDS | TextArea | https://tossmini-docs.toss.im/tds-mobile/components/TextField/text-area/ | 여러 줄도 같은 회색 상자 |
+| 당근 SEED | Text Input | https://seed-design.io/components/text-input | 쓰는 중에는 검정 테두리로 상태 표시 |
+| 당근 SEED | Reaction Button | https://seed-design.io/components/reaction-button | 하트 + 숫자(아래 고정 바 참고) |
+| 당근 SEED | Identity Placeholder | https://seed-design.io/components/identity-placeholder | 사진 없는 프로필 자리(아바타 사진/이니셜 미정 항목 참고) |
+
+시도: Mobbin toss comments(결과 없음) · 댓글(영문 결과와 같음) · musinsa snap(무신사 없음) · seed-design.io 컴포넌트 목록 · .claude/data/references toss·karrot·ohouse·kakao·naver·bunjang DESIGN.md(댓글 항목 없음, 입력창 값만).
