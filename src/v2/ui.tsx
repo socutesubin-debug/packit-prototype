@@ -282,7 +282,8 @@ export function Chip2({ active, onClick, children, dark, className }: { active?:
 /* 시안(12/2 탐색 3번): ?sh=a 큰 제목·선 없음(Surf Coffee) · b 지금 크기·선만 뺌 */
 /* 섹션 제목(12/2 탐색 확정): 큰 제목, 밑줄 없음 — 여백으로 구분 */
 export function SectionHead({ children, className }: { children: ReactNode; className?: string }) {
-  return <h2 className={cn('t-h3', className)}>{children}</h2>
+  // 섹션 제목 18/26/600 (12/2 수빈 확정: 20 → 18, 커버 제목 24와 구분)
+  return <h2 className={cn('t-body-l', className)}>{children}</h2>
 }
 
 /**
