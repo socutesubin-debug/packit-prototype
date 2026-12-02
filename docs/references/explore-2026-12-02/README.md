@@ -47,3 +47,25 @@
 | 12 | 핀터레스트 | REDNote 피드 | https://kr.pinterest.com/pin/836402962021075470/ | 사진 높이가 제각각인 매이슨리 |
 
 검색어: Mobbin `lemon8` · `pinterest home feed` · `rednote` · `community posts grid price` / Dribbble `travel community feed app` · `pinterest style feed mobile` / 21st·Layro `product card` / 핀터레스트 `rednote app ui`. 오늘의집은 oh-my-design에 화면 캡처가 없어 글(카드: 투명 · 정사각 · 여백 없음)만 확인. 비핸스는 핀터레스트에서 2개를 채워 이번엔 열지 않음.
+
+## ④-2 저장(북마크·하트) 카드 (12/2 밤) — `cards-save/`
+
+보드: `cards-save/00-board.jpg` (= `/mnt/project-files/explore-tab/s4-save-refboard.jpg`)
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| MCP | 21st Bookmark Icon Button | https://21st.dev/@ozantekin/components/bookmark-icon-button | 테두리만 있는 작은 북마크, 누르면 채워짐 |
+| MCP | 21st Heart Favorite | https://21st.dev/@moumensoliman/components/heart-favorite-shadcnui | 선 하트 하나 |
+| Mobbin | Klook 위시리스트 | https://mobbin.com/screens/931f4bea-e850-4cb9-850f-bfe9c2f456e3 | 여행: 사진 오른쪽 위 채운 하트 |
+| Mobbin | On 즐겨찾기 | https://mobbin.com/screens/3676477f-247e-441f-8988-8f9a48c20124 | 동그라미 없이 하트만 |
+| Mobbin | Pinterest 보드 | https://mobbin.com/screens/fe2ff85e-abfa-4575-8493-774306138a2f | 많이 쓰는 앱: 구석 작은 핀 아이콘 |
+| Dribbble | Product Card UI | https://dribbble.com/shots/26916900-Product-Card-UI-Light-Dark-Mode | 반투명 작은 원 + 선 하트 |
+| Dribbble | Sneaker Shopping App | https://dribbble.com/shots/27932983-Sneaker-Shopping-App-Shoe-Scanner-Mobile-App | 어두운 카드 위 작은 원 하트 |
+| 국내 | 29CM 모바일 BEST | https://oh-my-design.kr/design-systems/29cm#screens | 사진 위 흰 선 하트(원 없음) |
+| 국내 | 마이리얼트립 | https://oh-my-design.kr/design-systems/myrealtrip#screens | 여행 앱의 저장 = 북마크 |
+| 국내(글) | 번개장터 DESIGN.md | `.claude/data/references/bunjang/DESIGN.md` | 사진 위 선 하트 + 옅은 안쪽 빛으로 어떤 사진에서도 보이게 |
+| 수빈 | Surf Coffee | `docs/references/home-2026-12-02/surf-coffee-baklashkin.jpg` | 카드 대신 칩 줄의 찜 모아보기 |
+| 핀터레스트 | RedNote 프로필 | https://kr.pinterest.com/pin/1136384918480896883/ | 작성자 줄 끝 하트 + 수 |
+| 핀터레스트 | Wishlist App | https://kr.pinterest.com/pin/247909154485720520/ | 카드 아래 이름·가격만 |
+
+검색어: Mobbin `wishlist heart grid` · `bookmark post feed` · `pinterest save pin` / Dribbble `travel card bookmark`(데스크톱만 나와 버림) · `mobile product card wishlist` / 21st `card bookmark favorite heart button image` / Layro `bookmark favorite card` · `like heart wishlist save toggle` → **Layro 못 찾음**(카드·토글만 나오고 저장 버튼이 있는 카드 없음) / 핀터레스트 `app card ui bookmark icon` · `travel app ui save heart card` · `product grid wishlist heart mobile ui` / oh-my-design: KREAM·무신사는 화면에 카드 하트가 안 보여 제외. 비핸스는 이번에 열지 않음.
