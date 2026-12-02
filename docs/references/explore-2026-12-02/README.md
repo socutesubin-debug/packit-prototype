@@ -249,3 +249,21 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ④ 국내 | SEED Text Input https://seed-design.io/components/text-input | 회색 안내 문구 칸 규격 |
 | ⑤ 비핸스 | Create Post | 설명 상자 |
 | ⑤ 핀터레스트 | Edits | 메모식 본문 |
+
+## ③ 글 작성 · 도구 막대 + 서식 패널 (`write-toolbar/`, 12/3)
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① 21st | Rich Text Editor | https://21st.dev/@iamtoribryan/components/rich-text-editor | 입력칸 위에 붙은 서식 줄 |
+| ① 21st | Formatting Toolbar | https://21st.dev/@cnippet-dev/components/formatting-toolbar | 아이콘만 있는 서식 줄 |
+| ① Layro | 못 찾음 | https://layro.dev/@kokonut-labs/toolbar | 'toolbar formatting' 결과가 캔버스·벡터 도구 막대뿐 |
+| ③ Mobbin | stoic. 서식 패널 | https://mobbin.com/screens/b209d3f9-aa6d-4376-a6e6-af321b2b1bb9 | 같은 문제: B I U S + 제목/본문, 고른 것은 검정 채움 |
+| ③ Mobbin | Medium 글 서식 | https://mobbin.com/screens/86a0a4cf-af92-4869-b7bf-e99a64ca53b3 | 많이 쓰는 앱: 키보드 위 글자 서식 줄 |
+| ③ Dribbble | Noto Notes App | https://dribbble.com/shots/27557898-Noto-Notes-App | 아래 떠 있는 알약(지금 Packit과 같은 방식) |
+| ③ Dribbble | Inkling | https://dribbble.com/shots/27879168-Inkling-Notes-Journal-App | 입력칸 안 아이콘 줄 |
+| ④ 국내 | 당근 동네생활 글쓰기 | https://mobbin.com/screens/9508d780-10ff-46e1-b7a8-e71734d1dfbc · https://mobbin.com/screens/2999f56d-2e7a-48d4-b13b-5cd530933c9b | 국내 대표 앱: 화면 끝까지 붙은 막대 + 위 구분선, 아이콘 + 글자 |
+| ⑤ 핀터레스트 | Linear 이슈 편집 | https://kr.pinterest.com/pin/89649848826610833/ | 키보드 위 붙은 줄 |
+| ⑤ 핀터레스트 | Notis+ | https://kr.pinterest.com/pin/462604192999390872/ | 떠 있는 어두운 알약 |
+| ⑤ 비핸스 | 못 찾음 | — | 'text editor mobile toolbar', 'note app editor ui formatting' 모두 빗나감 |
+
+시도한 검색어: Mobbin text formatting / Karrot write post toolbar · Dribbble text editor toolbar mobile(빗나감) / notes app text formatting · 핀터레스트 mobile editor formatting toolbar ui · 21st rich text editor formatting toolbar · Layro toolbar formatting.
