@@ -31,7 +31,6 @@ export function FindImage({ f, className }: { f: Find; className?: string }) {
 }
 
 /* ───────── 매거진 홈 ───────── */
-const CV = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('cv')) || 'now'
 export function Magazine2() {
   const { finds, open } = useApp()
   const city = '도쿄'
@@ -59,37 +58,9 @@ export function Magazine2() {
       </div>
       <div className="h-4" />
 
-      {/* 시안(12/2 섹션별 ②-커버): ?cv=a 여백 카드 + 사진 위 제목·부제(29CM·DICE) · b 꽉 찬 사진 400 + 사진 위 제목·부제(Travel Journal) · c 커버 없음(Surf Coffee) · 없음 = 지금 */}
-      {tab === 'all' && CV === 'now' && (
-        <>
-          {/* 커버 스토리 402×468 */}
-          <button onClick={() => open({ type: 'story', id: 'st1' })} className="relative block h-[468px] w-full overflow-hidden text-left">
-            <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
-            <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/0 to-black/0" />
-            <span className="absolute bottom-5 left-5 flex gap-1">
-              <span className="h-1.5 w-9 rounded-full bg-white" />
-              <span className="h-1.5 w-3 rounded-full bg-white/60" />
-              <span className="h-1.5 w-3 rounded-full bg-white/60" />
-            </span>
-            <span className="t-h1 absolute right-5 bottom-10 left-5 text-white">
-              도쿄에서 발견한,
-              <br />
-              오래 간직하고 싶은 물건들
-            </span>
-          </button>
-          <div className="px-5 pt-6">
-            <p className="t-label" style={{ color: C.sub }}>
-              장인의 손길과 지역의 이야기가 담긴 물건들
-            </p>
-            <p className="t-cap mt-2" style={{ color: C.ter }}>
-              2025년 10월 29일
-            </p>
-          </div>
-        </>
-      )}
-
-      {tab === 'all' && (CV === 'a' || CV === 'b') && (
-        <button onClick={() => open({ type: 'story', id: 'st1' })} className={cn('relative block h-[400px] overflow-hidden text-left', CV === 'a' ? 'mx-5 w-[calc(100%-40px)] rounded-xl' : 'w-full')}>
+      {/* 큐레이션 커버(12/2 수빈 확정 A): 여백 카드 · 모서리 12 · 높이 400 · 사진 위 제목·부제 (29CM · DICE) */}
+      {tab === 'all' && (
+        <button onClick={() => open({ type: 'story', id: 's-crafts' })} className="relative mx-5 block h-[400px] w-[calc(100%-40px)] overflow-hidden rounded-xl text-left">
           <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
           <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/0" />
           <span className="absolute right-5 bottom-6 left-5 text-white">
@@ -102,7 +73,7 @@ export function Magazine2() {
           </span>
         </button>
       )}
-      <section className={cn('px-5', tab === 'all' && CV === 'c' ? 'mt-2' : 'mt-12')}>
+      <section className="mt-12 px-5">
         <SectionHead>{tab === 'tip' ? '여행자들의 팁' : tab === 'course' ? '여행자들의 코스' : '여행자들의 발견'}</SectionHead>
         <ul className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-6">
           {list.map((f) => (
