@@ -31,6 +31,7 @@ export function FindImage({ f, className }: { f: Find; className?: string }) {
 }
 
 /* ───────── 매거진 홈 ───────── */
+const CV = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('cv')) || 'now'
 export function Magazine2() {
   const { finds, open } = useApp()
   const city = '도쿄'
@@ -58,7 +59,8 @@ export function Magazine2() {
       </div>
       <div className="h-4" />
 
-      {tab === 'all' && (
+      {/* 시안(12/2 섹션별 ②-커버): ?cv=a 여백 카드 + 사진 위 제목·부제(29CM·DICE) · b 꽉 찬 사진 400 + 사진 위 제목·부제(Travel Journal) · c 커버 없음(Surf Coffee) · 없음 = 지금 */}
+      {tab === 'all' && CV === 'now' && (
         <>
           {/* 커버 스토리 402×468 */}
           <button onClick={() => open({ type: 'story', id: 'st1' })} className="relative block h-[468px] w-full overflow-hidden text-left">
@@ -86,7 +88,21 @@ export function Magazine2() {
         </>
       )}
 
-      <section className="mt-12 px-5">
+      {tab === 'all' && (CV === 'a' || CV === 'b') && (
+        <button onClick={() => open({ type: 'story', id: 'st1' })} className={cn('relative block h-[400px] overflow-hidden text-left', CV === 'a' ? 'mx-5 w-[calc(100%-40px)] rounded-xl' : 'w-full')}>
+          <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/0" />
+          <span className="absolute right-5 bottom-6 left-5 text-white">
+            <span className="t-h2 block">
+              도쿄에서 발견한,
+              <br />
+              오래 간직하고 싶은 물건들
+            </span>
+            <span className="t-label mt-2 block text-white/85">장인의 손길과 지역의 이야기가 담긴 물건들</span>
+          </span>
+        </button>
+      )}
+      <section className={cn('px-5', tab === 'all' && CV === 'c' ? 'mt-2' : 'mt-12')}>
         <SectionHead>{tab === 'tip' ? '여행자들의 팁' : tab === 'course' ? '여행자들의 코스' : '여행자들의 발견'}</SectionHead>
         <ul className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-6">
           {list.map((f) => (
