@@ -1,6 +1,6 @@
 import Matter from 'matter-js'
 import { AnimatePresence, motion } from 'motion/react'
-import { StickyNote } from 'lucide-react'
+import { Plus, StickyNote } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Product, Review } from '@/lib/types'
 import { useApp } from '@/lib/store'
@@ -223,6 +223,8 @@ function RateBody({ p, onDone, withTags }: { p: Product; onDone: () => void; wit
   const [mood, setMood] = useState<Review['mood'] | null>(p.myMood ?? null)
   const [tags, setTags] = useState<string[]>(p.myTags ?? [])
   const [note, setNote] = useState(p.myNote ?? '')
+  /* 메모는 접어 두고 '+ 한 줄 메모'를 누를 때만 펼쳐요 (이미 쓴 메모가 있으면 펼친 채로) */
+  const [noteOpen, setNoteOpen] = useState(!!p.myNote)
   const pick = (m: Review['mood']) => {
     setMood(m)
     if (m !== mood) setTags([])
@@ -267,20 +269,27 @@ function RateBody({ p, onDone, withTags }: { p: Product; onDone: () => void; wit
                 )
               })}
             </div>
-            {/* 한 줄 메모 (선택) — 나중에 캐리어를 보며 추억할 때 읽혀요 */}
-            <label className="mt-4 flex h-12 items-center gap-3 rounded-full px-4" style={{ background: C.bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' }}>
-              <StickyNote className="size-5 shrink-0" style={{ color: C.ter }} strokeWidth={1.6} />
-              <input
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                maxLength={60}
-                placeholder="한 줄 메모 남기기 (선택)"
-                aria-label="한 줄 메모"
-                className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#737370]"
-                enterKeyHint="done"
-                onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
-              />
-            </label>
+            {/* 한 줄 메모 (선택, 접힘) — 나중에 캐리어를 보며 추억할 때 읽혀요 */}
+            {noteOpen ? (
+              <motion.label initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={MOTION.standard} className="mt-4 flex h-12 items-center gap-3 rounded-full px-4" style={{ background: C.bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' }}>
+                <StickyNote className="size-5 shrink-0" style={{ color: C.ter }} strokeWidth={1.6} />
+                <input
+                  autoFocus={!p.myNote}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  maxLength={60}
+                  placeholder="한 줄 메모 남기기 (선택)"
+                  aria-label="한 줄 메모"
+                  className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#737370]"
+                  enterKeyHint="done"
+                  onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
+                />
+              </motion.label>
+            ) : (
+              <button onClick={() => setNoteOpen(true)} className="t-label hit mt-3 flex items-center gap-1" style={{ color: C.sub }}>
+                <Plus className="size-4" strokeWidth={1.8} />한 줄 메모
+              </button>
+            )}
             <button
               onClick={() => {
                 update(p.id, { myMood: mood, myTags: tags, myNote: note.trim() || undefined })
