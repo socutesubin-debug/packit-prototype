@@ -352,7 +352,6 @@ export function RateChips({ p, onClose, onSaved }: { p: Product; onClose: () => 
  *  위에는 내 평가 탭(Mobbin DoorDash 'Loved / Liked / Didn't like' 벤치마킹).
  *  줄에는 평가만 보이고, 이유 칩·메모는 눌러서 여는 평가 카드에서 봐요.
  *  '전체'에서는 아직 평가 안 한 물건이 맨 위에 '평가하기'와 함께 모여요. */
-type Tab = 'all' | Review['mood']
 
 function Row({ p, onRate }: { p: Product; onRate: (p: Product) => void }) {
   return (
@@ -383,25 +382,14 @@ function Row({ p, onRate }: { p: Product; onRate: (p: Product) => void }) {
 }
 
 export function BoughtList({ items, onRate }: { items: Product[]; onRate: (p: Product) => void }) {
-  const [tab, setTab] = useState<Tab>('all')
-  const count = (k: Tab) => (k === 'all' ? items.length : items.filter((p) => p.myMood === k).length)
-  /* 전체: 평가 안 한 물건 먼저, 나머지는 산 순서 그대로 */
-  const shown = tab === 'all' ? [...items.filter((p) => !p.myMood), ...items.filter((p) => p.myMood)] : items.filter((p) => p.myMood === tab)
+  /* 평가 안 한 물건 먼저, 나머지는 산 순서 그대로 (상단 평가 탭은 12/2 폐기: 너무 복잡) */
+  const todo = items.filter((p) => !p.myMood)
+  const shown = [...todo, ...items.filter((p) => p.myMood)]
   return (
-    <div className="pb-6">
-      <div role="tablist" aria-label="내 평가" className="sticky top-0 z-10 flex gap-5 px-5 pt-4" style={{ background: C.bg, boxShadow: 'inset 0 -1px 0 rgba(0,0,0,0.06)' }}>
-        {(['all', 'good', 'soso', 'bad'] as const).map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className="t-label relative flex h-11 items-center gap-1" style={{ color: tab === k ? C.ink : C.ter, fontWeight: tab === k ? 600 : 400 }}>
-            {k !== 'all' && <MoodIcon mood={k} className="size-4" />}
-            {k === 'all' ? '전체' : MOOD[k].label}
-            <span className="tabular">{count(k)}</span>
-            {tab === k && <motion.span layoutId="mood-tab" className="absolute inset-x-0 bottom-0 h-[2px] rounded-full" style={{ background: C.ink }} transition={MOTION.standard} />}
-          </button>
-        ))}
-      </div>
-      {tab === 'all' && items.some((p) => !p.myMood) && (
-        <p className="t-cap mt-4 px-5" style={{ color: C.sub }}>
-          아직 평가 안 한 물건 {items.filter((p) => !p.myMood).length}개가 맨 위에 있어요
+    <div className="pt-4 pb-6">
+      {todo.length > 0 && (
+        <p className="t-cap px-5" style={{ color: C.sub }}>
+          아직 평가 안 한 물건 {todo.length}개가 맨 위에 있어요
         </p>
       )}
       <ul className="mt-3 flex flex-col gap-2 px-5">
