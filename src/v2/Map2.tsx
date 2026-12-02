@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronDown, ChevronLeft, Copy, Maximize2, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
+import { Search, Check, ChevronDown, ChevronLeft, Copy, Maximize2, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -109,6 +109,13 @@ export function Map2() {
   const stores = STORES.filter((s) => !openOnly || s.open).sort((a, b) => (near ? a.distance - b.distance : 0))
   const flags = finds.filter((f) => f.city === '도쿄' && (f.photo || f.mine))
 
+  const backToPost = () => {
+    if (!returnTo) return
+    const id = returnTo
+    setReturnTo(null)
+    setTab('magazine')
+    open({ type: 'find', id })
+  }
   const go = (id: string, scroll = true) => {
     setSel(id)
     const s = STORES.find((x) => x.id === id)
@@ -158,47 +165,99 @@ export function Map2() {
         ))}
       </MapContainer>
 
-      {/* 상단: 위치 · 검색 · 필터 */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] px-4 pt-[env(safe-area-inset-top)] transition-opacity [&>*]:pointer-events-auto" style={{ opacity: searching ? 0 : 1 }} aria-hidden={searching}>
-        <div className="flex h-[60px] items-center justify-between">
-          {returnTo ? (
-            <button
-              onClick={() => {
-                const id = returnTo
-                setReturnTo(null)
-                setTab('magazine')
-                open({ type: 'find', id })
-              }}
-              className="t-body-m flex h-11 items-center gap-1 rounded-full bg-white pr-4 pl-2 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
-            >
-              <ChevronLeft className="size-5" strokeWidth={1.6} />
-              글로 돌아가기
-            </button>
-          ) : (
-            <button className="t-body-m flex h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
-              <MapPin className="size-5" strokeWidth={1.6} />
-              도쿄 • 시부야
-            </button>
+      {/* 상단 시안 ?mt=now|a|b|c (12/3) */}
+      {MT === 'now' ? (
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] px-4 pt-[env(safe-area-inset-top)] transition-opacity [&>*]:pointer-events-auto" style={{ opacity: searching ? 0 : 1 }} aria-hidden={searching}>
+          <div className="flex h-[60px] items-center justify-between">
+            {returnTo ? (
+              <button
+                onClick={() => {
+                  const id = returnTo
+                  setReturnTo(null)
+                  setTab('magazine')
+                  open({ type: 'find', id })
+                }}
+                className="t-body-m flex h-11 items-center gap-1 rounded-full bg-white pr-4 pl-2 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
+              >
+                <ChevronLeft className="size-5" strokeWidth={1.6} />
+                글로 돌아가기
+              </button>
+            ) : (
+              <button className="t-body-m flex h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+                <MapPin className="size-5" strokeWidth={1.6} />
+                도쿄 • 시부야
+              </button>
+            )}
+            {!searching && (
+              <motion.div layoutId="map-search" transition={MOTION.standard} className="rounded-full">
+                <SearchCircle onClick={() => setSearching(true)} />
+              </motion.div>
+            )}
+          </div>
+          <div className="flex w-max gap-2">
+            <MapChip on={showFinds} onClick={() => setShowFinds((v) => !v)}>
+              <Flag className="size-5" strokeWidth={1.6} />
+              여행자 발견
+            </MapChip>
+            <MapChip on={near} onClick={() => setNear((v) => !v)}>
+              가까운 매장
+            </MapChip>
+            <MapChip on={openOnly} onClick={() => setOpenOnly((v) => !v)}>
+              영업중
+            </MapChip>
+          </div>
+        </div>
+      ) : (
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] pt-[env(safe-area-inset-top)] transition-opacity [&>*]:pointer-events-auto" style={{ opacity: searching ? 0 : 1 }} aria-hidden={searching}>
+          {MT === 'b' && (
+            <div className="flex h-[60px] items-center gap-2 px-4">
+              {returnTo && (
+                <button aria-label="글로 돌아가기" onClick={backToPost} className="grid size-11 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+                  <ChevronLeft className="size-5" strokeWidth={1.6} />
+                </button>
+              )}
+              <button onClick={() => setSearching(true)} className="t-body-m flex h-11 flex-1 items-center gap-2 rounded-full bg-white px-4 shadow-[0_2px_8px_rgba(0,0,0,0.06)]" style={{ color: C.ter }}>
+                <Search className="size-5" strokeWidth={1.6} style={{ color: C.ink }} />
+                시부야에서 매장 · 발견 찾기
+              </button>
+            </div>
           )}
-          {!searching && (
-            <motion.div layoutId="map-search" transition={MOTION.standard} className="rounded-full">
+          <div className={cn('no-scrollbar flex items-center gap-2 overflow-x-auto px-4', MT === 'b' ? 'h-11' : 'h-[60px]', MT === 'c' && 'mr-16 pr-2')}>
+            {MT !== 'b' && returnTo && (
+              <button onClick={backToPost} className="t-label flex h-9 shrink-0 items-center gap-1 rounded-full bg-white pr-3 pl-2 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+                <ChevronLeft className="size-5" strokeWidth={1.6} />
+                글로 돌아가기
+              </button>
+            )}
+            {MT === 'a' && (
+              <button aria-label="검색" onClick={() => setSearching(true)} className="hit grid size-9 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+                <Search className="size-5" strokeWidth={1.6} />
+              </button>
+            )}
+            {MT === 'c' && !returnTo && (
+              <span className="t-label flex h-9 shrink-0 items-center gap-1 rounded-full bg-white pr-3 pl-2 font-semibold shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+                <MapPin className="size-5" strokeWidth={1.6} />
+                시부야
+              </span>
+            )}
+            <MapChip2 on={showFinds} onClick={() => setShowFinds((v) => !v)}>
+              <Flag className="size-4" strokeWidth={1.8} />
+              여행자 발견
+            </MapChip2>
+            <MapChip2 on={near} onClick={() => setNear((v) => !v)}>
+              가까운 매장
+            </MapChip2>
+            <MapChip2 on={openOnly} onClick={() => setOpenOnly((v) => !v)}>
+              영업중
+            </MapChip2>
+          </div>
+          {MT === 'c' && (
+            <div className="absolute top-[calc(8px+env(safe-area-inset-top))] right-4">
               <SearchCircle onClick={() => setSearching(true)} />
-            </motion.div>
+            </div>
           )}
         </div>
-        <div className="flex w-max gap-2">
-          <MapChip on={showFinds} onClick={() => setShowFinds((v) => !v)}>
-            <Flag className="size-5" strokeWidth={1.6} />
-            여행자 발견
-          </MapChip>
-          <MapChip on={near} onClick={() => setNear((v) => !v)}>
-            가까운 매장
-          </MapChip>
-          <MapChip on={openOnly} onClick={() => setOpenOnly((v) => !v)}>
-            영업중
-          </MapChip>
-        </div>
-      </div>
+      )}
 
       {/* 지도 검색: 돋보기가 검색창으로 커지고 결과 카드가 펼쳐짐 (11/30) */}
       <AnimatePresence>
@@ -262,6 +321,16 @@ export function Map2() {
     </div>
   )
 }
+
+function MapChip2({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} aria-pressed={on} className="hit t-label flex h-9 shrink-0 items-center gap-1 rounded-full px-3 whitespace-nowrap shadow-[0_2px_6px_rgba(0,0,0,0.06)] transition" style={on ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.ink }}>
+      {children}
+    </button>
+  )
+}
+
+const MT = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('mt') ?? 'now') : 'now'
 
 function MapChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
