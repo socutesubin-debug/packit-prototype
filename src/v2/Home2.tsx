@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Category, Priority, Product } from '@/lib/types'
 import { cn, shortRange } from '@/lib/utils'
-import { C, IconBtn, MOTION, SearchCircle, PillButton, PointBadge, Price, ProductImg, Screen, Sheet2, yenStr, wonStr, Skeleton } from './ui'
+import { C, IconBtn, MOTION, PillButton, PointBadge, Price, ProductImg, Screen, Sheet2, yenStr, wonStr, Skeleton } from './ui'
 
 const CATS: Category[] = ['뷰티', '식품', '의약품', '의류', '잡화']
 const SORTS = ['우선순위 순', '최근 담은 순', '여행자 인기순', '가격 높은 순', '가격 낮은 순'] as const
@@ -839,6 +839,36 @@ function Tag({ label, icon, dark, on, style }: { label: string; icon: React.Reac
 }
 
 /* ───────── 홈 본문: 넓은 검색 · 카테고리 칩 · 정렬 줄 · 사진 중심 카드 ───────── */
+/** 칩 모양(12/2 확정): 회색 채움 · 테두리 없음, 고르면 검정 */
+const chipStyle = (on: boolean): React.CSSProperties => (on ? { background: C.btn, color: '#fff' } : { background: '#EDEDEB', color: C.ink })
+
+function CatChips({ cats, setCats }: { cats: Category[]; setCats: (f: (s: Category[]) => Category[]) => void }) {
+  return (
+    <>
+      {(['전체', ...CATS] as const).map((c) => {
+        const on = c === '전체' ? !cats.length : cats.includes(c as Category)
+        return (
+          <button key={c} onClick={() => (c === '전체' ? setCats(() => []) : setCats((s) => (s.includes(c as Category) ? s.filter((x) => x !== c) : [...s, c as Category])))} aria-pressed={on} className="hit t-label h-9 shrink-0 rounded-full px-3 transition" style={chipStyle(on)}>
+            {c}
+          </button>
+        )
+      })}
+    </>
+  )
+}
+
+function SearchField({ q, setQ }: { q: string; setQ: (v: string | null) => void }) {
+  return (
+    <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4" style={{ background: '#fff', boxShadow: 'inset 0 0 0 1px #DCDCDA' }}>
+      <Search className="size-5 shrink-0" strokeWidth={1.6} />
+      <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="담은 상품 검색" aria-label="담은 상품 검색" className="t-label min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
+      <button aria-label="검색 닫기" onClick={() => setQ(null)} className="hit">
+        <X className="size-4" style={{ color: C.gray }} />
+      </button>
+    </label>
+  )
+}
+
 function HomeBody2({
   shown,
   sum,
@@ -866,42 +896,18 @@ function HomeBody2({
   const [sortOpen, setSortOpen] = useState(false)
   return (
     <>
-      {/* 검색은 돋보기로 접어 두고, 누르면 그 줄이 검색창으로 펼쳐짐 · 오른쪽 우선순위 다시 고르기 */}
-      <div className="mt-4 flex h-11 items-center justify-between gap-3 px-5">
+      {/* 검색 + 카테고리 한 줄(12/2 확정, Surf Coffee): 돋보기 칩이 맨 앞, 누르면 이 줄이 검색창으로 바뀜. 칩은 회색 채움 */}
+      <div className="mt-4 px-5">
         {q === null ? (
-          <SearchCircle onClick={() => setQ('')} />
+          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+            <button onClick={() => setQ('')} aria-label="담은 상품 검색" className="hit grid h-9 w-12 shrink-0 place-items-center rounded-full" style={chipStyle(false)}>
+              <Search className="size-5" strokeWidth={1.6} />
+            </button>
+            <CatChips cats={cats} setCats={setCats} />
+          </div>
         ) : (
-          <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4" style={{ background: '#fff', boxShadow: 'inset 0 0 0 1px #DCDCDA' }}>
-            <Search className="size-5 shrink-0" strokeWidth={1.6} />
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="담은 상품 검색" aria-label="담은 상품 검색" className="t-label min-w-0 flex-1 bg-transparent outline-none placeholder:text-[#737370]" />
-            <button aria-label="검색 닫기" onClick={() => setQ(null)} className="hit">
-              <X className="size-4" style={{ color: C.gray }} />
-            </button>
-          </label>
+          <SearchField q={q} setQ={setQ} />
         )}
-        {q === null && (
-          <button onClick={() => open({ type: 'swipe' })} className="hit t-label shrink-0 underline underline-offset-4" style={{ color: C.sub, textDecorationColor: C.g3 }}>
-            우선순위 다시 고르기
-          </button>
-        )}
-      </div>
-
-      {/* 카테고리 칩(거르기)만 한 줄 */}
-      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-5">
-        {(['전체', ...CATS] as const).map((c) => {
-          const on = c === '전체' ? !cats.length : cats.includes(c as Category)
-          return (
-            <button
-              key={c}
-              onClick={() => (c === '전체' ? setCats(() => []) : setCats((s) => (s.includes(c as Category) ? s.filter((x) => x !== c) : [...s, c as Category])))}
-              aria-pressed={on}
-              className="hit t-label h-9 shrink-0 rounded-full px-3 transition"
-              style={on ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.ink, boxShadow: 'inset 0 0 0 1px #DCDCDA' }}
-            >
-              {c}
-            </button>
-          )
-        })}
       </div>
 
       {/* 정렬(글자 + 화살표) · 개수 · 보기 전환 */}
@@ -925,7 +931,7 @@ function HomeBody2({
           {sortOpen && (
             <>
               <motion.button aria-label="닫기" className="fixed inset-0 z-30 bg-black/15" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSortOpen(false)} />
-              <motion.ul role="listbox" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="absolute top-11 left-5 z-40 w-[150px] rounded-2xl bg-white py-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+              <motion.ul role="listbox" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="absolute top-11 left-5 z-40 w-[176px] rounded-2xl bg-white py-2 shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
                 {SORTS.map((x) => (
                   <li key={x}>
                     <button
@@ -942,6 +948,20 @@ function HomeBody2({
                     </button>
                   </li>
                 ))}
+                {
+                  <li className="mt-1 border-t pt-1" style={{ borderColor: C.line }}>
+                    <button
+                      onClick={() => {
+                        setSortOpen(false)
+                        open({ type: 'swipe' })
+                      }}
+                      className="t-label flex h-11 w-full items-center px-3 text-left font-medium"
+                      style={{ color: C.ink }}
+                    >
+                      우선순위 다시 고르기
+                    </button>
+                  </li>
+                }
               </motion.ul>
             </>
           )}
@@ -984,13 +1004,15 @@ function PriorityMark({ p }: { p: Product }) {
     <>{p.brand}</>
   )
 }
+/** 그리드 카드(12/2 확정, 이미지 = 그래픽): 카드 배경 없이 누끼를 크게 세우고, 아래 옅은 바닥 그림자로 '한 물건 = 한 칸'을 묶음 */
 function GridCard2({ p }: { p: Product }) {
   const { open } = useApp()
   return (
     <li>
       <button onClick={() => open({ type: 'product', id: p.id })} className="block w-full text-left">
-        <span className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-2xl bg-white">
-          <ProductImg p={p} className="max-h-[128px] max-w-[128px]" />
+        <span className="relative grid aspect-square w-full place-items-end justify-center pb-3">
+          <span aria-hidden className="absolute bottom-2 left-1/2 h-3 w-24 -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side, rgba(0,0,0,0.08), rgba(0,0,0,0))' }} />
+          <ProductImg p={p} className="relative max-h-[148px] max-w-[148px]" />
         </span>
         <span className="block px-1 pt-2">
           <span className="t-cap flex h-4 items-center gap-1" style={{ color: C.ter }}>
