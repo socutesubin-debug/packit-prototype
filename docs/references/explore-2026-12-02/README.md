@@ -105,3 +105,24 @@
 | ④ 국내 | 마이리얼트립 상세 | https://oh-my-design.kr/screens/myrealtrip | 같은 업종(여행): 회색 정보 상자 |
 
 시도한 검색어: Mobbin receipt · Dribbble receipt app ui / receipt card mobile / paper receipt ui / receipt zigzag · 핀터레스트 receipt ui mobile / receipt card ui design · 비핸스 receipt app ui / receipt ui design mobile · 21st receipt card · Layro receipt.
+
+## ② 작성글 상세 · 댓글 — `detail-comments/` (12/2 밤)
+보드: `/mnt/project-files/explore-tab/d5-comments-refboard.jpg` · 시안: `d5-comments-drafts.jpg` (`?cm=a|b|c`)
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① MCP 21st | comment reply | https://21st.dev/@theutkarshmail/components/comment-reply | 같은 문제: 목록 아래 입력창 + 올리기 버튼 |
+| ① MCP 21st | Comments | https://21st.dev/@shaban/components/comments | 같은 문제: 입력창을 목록 위에 |
+| ① MCP Layro | 못 찾음 | https://layro.dev/@educlopez/figma-comment | comments → Figma 말풍선 팝오버만 |
+| ③ Mobbin | Lemon8 글 댓글 | https://mobbin.com/screens/1a7658f4-13dc-499c-8ca3-9c0ae1734bcc | 같은 구조(사진 글 상세 아래 댓글) |
+| ③ Mobbin | Pinterest 댓글 | https://mobbin.com/screens/29ee9056-7a8d-4b9b-a3a6-0e681ab3a128 | 많이 쓰는 앱: 이름·시간 + 답장 |
+| ③ Dribbble | CREADEVS Comments UI | https://dribbble.com/shots/27910110-CREADEVS-Comments-UI | 입력창 위 + 목록 |
+| ③ Dribbble | Comments UI Dark Mode | https://dribbble.com/shots/27439645-Comments-UI-Dark-Mode-Reply-Mention-System | 입력 줄 아래 고정 |
+| ⑤ 핀터레스트 | TikTok 댓글 재해석 | https://kr.pinterest.com/pin/967570301179169566/ | 하트 오른쪽 정렬 |
+| ⑤ 핀터레스트 | Comment Section Mobile | https://kr.pinterest.com/pin/1026680046297081120/ | 댓글 시트 + 키보드 |
+| ⑤ 비핸스 | Peach or Prune | https://www.behance.net/gallery/15972155/Peach-or-Prune-App | 사진 글 아래 댓글 |
+| ④ 국내 | 당근 동네생활 글 | https://mobbin.com/screens/1364c592-23db-4d75-a8d2-64f3d2501996 | 같은 문제: 빈 댓글 안내 문구 |
+| ④ 국내 | 당근 게시판 | https://mobbin.com/screens/544a09f6-cb84-4911-96f1-14d1db6685fe | 공감·댓글·공유 줄 |
+
+oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 스냅 등 확인) → 국내 칸은 Mobbin의 당근 화면으로 대신함.
+시도한 검색어: Mobbin comments / pinterest comments / karrot comments / lemon8 comments · Dribbble comment section mobile / comments ui · 핀터레스트 comment section app ui / comments ui minimal mobile · 비핸스 comment section mobile ui / community app comments · 21st comment section · Layro comments.
