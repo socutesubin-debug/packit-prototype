@@ -107,12 +107,25 @@ export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
 /** 프로토타입 사용자 닉네임 */
 export const ME_NAME = '수빈'
 
+/** 포인트 동전 표시: 검은 원 안 P */
+function PointCoin({ size = 14 }: { size?: number }) {
+  return (
+    <span className="grid shrink-0 place-items-center rounded-full font-bold text-white" style={{ width: size, height: size, background: C.ink, fontSize: size - 6, lineHeight: `${size}px` }} aria-hidden>
+      P
+    </span>
+  )
+}
+
+/** 상단 오른쪽 MY(12/2 확정, Surf Coffee 벤치마킹): 아바타 44 + 아래쪽에 겹친 흰 포인트 알약 */
 export function PointBadge() {
   const { points, open } = useApp()
   return (
-    <button onClick={() => open({ type: 'author', name: ME_NAME })} className="hit flex items-center gap-2" aria-label={`내 프로필 · 포인트 ${points}P`}>
-      <Avatar name={ME_NAME} size={26} />
-      <span className="t-cap2 font-semibold tabular">{points.toLocaleString()}P</span>
+    <button onClick={() => open({ type: 'author', name: ME_NAME })} className="relative flex h-14 w-16 flex-col items-center" aria-label={`내 프로필 · 포인트 ${points}P`}>
+      <Avatar name={ME_NAME} size={44} />
+      <span className="absolute -bottom-1 left-1/2 flex h-6 -translate-x-1/2 items-center gap-1 rounded-full bg-white pr-2 pl-2 whitespace-nowrap" style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+        <span className="t-cap2 font-semibold tabular">{points.toLocaleString()}</span>
+        <PointCoin />
+      </span>
     </button>
   )
 }
