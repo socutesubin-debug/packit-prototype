@@ -219,3 +219,17 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 - ④ 당근 동네생활 글쓰기(16 굵게, 선 없음) · SEED Text Input(글자 수) https://seed-design.io/components/text-input · 토스 TextField(회색 채움)
 - ⑤ 핀터레스트 Edits · 비핸스 Create Post(밑줄)
 - ① 21st Textarea(글자 수) — 제목 전용 컴포넌트는 21st · Layro 모두 못 찾음
+
+## ③ 글 작성 · 위치 · 카테고리 · 가격 줄 (`write-rows/`, 12/3)
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① 21st · Layro | 못 찾음 | https://21st.dev/@shugar/components/select-1 · https://layro.dev/@educlopez/pinned-list | '설정 줄(이름 + 값 + >)' 컴포넌트가 없고 드롭다운·정렬 목록만 나옴 |
+| ② 수빈 · Packit | 작성글 상세 정보 줄 | `0-packit-detail-info.jpg` | 확정된 상세의 '라벨 \| 값 + 구분선' 줄 — 쓰는 화면과 보는 화면을 맞추기 |
+| ③ Mobbin | Instagram 새 게시물 줄 | https://mobbin.com/screens/fbdea489-9a1d-4564-831a-2e5ddbf8c1cd | 많이 쓰는 앱: 아이콘 + 이름 + > 한 줄씩 |
+| ③ Mobbin | Lemon8 위치 추가 | https://mobbin.com/screens/dfcb734a-9ea8-45c2-a2ee-2df8242e0e7c | 같은 업종: 위치를 고르면 값이 줄에 들어감 |
+| ③ Dribbble | 못 찾음 | — | 'create post location category row', 'add location post form mobile' 모두 사진 위주 샷만 나옴 |
+| ④ 국내 | 당근 팔기 · 동네생활 주제 줄 | `4-karrot-sell-fields.jpg` · `4-karrot-topic-row.jpg` | 국내 대표 앱: 이름이 위, 값/안내가 아래, 오른쪽 > |
+| ④ 국내 | SEED List | https://seed-design.io/components/list | 당근 규격: 제목 + 설명 두 줄 줄, 오른쪽 > |
+| ⑤ 비핸스 | Create Post Screen | https://www.behance.net/gallery/56775185/Create-Post-Screen-Motion-App | 아이콘 + 이름 줄 |
+| ⑤ 핀터레스트 | 못 찾음 | — | '글쓰기 화면 앱 ui', 'add location tag people post settings mobile ui' 모두 빗나감 |
