@@ -164,7 +164,7 @@
 .rich blockquote { border-left: 3px solid var(--color-ink, #111); padding: 2px 0 2px 16px; font-size: 19px; line-height: 1.4; font-weight: 600; letter-spacing: -0.02em; }
 .rich b { font-weight: 700; }
 .rich [style*="background-color"] { padding: 0 2px; border-radius: 2px; }
-.rich-read { font-size: 16px; line-height: 26px; color: var(--color-ink-2, #333); }
+.rich-read { font-size: 14px; line-height: 24px; color: var(--color-ink-2, #333); }
 .rich-edit:empty::before, .rich-edit[data-empty="true"]::before { content: attr(data-ph); color: #B9B9B2; white-space: pre-line; pointer-events: none; position: absolute; }
 .rich-read h2, .rich-read h3, .rich-read blockquote { color: var(--color-ink); }
 

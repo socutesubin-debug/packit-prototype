@@ -190,11 +190,11 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
         </div>
 
         <article className="px-5 pt-8">
-          <h1 className="t-h3">{f.title}</h1>
+          <h1 className="t-title">{f.title}</h1>
           {f.html ? (
             <div className="rich rich-read mt-3" dangerouslySetInnerHTML={{ __html: sanitize(f.html) }} />
           ) : (
-            <p className="t-body-m mt-3 whitespace-pre-line" style={{ fontWeight: 400, lineHeight: '26px' }}>
+            <p className="t-label mt-3 whitespace-pre-line" style={{ fontWeight: 400, lineHeight: '24px' }}>
               {body}
             </p>
           )}
