@@ -17,6 +17,10 @@ import phKiriko from '@/assets/photos/find-kiriko.jpg'
 import phChiikawa from '@/assets/photos/find-chiikawa.jpg'
 import phKuromi from '@/assets/photos/find-kuromi.jpg'
 import phChopsticks from '@/assets/photos/find-chopsticks.jpg'
+// 12/2: 사진 없던 발견·내 포스트에 넣은 Unsplash 사진(무료 라이선스)
+import phGlass from '@/assets/photos/find-glass.jpg'
+import phMineChop from '@/assets/photos/mine-chopsticks.jpg'
+import phMineKey from '@/assets/photos/mine-keycap.jpg'
 import phMatsukiyo from '@/assets/photos/store-matsukiyo.jpg'
 import phFlagship from '@/assets/photos/store-flagship.jpg'
 import type { Author, Comment, PostKind, TravelerSeries, Category, Find, Product, Store, Trip } from './types'
@@ -552,6 +556,7 @@ export const SEED_FINDS: Find[] = [
     lng: 139.6964,
     price: 2200,
     category: '잡화',
+    photo: phGlass,
     art: { shape: 'jar', color: '#9CC9E8', accent: '#E8453C', bg: '#E4F1FA' },
     author: '민트초코',
     authorTrip: '도쿄 여행 중',
@@ -820,6 +825,7 @@ export const SEED_FINDS: Find[] = [
     y: 30,
     price: 1800,
     category: '잡화',
+    photo: phMineChop,
     art: { shape: 'bar', color: '#8B5A3C', accent: '#F2C94C', bg: '#F3E7DA' },
     author: '수빈',
     authorTrip: '오사카 여행',
@@ -839,6 +845,7 @@ export const SEED_FINDS: Find[] = [
     y: 60,
     price: 1200,
     category: '잡화',
+    photo: phMineKey,
     art: { shape: 'jar', color: '#C9824B', accent: '#2A2A2C', bg: '#F7E9DC' },
     author: '수빈',
     authorTrip: '오사카 여행',

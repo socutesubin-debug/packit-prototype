@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronDown, Copy, Maximize2, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, Copy, Maximize2, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -94,7 +94,9 @@ const walkMin = (a: Store, b: Store) => {
 }
 
 export function Map2() {
-  const { finds, open, mapFocus, setMapFocus, notify, tripProducts } = useApp()
+  const { finds, open, mapFocus, setMapFocus, notify, tripProducts, setTab } = useApp()
+  /* 작성글 '지도보기'로 왔을 때 돌아갈 글 (12/2 탐색 확정: 지도를 보고 글로 돌아오기) */
+  const [returnTo, setReturnTo] = useState<string | null>(null)
   const [showFinds, setShowFinds] = useState(true)
   const [near, setNear] = useState(true)
   const [openOnly, setOpenOnly] = useState(false)
@@ -125,9 +127,11 @@ export function Map2() {
   }
   useEffect(() => {
     if (!mapFocus) return
-    if (mapFocus.startsWith('f:')) {
+    if (mapFocus.startsWith('post:')) setReturnTo(mapFocus.slice(5))
+    if (mapFocus.startsWith('f:') || mapFocus.startsWith('post:')) {
       setShowFinds(true)
-      const f = finds.find((x) => `f:${x.id}` === mapFocus)
+      const id = mapFocus.replace(/^(f|post):/, '')
+      const f = finds.find((x) => x.id === id)
       if (f) setFlyTo(findLatLng(f))
     } else if (STORES.some((s) => s.id === mapFocus)) window.setTimeout(() => go(mapFocus), 200)
     const t = window.setTimeout(() => setMapFocus(null), 1600)
@@ -141,7 +145,7 @@ export function Map2() {
         <Fly to={flyTo} zoom={flyZoom} />
         <Locate tick={locate} />
         <Marker position={ME} icon={meIcon} interactive={false} keyboard={false} />
-        {showFinds && flags.map((f) => <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}`)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />)}
+        {showFinds && flags.map((f) => <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}` || mapFocus === `post:${f.id}`)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />)}
         {stores.map((s) => (
           <Marker
             key={s.id + (s.id === sel) + tripProducts.filter((p) => !p.purchased).length}
@@ -157,10 +161,25 @@ export function Map2() {
       {/* 상단: 위치 · 검색 · 필터 */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] px-4 pt-[env(safe-area-inset-top)] transition-opacity [&>*]:pointer-events-auto" style={{ opacity: searching ? 0 : 1 }} aria-hidden={searching}>
         <div className="flex h-[60px] items-center justify-between">
-          <button className="t-body-m flex h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
-            <MapPin className="size-5" strokeWidth={1.6} />
-            도쿄 • 시부야
-          </button>
+          {returnTo ? (
+            <button
+              onClick={() => {
+                const id = returnTo
+                setReturnTo(null)
+                setTab('magazine')
+                open({ type: 'find', id })
+              }}
+              className="t-body-m flex h-11 items-center gap-1 rounded-full bg-white pr-4 pl-2 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
+            >
+              <ChevronLeft className="size-5" strokeWidth={1.6} />
+              글로 돌아가기
+            </button>
+          ) : (
+            <button className="t-body-m flex h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+              <MapPin className="size-5" strokeWidth={1.6} />
+              도쿄 • 시부야
+            </button>
+          )}
           {!searching && (
             <motion.div layoutId="map-search" transition={MOTION.standard} className="rounded-full">
               <SearchCircle onClick={() => setSearching(true)} />

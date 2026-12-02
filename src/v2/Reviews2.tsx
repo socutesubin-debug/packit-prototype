@@ -25,7 +25,7 @@ export function Reviews2({ id, z }: { id: string; z: number }) {
     <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] px-5 pt-[env(safe-area-inset-top)] pb-[calc(48px+env(safe-area-inset-bottom))]">
         <header className="-mx-5 flex h-[60px] items-center px-5">
-          <BackButton onClick={close} circle />
+          <BackButton onClick={close} />
         </header>
         <p className="t-label mt-2 truncate" style={{ color: C.ter }}>
           {p.name}

@@ -20,14 +20,7 @@ import { NumberFlow } from './kit/NumberFlow'
 /** 오른쪽에서 밀려 들어오는 전체 화면 (Profile2와 같은 틀) */
 function Page({ z, children, dark }: { z: number; children: ReactNode; dark?: boolean }) {
   return (
-    <motion.div
-      className="pk fixed inset-0 overflow-y-auto"
-      style={{ zIndex: z, background: dark ? '#fff' : C.bg }}
-      initial={{ x: '100%' }}
-      animate={{ x: 0 }}
-      exit={{ x: '100%' }}
-      transition={MOTION.page}
-    >
+    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: dark ? '#fff' : C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pb-[calc(48px+env(safe-area-inset-bottom))]">{children}</div>
     </motion.div>
   )
@@ -36,7 +29,7 @@ function Page({ z, children, dark }: { z: number; children: ReactNode; dark?: bo
 function TopBar({ onBack, right }: { onBack: () => void; right?: ReactNode }) {
   return (
     <header className="flex h-[60px] items-center justify-between px-5 pt-[env(safe-area-inset-top)]">
-      <BackButton onClick={onBack} circle />
+      <BackButton onClick={onBack} />
       {right}
     </header>
   )
@@ -260,15 +253,7 @@ export function Story2({ id, z }: { id: string; z: number }) {
     setTab('map')
   }
   return (
-    <motion.div
-      ref={scroller}
-      className="pk fixed inset-0 overflow-y-auto bg-white"
-      style={{ zIndex: z }}
-      initial={{ x: '100%' }}
-      animate={{ x: 0 }}
-      exit={{ x: '100%' }}
-      transition={MOTION.page}
-    >
+    <motion.div ref={scroller} className="pk fixed inset-0 overflow-y-auto bg-white" style={{ zIndex: z }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pb-[calc(48px+env(safe-area-inset-bottom))]">
         {/* 표지: 사진 위 글자는 아래 어두운 그라데이션 위 흰 글자 (§7.2) */}
         <div className="relative aspect-[4/5] w-full overflow-hidden" style={{ background: C.btn }}>
@@ -351,12 +336,7 @@ export function Story2({ id, z }: { id: string; z: number }) {
                     <IconBtn label="지도에서 보기" onClick={() => toMap(f)} className="bg-white">
                       <MapPin className="size-5" strokeWidth={1.6} />
                     </IconBtn>
-                    <button
-                      onClick={() => notify(toggleSaveFind(f) ? '내 여행에 저장했어요' : '저장을 취소했어요')}
-                      aria-pressed={saved}
-                      className="t-label flex h-11 items-center gap-1 rounded-full px-4 font-semibold"
-                      style={saved ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.ink }}
-                    >
+                    <button onClick={() => notify(toggleSaveFind(f) ? '내 여행에 저장했어요' : '저장을 취소했어요')} aria-pressed={saved} className="t-label flex h-11 items-center gap-1 rounded-full px-4 font-semibold" style={saved ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.ink }}>
                       {saved ? <BookmarkCheck className="size-5" strokeWidth={1.6} /> : <Bookmark className="size-5" strokeWidth={1.6} />} {saved ? '저장됨' : '저장'}
                     </button>
                   </div>
@@ -614,7 +594,10 @@ export function Benefits2({ z }: { z: number }) {
                 <div className="min-w-0 flex-1">
                   <p className="t-label font-semibold">{r.title}</p>
                   <p className="t-cap mt-1" style={{ color: C.ter }}>
-                    {r.sub} · <b className="font-semibold tabular" style={{ color: C.sub }}>{r.cost.toLocaleString('ko-KR')}P</b>
+                    {r.sub} ·{' '}
+                    <b className="font-semibold tabular" style={{ color: C.sub }}>
+                      {r.cost.toLocaleString('ko-KR')}P
+                    </b>
                   </p>
                 </div>
                 <button
