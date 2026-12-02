@@ -77,13 +77,10 @@ export function Magazine2() {
   )
 }
 
-/* 발견 카드(12/2 탐색 확정): 맨 위 '역 · 작성자' → 제목 → 엔화 + 원화, 사진 모서리 12. 프로필은 상세의 작성자 줄에서 연다 */
-/** 시안(12/2 발견 카드): ?fc=a 저장 버튼 · b 아바타 줄 · c 둘 다 — 확정 후 삭제 */
-const FC = new URLSearchParams(location.search).get('fc') ?? ''
+/** 발견 카드(12/2 수빈 확정 C): 사진 → 제목 → 가격 → 아바타·작성자·역 + 사진 위 저장 버튼 (29CM · Lemon8 · RedNote) */
 export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
   const { open, savedFind, toggleSaveFind, notify } = useApp()
-  const saveBtn = FC === 'a' || FC === 'c'
-  const avatarRow = (FC === 'b' || FC === 'c') && !hideMeta
+  const avatarRow = !hideMeta
   const saved = savedFind(f.id)
   return (
     <li className="relative">
@@ -92,7 +89,6 @@ export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
         {!avatarRow && (
           <span className="t-cap mt-2 block truncate" style={{ color: C.ter }}>
             {f.station ?? f.area}
-            {!hideMeta && ` · ${f.author}`}
           </span>
         )}
         <span className={cn('t-label line-clamp-2 block', avatarRow ? 'mt-2' : 'mt-1')} style={{ fontWeight: 500 }}>
@@ -108,21 +104,19 @@ export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
           </span>
         )}
       </button>
-      {saveBtn && (
-        <button
-          aria-label={saved ? '내 여행에서 빼기' : '내 여행에 저장'}
-          aria-pressed={saved}
-          onClick={() => {
-            toggleSaveFind(f)
-            notify(saved ? '내 여행에서 뺐어요' : '내 여행에 저장했어요')
-          }}
-          className="absolute top-0 right-0 grid size-11 place-items-center"
-        >
-          <span className="grid size-8 place-items-center rounded-full bg-white/90">
-            <Bookmark size={16} strokeWidth={2} fill={saved ? C.ink : 'none'} color={C.ink} />
-          </span>
-        </button>
-      )}
+      <button
+        aria-label={saved ? '내 여행에서 빼기' : '내 여행에 저장'}
+        aria-pressed={saved}
+        onClick={() => {
+          toggleSaveFind(f)
+          notify(saved ? '내 여행에서 뺐어요' : '내 여행에 저장했어요')
+        }}
+        className="absolute top-0 right-0 grid size-11 place-items-center"
+      >
+        <span className="grid size-8 place-items-center rounded-full bg-white/90 shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
+          <Bookmark size={16} strokeWidth={2} fill={saved ? C.ink : 'none'} color={C.ink} />
+        </span>
+      </button>
     </li>
   )
 }
