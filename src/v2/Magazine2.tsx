@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Bookmark, Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag, X } from 'lucide-react'
+import { Bookmark, Camera, Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Plus, Share2, Tag, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import cups1 from '@/assets/photos/cups1.jpg'
 import cups2 from '@/assets/photos/cups2.jpg'
@@ -325,6 +325,23 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   )
 }
 
+const WP = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('wp') ?? 'a') : 'a'
+
+/** 글 작성 사진 칸 — 모서리 12, 오른쪽 위 지우기, 첫 장은 '대표' 배지 (SEED Attachment Input) */
+function PhotoThumb({ src, first, onRemove, className }: { src: string; first: boolean; onRemove: () => void; className: string }) {
+  return (
+    <div className={cn('relative shrink-0', className)}>
+      <img src={src} alt="" className="size-full rounded-xl object-cover" />
+      {first && <span className="t-cap absolute inset-x-0 bottom-0 grid h-6 place-items-center rounded-b-xl text-white" style={{ background: 'rgba(0,0,0,0.48)' }}>대표</span>}
+      <button onClick={onRemove} aria-label="사진 빼기" className="absolute -top-2.5 -right-2.5 grid size-11 place-items-center">
+        <span className="grid size-6 place-items-center rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.08)]">
+          <X className="size-3.5" strokeWidth={2.2} />
+        </span>
+      </button>
+    </div>
+  )
+}
+
 function RowLine({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
   return (
     <div className="t-label flex min-h-[48px] items-center gap-6 border-b py-3" style={{ borderColor: C.g3 }}>
@@ -471,15 +488,42 @@ export function Write2() {
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto pb-6">
-          {/* 사진 288×268 */}
-          <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5">
-            {photos.map((src, i) => (
-              <img key={i} src={src} alt="" className="h-[268px] w-[288px] shrink-0 object-cover" />
-            ))}
-            <button onClick={() => file.current?.click()} className="grid h-[268px] w-[120px] shrink-0 place-items-center border border-dashed" style={{ borderColor: C.g3, color: C.ter }}>
-              <ImageIcon className="size-6" strokeWidth={1.6} />
-            </button>
-          </div>
+          {/* 사진 시안 ?wp=a|b|c (12/3) */}
+          {WP === 'a' ? (
+            <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5 pt-2">
+              <button onClick={() => file.current?.click()} aria-label="사진 추가" className="grid h-[268px] w-[96px] shrink-0 place-items-center rounded-xl border" style={{ borderColor: C.line, color: C.sub }}>
+                <span className="grid place-items-center gap-1">
+                  <Camera className="size-6" strokeWidth={1.6} />
+                  <span className="t-cap tabular">{photos.length}/10</span>
+                </span>
+              </button>
+              {photos.map((src, i) => (
+                <PhotoThumb key={i} src={src} first={i === 0} onRemove={() => setPhotos((ps) => ps.filter((_, j) => j !== i))} className="h-[268px] w-[288px]" />
+              ))}
+            </div>
+          ) : (
+            <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5 pt-2">
+              {WP === 'b' && (
+                <button onClick={() => file.current?.click()} aria-label="사진 추가" className="grid size-20 shrink-0 place-items-center rounded-xl border" style={{ borderColor: C.line, color: C.sub }}>
+                  <span className="grid place-items-center gap-0.5">
+                    <Camera className="size-6" strokeWidth={1.6} />
+                    <span className="t-cap tabular">{photos.length}/10</span>
+                  </span>
+                </button>
+              )}
+              {photos.map((src, i) => (
+                <PhotoThumb key={i} src={src} first={i === 0} onRemove={() => setPhotos((ps) => ps.filter((_, j) => j !== i))} className={WP === 'b' ? 'size-20' : 'size-[120px]'} />
+              ))}
+              {WP === 'c' && (
+                <button onClick={() => file.current?.click()} aria-label="사진 추가" className="grid size-[120px] shrink-0 place-items-center rounded-xl border border-dashed" style={{ borderColor: C.g3, color: C.sub }}>
+                  <span className="grid place-items-center gap-1">
+                    <Plus className="size-6" strokeWidth={1.6} />
+                    <span className="t-cap tabular">{photos.length}/10</span>
+                  </span>
+                </button>
+              )}
+            </div>
+          )}
           <div className="px-5">
             <textarea
               value={title}

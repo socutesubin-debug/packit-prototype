@@ -193,3 +193,21 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ⑤ 비핸스 | Create Post Screen | https://www.behance.net/gallery/56775185/Create-Post-Screen-Motion-App | 가운데 제목 |
 
 시도한 검색어: Mobbin create post / Lemon8 new post / Karrot write post / discard post / save draft / Threads discard thread · Dribbble create post mobile app · 핀터레스트 new post screen mobile ui write / 글쓰기 화면 앱 ui · 비핸스 create post screen app · 21st compose post modal header · Layro discard changes confirm dialog. 닫기 확인 창 화면 캡처는 Mobbin에서 못 찾음(검색 결과가 삭제 확인뿐).
+
+## ③ 글 작성 · 사진 (`write-photo/`, 12/3)
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① 21st | UploadThing Image Grid | https://21st.dev/@elements-/components/uploadthing-image-grid | 사진 칸 + 'n/9' 추가 칸, 지우기 |
+| ① 21st | Sortable Image Gallery Grid | https://21st.dev/@sean0205/components/c-sortable-7 | 끌어서 순서 바꾸기 |
+| ① Layro | 못 찾음 | https://layro.dev/@ibelick/file-upload | 파일 드롭존뿐, 사진 칸 없음 |
+| ③ Mobbin | 당근 여러 물건 팔기 | https://mobbin.com/screens/ea0bcb59-ea66-4945-b26f-3586bf5e280f | 많이 쓰는 국내 앱: 카메라 1/10 + 대표 사진 + × |
+| ③ Mobbin | Lemon8 글쓰기 | https://mobbin.com/screens/dfcb734a-9ea8-45c2-a2ee-2df8242e0e7c | 같은 업종: 작은 칸 + 추가 칸 끝 |
+| ③ Mobbin | Instagram 새 릴스 | https://mobbin.com/screens/fbdea489-9a1d-4564-831a-2e5ddbf8c1cd | 작은 표지 + 표지 편집 |
+| ③ Dribbble | Riders Create Post | https://dribbble.com/shots/27341268-Create-Post-Screen-for-Riders-mobile-app | + 칸 3열 |
+| ③ Dribbble | UI Ants Create Post | https://dribbble.com/shots/25744932-Create-Post-Mobile-App-Ui | 사진 고르기 격자 |
+| ④ 국내 | SEED Attachment Input | https://seed-design.io/components/attachment-input | 당근 규격: 트리거 80 · 모서리 r3 · 'n/10' · 첫 장 '대표사진' 배지(반투명) · 오른쪽 위 지우기 · 끌어서 순서 |
+| ⑤ 핀터레스트 | 사진 칸 / Choose your photos | https://kr.pinterest.com/pin/858709853990669377/ · https://kr.pinterest.com/pin/1093319247059090944/ | 빈 칸 + 카메라 |
+| ⑤ 비핸스 | Create Post Screen | https://www.behance.net/gallery/56775185/Create-Post-Screen-Motion-App | 큰 사진 칸 하나 |
+
+시도한 검색어: Mobbin Karrot add photos / Instagram new post photos · Dribbble upload photos post mobile / add photo create listing app(둘 다 빗나가 앞 섹션 Riders · UI Ants를 다시 씀) · 핀터레스트 중고거래 글쓰기 사진 첨부 ui · 21st image upload thumbnails remove reorder · Layro file-uploads image upload preview.
