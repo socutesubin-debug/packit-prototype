@@ -1,3 +1,4 @@
+import { askMotionOnce } from '@/lib/motionPermission'
 import { useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import board from '@/assets/onb/board/board.webp'
@@ -38,6 +39,7 @@ const fit = (s: string) => {
 export function LoginBoard() {
   const { setAuthed, open } = useApp()
   const start = () => {
+    askMotionOnce()
     setAuthed(true)
     open({ type: 'create', first: true })
   }
@@ -66,7 +68,7 @@ export function LoginBoard() {
 
       <div className="relative mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-5 pt-[env(safe-area-inset-top)] pb-[max(36px,env(safe-area-inset-bottom))]">
         <div className="flex h-16 items-center justify-end">
-          <button onClick={() => setAuthed(true)} className="t-label h-11 rounded-full bg-white/80 px-4 text-[#24222D]">
+          <button onClick={() => (askMotionOnce(), setAuthed(true))} className="t-label h-11 rounded-full bg-white/80 px-4 text-[#24222D]">
             둘러보기
           </button>
         </div>

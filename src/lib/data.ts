@@ -388,6 +388,10 @@ export const SEED_TRIPS: Trip[] = [
   },
 ]
 
+/* 오사카 예시 평가: 이유 칩 · 한 줄 메모 (목록 보기에서 추억이 보이도록) */
+const OSAKA_TAGS: (string[] | undefined)[] = [['또 살래요', '선물용으로 좋아요'], ['또 살래요'], ['한 번이면 충분해요'], ['현지에서만 살 수 있어요', '선물용으로 좋아요'], ['한국에서도 살 수 있어요'], ['가성비 좋아요'], ['또 살래요', '가성비 좋아요'], ['가격이 아쉬워요'], undefined, ['다시 안 살래요']]
+const OSAKA_NOTES: (string | undefined)[] = ['도톤보리 돈키호테에서 회사 사람들 줄 거 6박스', '바닷가 가기 전에 산 거, 진짜 안 끈적임', undefined, '신사이바시 매장 한정 패키지', undefined, undefined, '마지막 날 공항에서 또 삼', undefined, '엄마가 제일 좋아함', undefined]
+
 export function seedProducts(): Product[] {
   const tokyo = TOKYO.map((id) => CATALOG.find((c) => c.id === id)!).map<Product>((s) => ({
     ...s,
@@ -408,7 +412,10 @@ export function seedProducts(): Product[] {
     favorite: false,
     memo: '',
     purchased: true,
-    myMood: (['good', 'good', 'soso', 'good', 'bad'] as const)[i % 5],
+    // 마지막 두 개는 아직 평가 전 (목록 보기의 '평가하기' 예시, 12/2)
+    myMood: i >= 10 ? undefined : (['good', 'good', 'soso', 'good', 'bad'] as const)[i % 5],
+    myTags: OSAKA_TAGS[i],
+    myNote: OSAKA_NOTES[i],
   }))
   return [...tokyo, ...osaka]
 }

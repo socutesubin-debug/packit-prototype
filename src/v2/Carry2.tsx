@@ -8,6 +8,7 @@ import type { Product, Review, StickerKind, Trip } from '@/lib/types'
 import { cn, shortRange, uid } from '@/lib/utils'
 import { MOOD, MoodIcon } from './Product2'
 import type { Suitcase3DHandle } from './Suitcase3D'
+import { BoughtList, FreeInside, InsideHint, RateChips } from './CarryInside'
 import { packsOf, PackBag, SecurityBin, StickerFace, StickerTextures, faceKey, TactileSticker, type Pack, type PackSticker } from './StickerPack'
 import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION, CenterCard, SegTabs } from './ui'
 
@@ -74,13 +75,13 @@ export function Carry2() {
 
 /** 목록 카드 사진 만들기: 화면 밖의 3D 캐리어 하나로 여행마다 차례로 찍어요. 스티커가 바뀌면 그 여행만 다시 찍어요 */
 const isUpcoming = (t: Trip) => t.end >= new Date().toISOString().slice(0, 10)
-function CarrierShots({ trips, onShots }: { trips: Trip[]; onShots: (m: Record<string, string>) => void }) {
+export function CarrierShots({ trips, onShots, withStickers }: { trips: Trip[]; onShots: (m: Record<string, string>) => void; /** 다가오는 여행도 스티커를 붙인 채로 찍기 (내부 문 열기용) */ withStickers?: boolean }) {
   const cam = useRef<Suitcase3DHandle>(null)
   const [tex, setTex] = useState<Map<string, HTMLCanvasElement>>(new Map())
   const done = useRef<Record<string, string>>({})
   const sigs = useRef<Record<string, string>>({})
-  const faces = trips.filter((t) => !isUpcoming(t)).flatMap((t) => t.stickers)
-  const key = trips.map((t) => t.id + t.suitcase.color + (isUpcoming(t) ? '' : JSON.stringify(t.stickers))).join('|') + tex.size
+  const faces = trips.filter((t) => !(!withStickers && isUpcoming(t))).flatMap((t) => t.stickers)
+  const key = trips.map((t) => t.id + t.suitcase.color + (!withStickers && isUpcoming(t) ? '' : JSON.stringify(t.stickers))).join('|') + tex.size
   useEffect(() => {
     let stop = false
     const run = async () => {
@@ -88,7 +89,7 @@ function CarrierShots({ trips, onShots }: { trips: Trip[]; onShots: (m: Record<s
       let changed = false
       for (const t of trips) {
         if (stop || !cam.current) return
-        const st = isUpcoming(t) ? [] : t.stickers
+        const st = !withStickers && isUpcoming(t) ? [] : t.stickers
         if (st.some((s) => !tex.has(faceKey(s)))) continue // 스티커 그림이 준비되면 다시 찍어요
         const sig = t.suitcase.color + JSON.stringify(st)
         if (sigs.current[t.id] === sig) continue
@@ -438,49 +439,23 @@ function Inside({ tripId }: { tripId: string }) {
   const bought = products.filter((p) => p.tripId === tripId && p.purchased)
   const [list, setList] = useState(false)
   const [ask, setAsk] = useState<Product | null>(null)
+  const [rated, setRated] = useState<{ id: string; n: number } | null>(null)
   const sum = bought.reduce((s, p) => s + p.price, 0)
   return (
     <>
       <div className="relative flex-1">
         {!bought.length && <EmptyInside />}
         {!list ? (
-          bought.slice(0, SPOTS.length).map((p, i) => {
-            const sp = SPOTS[i]
-            const o = p.myMood ? OUTLINE[p.myMood] : null
-            return (
-              <motion.button
-                key={p.id}
-                onClick={() => setAsk(p)}
-                aria-label={`${p.name} 후기 남기기`}
-                className="absolute -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${sp.x}%`, top: `${sp.y}%`, rotate: sp.r }}
-                initial={{ y: -40, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: i * 0.08, type: 'spring', damping: 14 }}
-              >
-                <span className="block" style={o ? { filter: `drop-shadow(2px 0 0 ${o}) drop-shadow(-2px 0 0 ${o}) drop-shadow(0 2px 0 ${o}) drop-shadow(0 -2px 0 ${o})` } : undefined}>
-                  <ProductImg p={p} className="max-h-[80px] max-w-[64px]" />
-                </span>
-              </motion.button>
-            )
-          })
+          bought.length > 0 && (
+            <>
+              <FreeInside items={bought} onRate={setAsk} rated={rated} />
+              <InsideHint />
+            </>
+          )
         ) : (
-          <ul className="mt-6 flex flex-col gap-2 px-5">
-            {bought.map((p) => (
-              <li key={p.id}>
-                <button onClick={() => setAsk(p)} className="flex h-[96px] w-full items-center gap-6 rounded-2xl bg-white pr-5 pl-4 text-left">
-                  <span className="grid size-[72px] shrink-0 place-items-center">
-                    <ProductImg p={p} className="max-h-[72px] max-w-[72px]" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="t-label line-clamp-2">{p.name}</span>
-                    <Price yen={p.price} size="s" className="mt-1" />
-                  </span>
-                  {p.myMood && <MoodIcon mood={p.myMood} className="size-6" />}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="absolute inset-0 overflow-y-auto">
+            <BoughtList items={bought} onRate={setAsk} />
+          </div>
         )}
       </div>
       <div className="flex shrink-0 items-end justify-between px-6 pb-[max(34px,env(safe-area-inset-bottom))]">
@@ -497,42 +472,8 @@ function Inside({ tripId }: { tripId: string }) {
           <List className="size-6" strokeWidth={1.6} />
         </IconBtn>
       </div>
-      <AnimatePresence>{ask && <ReviewPop p={ask} onClose={() => setAsk(null)} />}</AnimatePresence>
+      <AnimatePresence>{ask && <RateChips p={products.find((x) => x.id === ask.id) ?? ask} onClose={() => setAsk(null)} onSaved={() => setRated((r) => ({ id: ask.id, n: (r?.n ?? 0) + 1 }))} />}</AnimatePresence>
     </>
-  )
-}
-
-function ReviewPop({ p, onClose }: { p: Product; onClose: () => void }) {
-  const { update, notify } = useApp()
-  return (
-    <CenterCard label="이 상품은 어땠나요?" onClose={onClose}>
-      <div className="mt-2 flex items-center gap-4">
-        <span className="grid size-[72px] shrink-0 place-items-center rounded-2xl bg-white">
-          <ProductImg p={p} className="max-h-[60px] max-w-[52px]" />
-        </span>
-        <span className="min-w-0">
-          <span className="t-body-m line-clamp-2 font-semibold">{p.name}</span>
-          <Price yen={p.price} size="s" className="mt-1" />
-        </span>
-      </div>
-      <div className="mt-6 grid grid-cols-3 gap-2">
-        {(['good', 'soso', 'bad'] as const).map((m) => (
-          <button
-            key={m}
-            onClick={() => {
-              update(p.id, { myMood: m })
-              notify(`'${MOOD[m].label}'로 남겼어요`)
-              onClose()
-            }}
-            aria-pressed={p.myMood === m}
-            className={cn('flex h-[72px] flex-col items-center justify-center gap-1 rounded-2xl bg-white transition', p.myMood === m && 'ring-2 ring-[#24222D]')}
-          >
-            <MoodIcon mood={m} className="size-6" />
-            <span className="t-label font-semibold">{MOOD[m].label}</span>
-          </button>
-        ))}
-      </div>
-    </CenterCard>
   )
 }
 
