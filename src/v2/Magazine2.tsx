@@ -121,16 +121,11 @@ export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
 }
 
 /* ───────── 작성글 (발견 상세) ───────── */
-/** 시안(12/2 상세 머리 고정): ?hd=a 항상 고정 · c 내릴 때 숨고 올릴 때 나타남 — 확정 후 삭제 */
-const HD = new URLSearchParams(location.search).get('hd') ?? ''
-
 export function FindDetail2({ id, z }: { id: string; z: number }) {
   const { finds, close, open, savedFind, toggleSaveFind, thanked, toggleThank, following, toggleFollow, comments, addComment, notify, rate, setMapFocus, setTab, closeAll } = useApp()
   const f = finds.find((x) => x.id === id)
   const [text, setText] = useState('')
   const [slide, setSlide] = useState(0)
-  const [hide, setHide] = useState(false)
-  const lastY = useRef(0)
   if (!f) return null
   const photos = f.photos ?? (f.photo ? [f.photo] : [])
   const cs = comments[f.id] ?? []
@@ -145,22 +140,10 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
     .trim()
   const kindLabel = { find: '발견', tip: '팁', course: '코스', ask: '질문' }[kindOf(f)]
   return (
-    <motion.div
-      className="pk fixed inset-0 overflow-y-auto"
-      onScroll={(e) => {
-        const y = e.currentTarget.scrollTop
-        if (HD === 'c') setHide(y > 60 && y > lastY.current)
-        lastY.current = y
-      }}
-      style={{ zIndex: z, background: C.bg }}
-      initial={{ x: '100%' }}
-      animate={{ x: 0 }}
-      exit={{ x: '100%' }}
-      transition={MOTION.page}
-    >
+    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
-        {/* 머리 = 뒤로 + 작성자 줄 (12/2 탐색 확정, Lemon8식) */}
-        <header className={cn('flex h-[60px] items-center gap-2 pr-6 pl-5', HD && 'sticky top-0 z-10 transition-transform duration-[250ms]', HD === 'c' && hide && '-translate-y-full')} style={HD ? { background: C.bg } : undefined} aria-label={`${kindLabel} 글`}>
+        {/* 머리 = 뒤로 + 작성자 줄 (12/2 탐색 확정, Lemon8식) · 항상 고정 (12/2 밤 수빈 확정 A, AllTrails) */}
+        <header className="sticky top-0 z-10 flex h-[60px] items-center gap-2 pr-6 pl-5" style={{ background: C.bg }} aria-label={`${kindLabel} 글`}>
           <BackButton onClick={close} />
           <button onClick={() => open({ type: 'author', name: f.author })} className="flex min-w-0 flex-1 items-center gap-2 text-left">
             <Avatar name={f.author} />
