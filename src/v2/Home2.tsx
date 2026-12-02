@@ -1004,13 +1004,15 @@ function PriorityMark({ p }: { p: Product }) {
     <>{p.brand}</>
   )
 }
+/** 그리드 카드(12/2 확정, 이미지 = 그래픽): 카드 배경 없이 누끼를 크게 세우고, 아래 옅은 바닥 그림자로 '한 물건 = 한 칸'을 묶음 */
 function GridCard2({ p }: { p: Product }) {
   const { open } = useApp()
   return (
     <li>
       <button onClick={() => open({ type: 'product', id: p.id })} className="block w-full text-left">
-        <span className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-2xl bg-white">
-          <ProductImg p={p} className="max-h-[128px] max-w-[128px]" />
+        <span className="relative grid aspect-square w-full place-items-end justify-center pb-3">
+          <span aria-hidden className="absolute bottom-2 left-1/2 h-3 w-24 -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side, rgba(0,0,0,0.08), rgba(0,0,0,0))' }} />
+          <ProductImg p={p} className="relative max-h-[148px] max-w-[148px]" />
         </span>
         <span className="block px-1 pt-2">
           <span className="t-cap flex h-4 items-center gap-1" style={{ color: C.ter }}>
