@@ -171,7 +171,7 @@ const NAV: { tab: Tab; label: string; Icon: typeof House }[] = [
   { tab: 'carry', label: '캐리어', Icon: Luggage },
 ]
 
-/** 하단 네비: 흰 알약(아이콘 4개) + 오른쪽 FAB — 탭마다 FAB 기능이 달라요 */
+/** 하단 네비: 흰 알약(아이콘 + 글자 4개) + 오른쪽 FAB — 탭마다 FAB 기능이 달라요 */
 export function BottomNav2() {
   const { tab, setTab, open, overlays, notify } = useApp()
   if (overlays.some((o) => o.type !== 'benefits')) return null
@@ -182,9 +182,13 @@ export function BottomNav2() {
         <nav aria-label="메인 메뉴" className="pointer-events-auto flex h-[60px] items-center gap-0 rounded-full bg-white px-1 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
           {NAV.map(({ tab: t, label, Icon }) => {
             const on = tab === t
+            // 글자 항상 (12/3 수빈 확정 · 아트 디렉션 §9.5): 아이콘 20 + 글자 12, 고른 탭 = 회색 알약 + 진한 글자
             return (
-              <button key={t} aria-label={label} aria-current={on ? 'page' : undefined} onClick={() => setTab(t)} className="grid h-[52px] w-16 place-items-center rounded-full transition" style={{ background: on ? C.line : 'transparent' }}>
-                <Icon className="size-6" strokeWidth={1.6} />
+              <button key={t} aria-current={on ? 'page' : undefined} onClick={() => setTab(t)} className="flex h-[52px] w-16 flex-col items-center justify-center gap-0.5 rounded-full transition" style={{ background: on ? C.line : 'transparent', color: on ? C.ink : C.ter }}>
+                <Icon className="size-5" strokeWidth={on ? 2 : 1.6} />
+                <span className="text-[12px] leading-4" style={{ fontWeight: on ? 700 : 500 }}>
+                  {label}
+                </span>
               </button>
             )
           })}
