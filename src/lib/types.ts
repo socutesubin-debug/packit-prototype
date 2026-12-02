@@ -33,6 +33,8 @@ export interface Product {
   myMood?: Review['mood']
   /** 평가할 때 고른 이유 칩 (또 살래요 · 선물용 …) */
   myTags?: string[]
+  /** 평가할 때 남긴 한 줄 메모 */
+  myNote?: string
   storeIds: string[]
   pickRate: number
   reviews: Review[]

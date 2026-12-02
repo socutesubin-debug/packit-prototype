@@ -1,5 +1,6 @@
 import Matter from 'matter-js'
 import { AnimatePresence, motion } from 'motion/react'
+import { StickyNote } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Product, Review } from '@/lib/types'
 import { useApp } from '@/lib/store'
@@ -221,6 +222,7 @@ function RateBody({ p, onDone, withTags }: { p: Product; onDone: () => void; wit
   const { update } = useApp()
   const [mood, setMood] = useState<Review['mood'] | null>(p.myMood ?? null)
   const [tags, setTags] = useState<string[]>(p.myTags ?? [])
+  const [note, setNote] = useState(p.myNote ?? '')
   const pick = (m: Review['mood']) => {
     setMood(m)
     if (m !== mood) setTags([])
@@ -265,9 +267,23 @@ function RateBody({ p, onDone, withTags }: { p: Product; onDone: () => void; wit
                 )
               })}
             </div>
+            {/* 한 줄 메모 (선택) — 나중에 캐리어를 보며 추억할 때 읽혀요 */}
+            <label className="mt-4 flex h-12 items-center gap-3 rounded-full px-4" style={{ background: C.bg, boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.08)' }}>
+              <StickyNote className="size-5 shrink-0" style={{ color: C.ter }} strokeWidth={1.6} />
+              <input
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                maxLength={60}
+                placeholder="한 줄 메모 남기기 (선택)"
+                aria-label="한 줄 메모"
+                className="min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#737370]"
+                enterKeyHint="done"
+                onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLInputElement).blur()}
+              />
+            </label>
             <button
               onClick={() => {
-                update(p.id, { myMood: mood, myTags: tags })
+                update(p.id, { myMood: mood, myTags: tags, myNote: note.trim() || undefined })
                 onDone()
               }}
               className="t-body-m mt-6 h-12 w-full rounded-full font-semibold text-white"
@@ -283,10 +299,23 @@ function RateBody({ p, onDone, withTags }: { p: Product; onDone: () => void; wit
 }
 
 function Sheet({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
+  /* 메모를 쓰려고 키보드가 올라오면 카드도 그만큼 올라가요 */
+  const [kb, setKb] = useState(0)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const fit = () => setKb(Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)))
+    vv.addEventListener('resize', fit)
+    vv.addEventListener('scroll', fit)
+    return () => {
+      vv.removeEventListener('resize', fit)
+      vv.removeEventListener('scroll', fit)
+    }
+  }, [])
   return (
     <motion.div className="pk fixed inset-0 z-[90]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={MOTION.standard}>
       <button aria-label="닫기" className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <motion.div role="dialog" aria-label={label} className="absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[24px] bg-white px-6 pt-6 pb-[calc(32px+env(safe-area-inset-bottom))]" initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={MOTION.page}>
+      <motion.div role="dialog" aria-label={label} className="absolute inset-x-0 bottom-0 mx-auto max-w-[480px] rounded-t-[24px] bg-white px-6 pt-6 pb-[calc(32px+env(safe-area-inset-bottom))]" style={{ bottom: kb }} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={MOTION.page}>
         {children}
       </motion.div>
     </motion.div>
