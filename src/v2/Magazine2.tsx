@@ -273,12 +273,15 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           <ul className="mt-4 flex flex-col gap-5">
             {cs.map((c) => (
               <li key={c.id} className="flex gap-2">
-                <Avatar name={AUTHORS[c.user]?.name ?? c.user} size={32} />
+                {/* 댓글 아바타·이름을 누르면 그 여행자 프로필 (12/3) */}
+                <button onClick={() => open({ type: 'author', name: c.mine ? ME_NAME : c.user })} aria-label={`${AUTHORS[c.user]?.name ?? c.user} 프로필`} className="relative shrink-0 self-start rounded-full before:absolute before:-inset-1.5 before:content-['']">
+                  <Avatar name={AUTHORS[c.user]?.name ?? c.user} size={32} />
+                </button>
                 <div>
                   <p className="t-cap2 flex items-center gap-1">
-                    <b className="font-medium" style={{ color: C.sub }}>
+                    <button onClick={() => open({ type: 'author', name: c.mine ? ME_NAME : c.user })} className="hit font-medium" style={{ color: C.sub }}>
                       {AUTHORS[c.user]?.name ?? c.user}
-                    </b>
+                    </button>
                     {(c.user === f.author || c.mine) && (
                       <span className="t-cap rounded px-1.5" style={{ background: '#EDEDEB', color: C.sub }}>
                         {c.mine ? '나' : '작성자'}
