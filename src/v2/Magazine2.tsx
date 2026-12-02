@@ -425,27 +425,20 @@ export function Profile2({ name, z }: { name: string; z: number }) {
             </button>
           </div>
         )}
-        {/* 포스트 내역 시안 ?pl=now|a|b|c (12/3) */}
-        <section className={cn('px-5', PL === 'c' ? 'mt-8' : 'mt-9')}>
-          {PL === 'c' ? (
-            <div className="mb-6 h-px" style={{ background: C.line }} />
-          ) : PL === 'b' ? (
-            <SectionHead>
-              포스트{' '}
-              <span className="tabular" style={{ color: C.ter }}>
-                {posts.length}
-              </span>
-            </SectionHead>
-          ) : (
-            <SectionHead>포스트 내역</SectionHead>
-          )}
+        <section className="mt-9 px-5">
+          <SectionHead>
+            포스트{' '}
+            <span className="tabular" style={{ color: C.ter }}>
+              {posts.length}
+            </span>
+          </SectionHead>
           {posts.length > 0 ? (
-            <ul className={cn('grid grid-cols-2 gap-x-4 gap-y-6', PL === 'c' ? '' : 'mt-3')}>
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-6">
               {posts.map((f) => (
                 <FindCard key={f.id} f={f} hideMeta />
               ))}
             </ul>
-          ) : PL === 'now' ? null : (
+          ) : (
             <div className="grid place-items-center gap-1 py-12 text-center">
               <p className="t-body-m font-semibold">아직 올린 글이 없어요</p>
               {me ? (
@@ -453,11 +446,9 @@ export function Profile2({ name, z }: { name: string; z: number }) {
                   <p className="t-label" style={{ color: C.ter, fontWeight: 400 }}>
                     여행에서 발견한 물건을 올려 보세요
                   </p>
-                  {PL === 'b' && (
-                    <button onClick={() => open({ type: 'post' })} className="t-label mt-4 h-9 rounded-full px-4 font-semibold" style={{ background: C.btn, color: '#fff' }}>
-                      글쓰기
-                    </button>
-                  )}
+                  <button onClick={() => open({ type: 'post' })} className="t-label hit mt-4 h-9 rounded-full px-4 font-semibold" style={{ background: C.btn, color: '#fff' }}>
+                    글쓰기
+                  </button>
                 </>
               ) : (
                 <p className="t-label" style={{ color: C.ter, fontWeight: 400 }}>
@@ -671,8 +662,6 @@ export function Write2() {
     </motion.div>
   )
 }
-
-const PL = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('pl') ?? 'now') : 'now'
 
 function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (

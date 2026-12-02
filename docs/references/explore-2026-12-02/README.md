@@ -335,3 +335,5 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ③ Mobbin | Phantom 비공개 프로필 | https://mobbin.com/screens/a8016457-2246-44cd-b2d7-9e122bc66882 | 비었을 때 가운데 안내 |
 
 목록 제목별: 제목 있음 = TradingView · TravelMate · 핀터레스트 / 개수 제목 = 당근 '판매물품 0개' / 제목 없이 바로 그리드 = Lemon8 · TikTok · 핀터레스트 2.
+
+**결정(12/3)**: 포스트 내역 B — '포스트 n' + 빈 화면 안내, 내 프로필에는 '글쓰기' 알약. 수정 후 보드 `p4-posts-after.jpg`, ④ 전체 `p5-profile-after.jpg`.
