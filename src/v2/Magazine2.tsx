@@ -61,7 +61,7 @@ export function Magazine2() {
       {/* 큐레이션 커버(12/2 수빈 확정 A + 넘김): 여백 카드 · 모서리 12 · 높이 400 · 제목·부제 = 글 표지와 같음 · 오른쪽에 다음 커버가 보임 · 아래 넘김점 */}
       {tab === 'all' && <CoverCarousel onOpen={(id) => open({ type: 'story', id })} />}
       <section className="mt-12 px-5">
-        <SectionHead>{tab === 'tip' ? '여행자들의 팁' : tab === 'course' ? '여행자들의 코스' : '여행자들의 발견'}</SectionHead>
+        <SectionHead className={SH === 'a' ? '!text-[18px] !leading-[26px]' : SH === 'b' ? '!text-[16px] !leading-[24px]' : undefined}>{tab === 'tip' ? '여행자들의 팁' : tab === 'course' ? '여행자들의 코스' : '여행자들의 발견'}</SectionHead>
         <ul className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-6">
           {list.map((f) => (
             <FindCard key={f.id} f={f} />
@@ -76,6 +76,9 @@ export function Magazine2() {
     </Screen>
   )
 }
+
+/** 시안(12/2 섹션 제목 크기): ?sh=a 18 · b 16 — 확정 후 삭제 */
+const SH = new URLSearchParams(location.search).get('sh') ?? ''
 
 /** 발견 카드(12/2 수빈 확정 C): 사진 → 제목 → 가격 → 아바타·작성자·역 + 사진 위 저장 버튼 (29CM · Lemon8 · RedNote) */
 export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
