@@ -31,24 +31,60 @@ export function FindImage({ f, className }: { f: Find; className?: string }) {
 }
 
 /* ───────── 매거진 홈 ───────── */
+const TOP_VER = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('top')) || 'now'
 export function Magazine2() {
   const { finds, open } = useApp()
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('all')
   const list = finds.filter((f) => f.city === '도쿄' && (tab === 'all' ? !!f.photo || f.mine : kindOf(f) === tab))
   return (
     <Screen>
-      {/* 텍스트 탭 + 오른쪽 MY·포인트(12/2, 홈·캐리어와 같은 자리) */}
-      <div className="flex h-[78px] items-center justify-between pt-3 pr-5 pl-4">
-        <nav className="flex items-center gap-6" role="tablist">
-          {TABS.map((t) => (
-            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
-              {t.label}
-              {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
-            </button>
-          ))}
-        </nav>
-        <PointBadge />
-      </div>
+      {/* 시안(12/2 섹션별 ①-위쪽): ?top=a 큰 제목 + 아래 탭(핀터레스트 책 앱) · c 왼쪽 MY + 아래 탭(Goodneighbor) · 없음 = 지금 */}
+      {TOP_VER === 'a' ? (
+        <div className="pt-3 pr-5 pl-4">
+          <div className="flex h-[66px] items-center justify-between">
+            <h1 className="t-h2">발견</h1>
+            <PointBadge />
+          </div>
+          <div className="mt-2 flex h-10 items-end">
+            <nav className="flex items-center gap-6" role="tablist">
+              {TABS.map((t) => (
+                <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
+                  {t.label}
+                  {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
+                </button>
+              ))}
+            </nav>
+          </div>
+        </div>
+      ) : TOP_VER === 'c' ? (
+        <div className="pt-3 pr-5 pl-4">
+          <div className="flex h-[66px] items-center">
+            <PointBadge />
+          </div>
+          <div className="mt-2 flex h-10 items-end">
+            <nav className="flex items-center gap-6" role="tablist">
+              {TABS.map((t) => (
+                <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
+                  {t.label}
+                  {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
+                </button>
+              ))}
+            </nav>
+          </div>
+        </div>
+      ) : (
+        <div className="flex h-[78px] items-center justify-between pt-3 pr-5 pl-4">
+          <nav className="flex items-center gap-6" role="tablist">
+            {TABS.map((t) => (
+              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
+                {t.label}
+                {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
+              </button>
+            ))}
+          </nav>
+          <PointBadge />
+        </div>
+      )}
       <div className="h-px" style={{ background: C.line }} />
 
       {tab === 'all' && (
