@@ -69,3 +69,18 @@
 | 핀터레스트 | Wishlist App | https://kr.pinterest.com/pin/247909154485720520/ | 카드 아래 이름·가격만 |
 
 검색어: Mobbin `wishlist heart grid` · `bookmark post feed` · `pinterest save pin` / Dribbble `travel card bookmark`(데스크톱만 나와 버림) · `mobile product card wishlist` / 21st `card bookmark favorite heart button image` / Layro `bookmark favorite card` · `like heart wishlist save toggle` → **Layro 못 찾음**(카드·토글만 나오고 저장 버튼이 있는 카드 없음) / 핀터레스트 `app card ui bookmark icon` · `travel app ui save heart card` · `product grid wishlist heart mobile ui` / oh-my-design: KREAM·무신사는 화면에 카드 하트가 안 보여 제외. 비핸스는 이번에 열지 않음.
+
+## ② 작성글 상세 · 머리(작성자 줄 포함) (12/2 밤) — `detail-header/`
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| MCP | 21st Hide On Scroll | https://21st.dev/@ddoemonn/components/hide-on-scroll | 내리면 숨고 올리면 나타나는 머리 |
+| MCP | 21st Sticky Header | https://21st.dev/@ddoemonn/components/sticky-header | 스크롤하면 작아져 고정 |
+| Mobbin | Lemon8 글 상세 | https://mobbin.com/screens/c3edf4b2-46f0-4820-9ee1-a189f8fb7f31 | 같은 문제: 뒤로 · 작성자 · Following · 더보기 |
+| Mobbin | AllTrails 글 상세 | https://mobbin.com/screens/ad844675-baa7-464e-a98d-39323d5548bc | 여행: 내린 뒤에도 머리 고정 |
+| Dribbble | Travel Marketplace | https://dribbble.com/shots/27267550-Travel-Marketplace-Mobile-App-Design | 사진 위에 뜬 뒤로 · 더보기 |
+| 국내 | 마이리얼트립 상품 상세 | https://oh-my-design.kr/design-systems/myrealtrip#screens | 뒤로 · 홈 + 저장·공유·장바구니 |
+| 핀터레스트 | REDNote 화면 모음 | https://kr.pinterest.com/pin/836402962021075470/ | 작성자 줄이 머리에 붙은 글 상세 |
+| 핀터레스트 | UI界面分享 여행 앱 | https://kr.pinterest.com/search/pins/?q=xiaohongshu%20app%20ui%20post | 떠 있는 뒤로 버튼 |
+
+검색어: Mobbin `lemon8 post detail` · `post detail comments follow` · `rednote note detail`(빗나감) / Dribbble `community post detail mobile`(빗나감) · `travel post detail app author` → 2번째 못 찾음 / 21st `sticky header on scroll mobile back button` / Layro `sticky header scroll` → **못 찾음**(표·히어로만) / 국내: 당근은 상세 사진이 가려져 있고, 29CM DESIGN.md에 '스크롤된 머리' 상태가 따로 있다는 글만 확인 / 핀터레스트 `post detail page mobile ui author follow`(빗나감) · `xiaohongshu app ui post`. 수빈 레퍼런스에는 상세 화면이 없음. 비핸스 열지 않음.
