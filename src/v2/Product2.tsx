@@ -24,7 +24,15 @@ export const MOOD: Record<Review['mood'], { label: string; color: string; up: bo
 export function MoodIcon({ mood, className }: { mood: Review['mood']; className?: string }) {
   const m = MOOD[mood]
   const I = m.up ? ThumbsUp : ThumbsDown
-  return <I className={cn('size-4', className)} style={{ color: m.color, fill: m.color }} strokeWidth={1.4} />
+  const one = <I className={cn('size-4', className)} style={{ color: m.color, fill: m.color }} strokeWidth={1.4} />
+  if (mood !== 'good') return one
+  /* 최고에요 = 따봉 두 개 (뒤쪽은 살짝 왼쪽 위로 겹침, 앞쪽에 흰 테두리로 구분) */
+  return (
+    <span className="relative inline-flex" aria-label="최고에요">
+      <I className={cn('size-4 -mr-[30%] -translate-y-[12%] opacity-90', className)} style={{ color: m.color, fill: m.color }} strokeWidth={1.4} />
+      <I className={cn('size-4 relative', className)} style={{ color: m.color, fill: m.color, filter: 'drop-shadow(-1px 0 0 #fff) drop-shadow(0 -1px 0 #fff)' }} strokeWidth={1.4} />
+    </span>
+  )
 }
 
 export function Product2({ id, z }: { id: string; z: number }) {
