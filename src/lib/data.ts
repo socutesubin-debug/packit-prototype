@@ -1,4 +1,5 @@
 import sCups from '@/assets/stickers/cups.png'
+import magCover from '@/assets/photos/mag-cover.jpg'
 import pTokyoBanana from '@/assets/products/tokyobanana.png'
 import pBiore from '@/assets/products/biore.png'
 import pShiseido from '@/assets/products/shiseido.png'
@@ -872,6 +873,8 @@ export const POINT_RULES = [
 export const STORIES = [
   {
     id: 's-crafts',
+    /** 표지 사진: 매거진 홈 커버와 같은 사진 (12/2 수빈) */
+    cover: magCover,
     kicker: '에디터 픽',
     title: '지도에 없는 도쿄 골목 공방 4곳',
     sub: '간판이 작아 지나치기 쉬운, 손으로 만든 물건을 파는 곳',
@@ -901,6 +904,9 @@ export const STORIES = [
     ep: 2,
   },
 ]
+
+/** 큐레이션 표지 사진: 홈 커버와 글 표지가 같은 사진을 쓴다. cover가 없으면 담긴 발견의 첫 사진(수빈이 사진을 넣기 전 임시) */
+export const storyCover = (s: (typeof STORIES)[number]) => s.cover ?? s.findIds.map((id) => SEED_FINDS.find((f) => f.id === id)?.photo).find(Boolean)
 
 export const COLLECTIONS = [
   { id: 'c-gift', title: '선물하기 좋은', filter: (f: Find) => f.category === '잡화' && (f.price ?? 0) <= 2000 },
@@ -959,8 +965,9 @@ export const NEARBY_PLACES = [
 
 export const SEED_COMMENTS: Record<string, Comment[]> = {
   g1: [
-    { id: 'kg1', user: '도쿄산책', text: '캐릭터 스트리트 구경하려면 시간을 넉넉하게 잡는 걸 추천해요!', ago: '25분전' },
-    { id: 'kg2', user: '민트초코', text: '다음 주 도쿄 가는데 바로 저장했어요! 너무 귀여워요', ago: '8분전' },
+    { id: 'kg1', user: '도쿄산책', text: '캐릭터 스트리트 구경하려면 시간을 넉넉하게 잡는 걸 추천해요!', ago: '25분 전' },
+    { id: 'kg2', user: '민트초코', text: '다음 주 도쿄 가는데 바로 저장했어요! 너무 귀여워요', ago: '8분 전' },
+    { id: 'kg3', user: '여행하는곰', text: '키링은 계산대 옆에 따로 있어요. 꼭 보세요!', ago: '3분 전' },
   ],
   f7: [
     { id: 'k1', user: '민트초코', text: '병 반납하면 10엔 돌려줘요! 저도 어제 마셨어요', ago: '1시간 전' },

@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { Bell, BellRing, Bookmark, BookmarkCheck, Check, Compass, Flag, Heart, Lightbulb, MapPin, MessageCircle, MessageCircleQuestion, RotateCcw, Route, Trophy } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { COLLECTIONS, POINT_RULES, REWARDS, SERIES, STORIES, POST_KINDS } from '@/lib/data'
+import { COLLECTIONS, POINT_RULES, REWARDS, SERIES, STORIES, POST_KINDS, storyCover } from '@/lib/data'
 import { useApp } from '@/lib/store'
 import type { Find, PostKind, Priority, TravelerSeries } from '@/lib/types'
 import { cn, toWon, won } from '@/lib/utils'
@@ -39,7 +39,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0')
 const when = (d: number) => (d === 0 ? '오늘' : d === 1 ? '어제' : d < 7 ? `${d}일 전` : `${Math.round(d / 7)}주 전`)
 
 /** 표지: 사진 3장을 살짝 겹쳐 놓은 콜라주 (그림자 0.08 이하) */
-function Collage({ finds }: { finds: Find[] }) {
+export function Collage({ finds }: { finds: Find[] }) {
   return (
     <div className="absolute inset-y-4 left-1/2 aspect-square max-w-full -translate-x-1/2">
       {finds.slice(0, 3).map((f, i) => (
@@ -257,7 +257,7 @@ export function Story2({ id, z }: { id: string; z: number }) {
       <div className="mx-auto w-full max-w-[480px] pb-[calc(48px+env(safe-area-inset-bottom))]">
         {/* 표지: 사진 위 글자는 아래 어두운 그라데이션 위 흰 글자 (§7.2) */}
         <div className="relative aspect-[4/5] w-full overflow-hidden" style={{ background: C.btn }}>
-          <Collage finds={list} />
+          {storyCover(s) ? <img src={storyCover(s)} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Collage finds={list} />}
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-6 pt-28 pb-8 text-white">
             {se && (
               <button onClick={() => open({ type: 'series', id: se.id })} className="hit t-cap font-medium text-white/80">

@@ -1,5 +1,39 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, Bookmark, BookmarkCheck, CalendarDays, Camera, Check, ChevronDown, ChevronLeft, ChevronRight, Compass, Flag, Heart, ImagePlus, Lightbulb, MoreHorizontal, Plus, Bold, Italic, Underline, Strikethrough, Highlighter, LocateFixed, MapPin, MessageCircle, MessageCircleQuestion, Quote, Route, Search, ShoppingBag, Sparkles, Tag, Trophy, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
+  CalendarDays,
+  Camera,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Flag,
+  Heart,
+  ImagePlus,
+  Lightbulb,
+  MoreHorizontal,
+  Plus,
+  Bold,
+  Italic,
+  Underline,
+  Strikethrough,
+  Highlighter,
+  LocateFixed,
+  MapPin,
+  MessageCircle,
+  MessageCircleQuestion,
+  Quote,
+  Route,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Tag,
+  Trophy,
+  X,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { HILITE, TEXT_COLORS, htmlToText, sanitize, textToHtml } from '@/lib/rich'
 import { ProductArt } from '@/components/art/ProductArt'
@@ -100,12 +134,7 @@ export function PinnedPhoto({ f, className }: { f: Find; className?: string }) {
           </button>
           <AnimatePresence>
             {on === i && (
-              <motion.span
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="absolute top-4 left-1/2 z-10 -translate-x-1/2 rounded-lg bg-white px-2.5 py-1.5 text-[12.5px] font-semibold whitespace-nowrap shadow-lg"
-              >
+              <motion.span initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="absolute top-4 left-1/2 z-10 -translate-x-1/2 rounded-lg bg-white px-2.5 py-1.5 text-[12.5px] font-semibold whitespace-nowrap shadow-lg">
                 {p.label}
                 {p.price != null && <span className="ml-1.5 font-normal text-muted-foreground tabular">{yen(p.price)}</span>}
               </motion.span>
@@ -122,17 +151,20 @@ function Body({ text, html }: { text: string; html?: string }) {
   if (html) return <div className="rich rich-read mt-4" dangerouslySetInnerHTML={{ __html: sanitize(html) }} />
   return (
     <div className="mt-4 space-y-3">
-      {text.split('\n').filter((l) => l.trim()).map((l, i) =>
-        l.startsWith('>') ? (
-          <blockquote key={i} className="border-l-[3px] border-ink py-1 pl-4 text-[19px] leading-snug font-semibold tracking-[-0.02em]">
-            {l.replace(/^>\s?/, '')}
-          </blockquote>
-        ) : (
-          <p key={i} className="text-[15.5px] leading-[1.8] text-ink-2">
-            {l}
-          </p>
-        ),
-      )}
+      {text
+        .split('\n')
+        .filter((l) => l.trim())
+        .map((l, i) =>
+          l.startsWith('>') ? (
+            <blockquote key={i} className="border-l-[3px] border-ink py-1 pl-4 text-[19px] leading-snug font-semibold tracking-[-0.02em]">
+              {l.replace(/^>\s?/, '')}
+            </blockquote>
+          ) : (
+            <p key={i} className="text-[15.5px] leading-[1.8] text-ink-2">
+              {l}
+            </p>
+          ),
+        )}
     </div>
   )
 }
@@ -174,7 +206,9 @@ export function FindDetail({ id, z }: { id: string; z: number }) {
             <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sunken text-[14px] font-semibold">{f.author.slice(0, 1)}</span>
             <span className="min-w-0 flex-1">
               <b className="block text-[14.5px] font-semibold">{f.author}</b>
-              <span className="text-[12.5px] text-muted-foreground">{f.authorTrip} · {when(f.daysAgo)}</span>
+              <span className="text-[12.5px] text-muted-foreground">
+                {f.authorTrip} · {when(f.daysAgo)}
+              </span>
             </span>
           </button>
           {!f.mine && (
@@ -286,12 +320,7 @@ export function FindDetail({ id, z }: { id: string; z: number }) {
         <button onClick={() => cref.current?.scrollIntoView({ behavior: 'smooth' })} className="flex h-12 items-center gap-1.5 px-3 text-[14px] font-medium text-muted-foreground">
           <MessageCircle className="size-5" /> <span className="tabular">{list.length}</span>
         </button>
-        <Button
-          size="lg"
-          variant={saved ? 'outline' : 'default'}
-          className="ml-auto min-w-[180px]"
-          onClick={() => notify(toggleSaveFind(f) ? `${trip.name}에 저장했어요` : '저장을 취소했어요')}
-        >
+        <Button size="lg" variant={saved ? 'outline' : 'default'} className="ml-auto min-w-[180px]" onClick={() => notify(toggleSaveFind(f) ? `${trip.name}에 저장했어요` : '저장을 취소했어요')}>
           {saved ? <BookmarkCheck className="size-5" /> : <Bookmark className="size-5" />}
           {saved ? '내 여행에 저장됨' : '내 여행에 저장'}
         </Button>
@@ -427,7 +456,15 @@ export function PostFind() {
   }
   const tools = (
     <>
-      <ToolIcon label="서식" active={fmt} onMouseDown={(e) => e.preventDefault()} onClick={() => { focusBody(); setFmt((v) => !v) }}>
+      <ToolIcon
+        label="서식"
+        active={fmt}
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          focusBody()
+          setFmt((v) => !v)
+        }}
+      >
         <span className="text-[16px] leading-none font-semibold tracking-[-0.03em]">Aa</span>
       </ToolIcon>
       <ToolIcon label="사진" onClick={() => setSheet('photo')}>
@@ -596,7 +633,14 @@ export function PostFind() {
                 </span>
               ) : (
                 <button onClick={() => setSheet('cat')} className="flex h-8 items-center gap-1 px-1 text-[13.5px] text-[#92928C] hover:text-ink">
-                  <Tag className="size-3.5" /> {catAuto ? <>카테고리 · <span className="text-ink-2">{cat}</span>?</> : '카테고리 추가'}
+                  <Tag className="size-3.5" />{' '}
+                  {catAuto ? (
+                    <>
+                      카테고리 · <span className="text-ink-2">{cat}</span>?
+                    </>
+                  ) : (
+                    '카테고리 추가'
+                  )}
                 </button>
               )}
               {d.series && <span className="inline-flex h-8 items-center rounded-full border border-[#DEDED8] px-3 text-[12.5px] text-[#666661]">연재 · {d.series.title}</span>}
@@ -683,10 +727,7 @@ export function PostFind() {
             const I = KIND_ICONS[k.kind]
             return (
               <li key={k.kind}>
-                <button
-                  onClick={() => set({ kind: k.kind })}
-                  className="flex w-full items-start gap-3 py-3.5 text-left"
-                >
+                <button onClick={() => set({ kind: k.kind })} className="flex w-full items-start gap-3 py-3.5 text-left">
                   <span className={cn('grid size-10 shrink-0 place-items-center rounded-full border', d.kind === k.kind && 'border-ink bg-ink text-white')}>
                     <I className="size-[18px]" />
                   </span>
@@ -719,14 +760,7 @@ export function PostFind() {
       <Sheet open={sheet === 'price'} onClose={() => setSheet(null)} title={d.kind === 'ask' ? '본 가격' : '발견 당시 가격'}>
         <label className="flex h-14 items-center rounded-xl border px-4 focus-within:border-ink">
           <span className="mr-1.5 text-[18px] font-semibold">¥</span>
-          <input
-            autoFocus
-            inputMode="numeric"
-            value={d.price}
-            onChange={(e) => set({ price: e.target.value.replace(/\D/g, '').slice(0, 7) })}
-            placeholder="0"
-            className="min-w-0 flex-1 bg-transparent text-[20px] font-semibold tabular outline-none placeholder:text-faint"
-          />
+          <input autoFocus inputMode="numeric" value={d.price} onChange={(e) => set({ price: e.target.value.replace(/\D/g, '').slice(0, 7) })} placeholder="0" className="min-w-0 flex-1 bg-transparent text-[20px] font-semibold tabular outline-none placeholder:text-faint" />
           {d.price && <span className="text-[13px] text-muted-foreground tabular">≈ {Math.round((Number(d.price) * rate) / 100).toLocaleString()}원</span>}
         </label>
         <p className="mt-2 flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
@@ -742,7 +776,15 @@ export function PostFind() {
         {catAuto && <p className="-mt-1 text-[12.5px] text-muted-foreground">제목을 보고 '{cat}'로 골라 뒀어요. 맞으면 눌러 주세요</p>}
         <div className="mt-3 flex flex-wrap gap-1.5">
           {CATEGORIES.map((c) => (
-            <Chip key={c} active={cat === c} onClick={() => { set({ cat: c }); setSheet(null) }} className="rounded-full">
+            <Chip
+              key={c}
+              active={cat === c}
+              onClick={() => {
+                set({ cat: c })
+                setSheet(null)
+              }}
+              className="rounded-full"
+            >
               {c}
             </Chip>
           ))}
@@ -755,13 +797,25 @@ export function PostFind() {
         <p className="-mt-1 mb-2 text-[12.5px] text-muted-foreground">묶으면 내 연재의 다음 화로 올라가요</p>
         <ul className="divide-y">
           <li>
-            <button onClick={() => { set({ series: null }); setSheet(null) }} className="flex w-full items-center justify-between py-3.5 text-left text-[15px]">
+            <button
+              onClick={() => {
+                set({ series: null })
+                setSheet(null)
+              }}
+              className="flex w-full items-center justify-between py-3.5 text-left text-[15px]"
+            >
               묶지 않고 올리기 {!d.series && <Check className="size-5" />}
             </button>
           </li>
           {mySeries.map((x) => (
             <li key={x.id}>
-              <button onClick={() => { set({ series: { id: x.id, title: x.title } }); setSheet(null) }} className="flex w-full items-center justify-between py-3.5 text-left">
+              <button
+                onClick={() => {
+                  set({ series: { id: x.id, title: x.title } })
+                  setSheet(null)
+                }}
+                className="flex w-full items-center justify-between py-3.5 text-left"
+              >
                 <span>
                   <b className="block text-[15px] font-semibold">{x.title}</b>
                   <span className="text-[12.5px] text-muted-foreground">{x.eps.length + 1}화로 올라가요</span>
@@ -923,7 +977,14 @@ type FormatState = ReturnType<typeof useFormatState>
 function rgbToHex(v: string) {
   const m = v.match(/\d+/g)
   if (!v.startsWith('rgb') || !m) return v
-  return '#' + m.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('').toUpperCase()
+  return (
+    '#' +
+    m
+      .slice(0, 3)
+      .map((n) => Number(n).toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+  )
 }
 
 export function RichEditor({ ref, initial, onChange, onFocus, onBlur, placeholder }: { ref: React.RefObject<HTMLDivElement | null>; initial: string; onChange: (html: string) => void; onFocus: () => void; onBlur: () => void; placeholder: string }) {
@@ -964,10 +1025,10 @@ export function RichEditor({ ref, initial, onChange, onFocus, onBlur, placeholde
 }
 
 const STYLES: { b: Block; label: string; cls: string }[] = [
-  { b: 'h2', label: '제목', cls: 'text-[19px] font-bold' },
+  { b: 'h2', label: '제목', cls: 'text-[18px] font-bold' },
   { b: 'h3', label: '소제목', cls: 'text-[16px] font-bold' },
-  { b: 'p', label: '본문', cls: 'text-[14.5px]' },
-  { b: 'blockquote', label: '인용', cls: 'text-[14.5px] font-semibold' },
+  { b: 'p', label: '본문', cls: 'text-[14px]' },
+  { b: 'blockquote', label: '인용', cls: 'text-[14px] font-semibold' },
 ]
 
 export function FormatPanel({ fs, onClose }: { fs: FormatState; onClose: () => void }) {
@@ -978,25 +1039,19 @@ export function FormatPanel({ fs, onClose }: { fs: FormatState; onClose: () => v
     fs.refresh()
   }
   const inline: { k: 'bold' | 'italic' | 'underline' | 'strike'; cmd: string; label: string; icon: React.ReactNode }[] = [
-    { k: 'bold', cmd: 'bold', label: '굵게', icon: <Bold className="size-[19px]" strokeWidth={2.6} /> },
-    { k: 'italic', cmd: 'italic', label: '기울임', icon: <Italic className="size-[19px]" /> },
-    { k: 'underline', cmd: 'underline', label: '밑줄', icon: <Underline className="size-[19px]" /> },
-    { k: 'strike', cmd: 'strikeThrough', label: '취소선', icon: <Strikethrough className="size-[19px]" /> },
+    { k: 'bold', cmd: 'bold', label: '굵게', icon: <Bold className="size-5" strokeWidth={2.6} /> },
+    { k: 'italic', cmd: 'italic', label: '기울임', icon: <Italic className="size-5" /> },
+    { k: 'underline', cmd: 'underline', label: '밑줄', icon: <Underline className="size-5" /> },
+    { k: 'strike', cmd: 'strikeThrough', label: '취소선', icon: <Strikethrough className="size-5" /> },
   ]
   return (
-    <motion.div
-      initial={{ y: 24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      onPointerDown={keep}
-      onMouseDown={keep}
-      className="mx-2 mb-2 rounded-[22px] bg-white px-4 pt-3 pb-4 shadow-[0_4px_24px_rgba(0,0,0,0.16)]"
-      role="toolbar"
-      aria-label="서식"
-    >
+    <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} onPointerDown={keep} onMouseDown={keep} className="mx-2 mb-2 rounded-3xl bg-white px-4 pt-2 pb-4 shadow-[0_4px_24px_rgba(0,0,0,0.08)]" role="toolbar" aria-label="서식">
       <div className="flex items-center justify-between">
-        <p className="text-[15px] font-bold">서식</p>
-        <button aria-label="서식 닫기" onClick={onClose} className="grid size-7 place-items-center rounded-full bg-[#F0F0EC] text-[#666661]">
-          <X className="size-4" />
+        <p className="text-[16px] font-bold">서식</p>
+        <button aria-label="서식 닫기" onClick={onClose} className="-mr-2 grid size-11 place-items-center">
+          <span className="grid size-7 place-items-center rounded-full bg-[#F0F0EC] text-[#666661]">
+            <X className="size-4" />
+          </span>
         </button>
       </div>
 
@@ -1005,8 +1060,8 @@ export function FormatPanel({ fs, onClose }: { fs: FormatState; onClose: () => v
         {STYLES.map((x) => {
           const on = fs.block === x.b
           return (
-            <button key={x.b} aria-pressed={on} onClick={run(() => applyBlock(x.b))} className={cn('flex h-11 shrink-0 items-center rounded-xl px-3.5 whitespace-nowrap transition', on ? 'bg-[#DFFF3F]' : 'hover:bg-[#F7F7F3]', x.cls)}>
-              {x.b === 'blockquote' ? <span className="border-l-[2.5px] border-ink pl-1.5 leading-tight">{x.label}</span> : x.label}
+            <button key={x.b} aria-pressed={on} onClick={run(() => applyBlock(x.b))} className={cn('flex h-11 shrink-0 items-center rounded-xl px-3.5 whitespace-nowrap transition', on ? 'bg-ink text-white' : 'hover:bg-[#F7F7F3]', x.cls)}>
+              {x.b === 'blockquote' ? <span className="border-l-2 border-current pl-1.5 leading-tight">{x.label}</span> : x.label}
             </button>
           )
         })}
@@ -1022,8 +1077,14 @@ export function FormatPanel({ fs, onClose }: { fs: FormatState; onClose: () => v
           ))}
         </div>
         {/* 형광펜 — 브랜드 라임 */}
-        <button aria-label="형광펜" title="형광펜" aria-pressed={fs.hilite} onClick={run(() => (fs.hilite && escapeStyle('background-color')) || document.execCommand('hiliteColor', false, fs.hilite ? 'transparent' : HILITE))} className={cn('grid h-11 w-12 place-items-center rounded-xl transition', fs.hilite ? 'bg-ink text-[#DFFF3F]' : 'bg-[#F7F7F3] text-ink')}>
-          <Highlighter className="size-[19px]" />
+        <button
+          aria-label="형광펜"
+          title="형광펜"
+          aria-pressed={fs.hilite}
+          onClick={run(() => (fs.hilite && escapeStyle('background-color')) || document.execCommand('hiliteColor', false, fs.hilite ? 'transparent' : HILITE))}
+          className={cn('grid h-11 w-12 place-items-center rounded-xl transition', fs.hilite ? 'bg-ink text-[#DFFF3F]' : 'bg-[#F7F7F3] text-ink')}
+        >
+          <Highlighter className="size-5" />
         </button>
       </div>
 
@@ -1094,12 +1155,7 @@ function PhotoBlock({ photo, labels, onChange, onRemove, cover }: { photo: Photo
       {photo.pins.map((p, i) => (
         <div key={i} className="mt-2 flex items-center gap-2">
           <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink text-[11.5px] font-semibold text-white tabular">{i + 1}</span>
-          <input
-            value={p.label}
-            onChange={(e) => onChange({ ...photo, pins: photo.pins.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })}
-            className="h-9 min-w-0 flex-1 border-b bg-transparent text-[14px] outline-none focus:border-ink"
-            aria-label={`핀 ${i + 1} 이름`}
-          />
+          <input value={p.label} onChange={(e) => onChange({ ...photo, pins: photo.pins.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} className="h-9 min-w-0 flex-1 border-b bg-transparent text-[14px] outline-none focus:border-ink" aria-label={`핀 ${i + 1} 이름`} />
           <button aria-label="핀 지우기" onClick={() => onChange({ ...photo, pins: photo.pins.filter((_, j) => j !== i) })} className="grid size-8 place-items-center text-muted-foreground">
             <X className="size-4" />
           </button>

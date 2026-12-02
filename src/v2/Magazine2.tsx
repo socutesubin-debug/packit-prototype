@@ -1,11 +1,10 @@
 import { motion } from 'motion/react'
-import { Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag, X } from 'lucide-react'
+import { Bookmark, Check, ChevronRight, Heart, Image as ImageIcon, MessageCircle, Plus, Share2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
-import cover from '@/assets/photos/mag-cover.jpg'
 import cups1 from '@/assets/photos/cups1.jpg'
 import cups2 from '@/assets/photos/cups2.jpg'
 import { ProductArt } from '@/components/art/ProductArt'
-import { AUTHORS } from '@/lib/data'
+import { AUTHORS, STORIES, storyCover } from '@/lib/data'
 import { useApp } from '@/lib/store'
 import type { Category, Find } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -14,6 +13,7 @@ import { htmlToText, sanitize } from '@/lib/rich'
 import { celebrateReward } from './celebrate'
 import { Avatar, BackButton, C, IconBtn, ME_NAME, PointBadge, Price, Screen, SectionHead, Sheet2, wonStr, yenStr, MOTION } from './ui'
 import { MiniMap } from './Map2'
+import { Collage } from './Editorial2'
 
 const TABS = [
   { id: 'all', label: '전체' },
@@ -31,90 +31,35 @@ export function FindImage({ f, className }: { f: Find; className?: string }) {
 }
 
 /* ───────── 매거진 홈 ───────── */
-const TOP_VER = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('top')) || 'now'
 export function Magazine2() {
   const { finds, open } = useApp()
+  const city = '도쿄'
   const [tab, setTab] = useState<(typeof TABS)[number]['id']>('all')
-  const list = finds.filter((f) => f.city === '도쿄' && (tab === 'all' ? !!f.photo || f.mine : kindOf(f) === tab))
+  const cityCount = finds.filter((f) => f.city === city).length
+  const list = finds.filter((f) => f.city === city && (tab === 'all' ? !!f.photo || f.mine : kindOf(f) === tab))
   return (
     <Screen>
-      {/* 시안(12/2 섹션별 ①-위쪽): ?top=a 큰 제목 + 아래 탭(핀터레스트 책 앱) · c 왼쪽 MY + 아래 탭(Goodneighbor) · 없음 = 지금 */}
-      {TOP_VER === 'a' ? (
-        <div className="pt-3 pr-5 pl-4">
-          <div className="flex h-[66px] items-center justify-between">
-            <h1 className="t-h2">발견</h1>
-            <PointBadge />
-          </div>
-          <div className="mt-2 flex h-10 items-end">
-            <nav className="flex items-center gap-6" role="tablist">
-              {TABS.map((t) => (
-                <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
-                  {t.label}
-                  {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
-                </button>
-              ))}
-            </nav>
-          </div>
+      {/* 위쪽(12/2 수빈 확정: 홈 탭과 같은 방식) — 제목 + 한 줄 정보 · 오른쪽 MY, 아래 회색 채움 칩 */}
+      <header className="flex h-[78px] items-center justify-between px-5 pt-3">
+        <div className="min-w-0">
+          <h1 className="t-title truncate">{city}의 발견</h1>
+          <span className="t-label mt-0.5 block tabular" style={{ color: C.ter }}>
+            여행자 글 {cityCount}개
+          </span>
         </div>
-      ) : TOP_VER === 'c' ? (
-        <div className="pt-3 pr-5 pl-4">
-          <div className="flex h-[66px] items-center">
-            <PointBadge />
-          </div>
-          <div className="mt-2 flex h-10 items-end">
-            <nav className="flex items-center gap-6" role="tablist">
-              {TABS.map((t) => (
-                <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
-                  {t.label}
-                  {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
-                </button>
-              ))}
-            </nav>
-          </div>
-        </div>
-      ) : (
-        <div className="flex h-[78px] items-center justify-between pt-3 pr-5 pl-4">
-          <nav className="flex items-center gap-6" role="tablist">
-            {TABS.map((t) => (
-              <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
-                {t.label}
-                {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
-              </button>
-            ))}
-          </nav>
-          <PointBadge />
-        </div>
-      )}
-      <div className="h-px" style={{ background: C.line }} />
-
-      {tab === 'all' && (
-        <>
-          {/* 커버 스토리 402×468 */}
-          <button onClick={() => open({ type: 'story', id: 'st1' })} className="relative block h-[468px] w-full overflow-hidden text-left">
-            <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
-            <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/0 to-black/0" />
-            <span className="absolute bottom-5 left-5 flex gap-1">
-              <span className="h-1.5 w-9 rounded-full bg-white" />
-              <span className="h-1.5 w-3 rounded-full bg-white/60" />
-              <span className="h-1.5 w-3 rounded-full bg-white/60" />
-            </span>
-            <span className="t-h1 absolute right-5 bottom-10 left-5 text-white">
-              도쿄에서 발견한,
-              <br />
-              오래 간직하고 싶은 물건들
-            </span>
+        <PointBadge />
+      </header>
+      <div className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5" role="tablist">
+        {TABS.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-label h-9 shrink-0 rounded-full px-3 transition" style={tab === t.id ? { background: C.btn, color: '#fff' } : { background: '#EDEDEB', color: C.ink }}>
+            {t.label}
           </button>
-          <div className="px-5 pt-6">
-            <p className="t-label" style={{ color: C.sub }}>
-              장인의 손길과 지역의 이야기가 담긴 물건들
-            </p>
-            <p className="t-cap mt-2" style={{ color: C.ter }}>
-              2025년 10월 29일
-            </p>
-          </div>
-        </>
-      )}
+        ))}
+      </div>
+      <div className="h-4" />
 
+      {/* 큐레이션 커버(12/2 수빈 확정 A + 넘김): 여백 카드 · 모서리 12 · 높이 400 · 제목·부제 = 글 표지와 같음 · 오른쪽에 다음 커버가 보임(넘김 점 없음) */}
+      {tab === 'all' && <CoverCarousel onOpen={(id) => open({ type: 'story', id })} />}
       <section className="mt-12 px-5">
         <SectionHead>{tab === 'tip' ? '여행자들의 팁' : tab === 'course' ? '여행자들의 코스' : '여행자들의 발견'}</SectionHead>
         <ul className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-6">
@@ -132,21 +77,44 @@ export function Magazine2() {
   )
 }
 
-/* 발견 카드(12/2 탐색 확정): 맨 위 '역 · 작성자' → 제목 → 엔화 + 원화, 사진 모서리 12. 프로필은 상세의 작성자 줄에서 연다 */
+/** 발견 카드(12/2 수빈 확정 C): 사진 → 제목 → 가격 → 아바타·작성자·역 + 작성자 줄 끝 북마크 (Lemon8 · RedNote) */
 export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
-  const { open } = useApp()
+  const { open, savedFind, toggleSaveFind, notify } = useApp()
+  const avatarRow = !hideMeta
+  const saved = savedFind(f.id)
   return (
-    <li>
+    <li className="relative">
       <button onClick={() => open({ type: 'find', id: f.id })} className="block w-full text-left">
         <FindImage f={f} className="h-[200px] w-full overflow-hidden rounded-xl" />
-        <span className="t-cap mt-2 block truncate" style={{ color: C.ter }}>
-          {f.station ?? f.area}
-          {!hideMeta && ` · ${f.author}`}
-        </span>
-        <span className="t-label mt-1 line-clamp-2 block" style={{ fontWeight: 500 }}>
+        {!avatarRow && (
+          <span className="t-cap mt-2 block truncate" style={{ color: C.ter }}>
+            {f.station ?? f.area}
+          </span>
+        )}
+        <span className={cn('t-label line-clamp-2 block', avatarRow ? 'mt-2' : 'mt-1')} style={{ fontWeight: 500 }}>
           {f.title}
         </span>
         {f.price != null && <Price yen={f.price} size="s" className="mt-1" />}
+        {avatarRow && (
+          <span className="t-cap mt-2 flex items-center gap-1.5 pr-6" style={{ color: C.ter }}>
+            <Avatar name={f.author} size={20} />
+            <span className="truncate">
+              {f.author} · {f.station ?? f.area}
+            </span>
+          </span>
+        )}
+      </button>
+      <button
+        aria-label={saved ? '내 여행에서 빼기' : '내 여행에 저장'}
+        aria-pressed={saved}
+        onClick={() => {
+          toggleSaveFind(f)
+          notify(saved ? '내 여행에서 뺐어요' : '내 여행에 저장했어요')
+        }}
+        className="absolute -right-3.5 -bottom-3 grid size-11 place-items-center"
+      >
+        {/* 북마크(12/2 수빈 확정 B): 작성자 줄 끝 회색 16 — 읽는 순서 끝, 사진 위는 비움 (RedNote 자리 · 마이리얼트립 저장 = 북마크) */}
+        <Bookmark size={16} strokeWidth={2} fill={saved ? C.ink : 'none'} color={saved ? C.ink : C.ter} />
       </button>
     </li>
   )
@@ -158,12 +126,40 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   const f = finds.find((x) => x.id === id)
   const [text, setText] = useState('')
   const [slide, setSlide] = useState(0)
+  const cmRef = useRef<HTMLInputElement>(null)
   if (!f) return null
   const photos = f.photos ?? (f.photo ? [f.photo] : [])
   const cs = comments[f.id] ?? []
   const saved = savedFind(f.id)
   const liked = thanked.has(f.id)
   const fol = following.has(f.author)
+  const send = () => {
+    if (!text.trim()) return
+    addComment(f.id, text.trim())
+    setText('')
+  }
+  const form = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        send()
+      }}
+      className="relative"
+    >
+      <input ref={cmRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="댓글을 남겨 주세요" aria-label="댓글" className="t-label h-11 w-full rounded-full border bg-white px-5 pr-14 outline-none" style={{ borderColor: C.line }} />
+      <button type="submit" aria-label="댓글 올리기" disabled={!text.trim()} className="t-label absolute top-0 right-0 grid h-11 place-items-center px-4 font-semibold" style={{ color: text.trim() ? C.ink : C.ter }}>
+        올리기
+      </button>
+    </form>
+  )
+  const saveIt = () => {
+    toggleSaveFind(f)
+    notify(saved ? '내 여행에서 뺐어요' : '내 여행에 저장했어요')
+  }
+  const openComment = () => {
+    document.getElementById('comments')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    setTimeout(() => cmRef.current?.focus({ preventScroll: true }), 400)
+  }
   const lines = f.story.split('\n')
   const tags = lines.filter((l) => l.trim().startsWith('#')).join(' ')
   const body = lines
@@ -174,8 +170,8 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   return (
     <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
-        {/* 머리 = 뒤로 + 작성자 줄 (12/2 탐색 확정, Lemon8식) */}
-        <header className="flex h-[60px] items-center gap-2 pr-6 pl-5" aria-label={`${kindLabel} 글`}>
+        {/* 머리 = 뒤로 + 작성자 줄 (12/2 탐색 확정, Lemon8식) · 항상 고정 (12/2 밤 수빈 확정 A, AllTrails) */}
+        <header className="sticky top-0 z-10 flex h-[60px] items-center gap-2 pr-6 pl-5" style={{ background: C.bg }} aria-label={`${kindLabel} 글`}>
           <BackButton onClick={close} />
           <button onClick={() => open({ type: 'author', name: f.author })} className="flex min-w-0 flex-1 items-center gap-2 text-left">
             <Avatar name={f.author} />
@@ -193,7 +189,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           )}
         </header>
 
-        {/* 사진: 화면 폭 꽉 차게 넘김 + 'n/전체' 표시 (12/2 탐색 확정) */}
+        {/* 사진: 화면 폭 꽉 차게 넘김 + 'n/전체' 표시만 (12/2 탐색 확정 · 12/2 밤 아래 점 삭제) */}
         <div className="mt-2">
           {photos.length ? (
             <div className="relative">
@@ -213,11 +209,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
                   <span className="t-cap absolute top-4 right-4 flex h-6 items-center rounded-full bg-black/60 px-2 text-white tabular">
                     {slide + 1}/{photos.length}
                   </span>
-                  <span className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-1">
-                    {photos.map((_, i) => (
-                      <span key={i} className="h-1.5 rounded-full bg-white transition-all" style={{ width: i === slide ? 36 : 12, opacity: i === slide ? 1 : 0.6 }} />
-                    ))}
-                  </span>
                 </>
               )}
             </div>
@@ -226,7 +217,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           )}
         </div>
 
-        <article className="px-6 pt-8">
+        <article className="px-5 pt-8">
           <h1 className="t-title">{f.title}</h1>
           {f.html ? (
             <div className="rich rich-read mt-3" dangerouslySetInnerHTML={{ __html: sanitize(f.html) }} />
@@ -242,91 +233,93 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           )}
         </article>
 
-        {/* 발견 정보 카드 — 지도 + 영수증 끝 */}
-        <div className="mx-6 mt-8 drop-shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
-          <div className="receipt-edge bg-white px-2 pt-2 pb-5">
-            <button
-              onClick={() => {
-                setMapFocus(`post:${f.id}`)
-                closeAll()
-                setTab('map')
-              }}
-              className="relative isolate block h-[130px] w-full overflow-hidden rounded-xl"
-              style={{ background: '#F4F4F4' }}
-            >
-              <MiniMap f={f} className="absolute inset-0" />
-              <span className="t-label absolute right-2 bottom-2 z-[500] flex h-9 items-center gap-1 rounded-full bg-white px-4">
-                지도보기 <ChevronRight className="size-5" strokeWidth={1.6} />
-              </span>
-            </button>
-            <dl className="t-label mt-3 flex flex-col gap-3 px-3">
-              <Row label="위치" value={f.place} />
-              <Row label="카테고리" value={f.category === '잡화' ? '캐릭터 · 굿즈' : f.category} />
-              <div className="border-t border-dashed" style={{ borderColor: C.g3 }} />
-              {f.price != null && <Row label="가격" value={`${yenStr(f.price)}`} sub={`(${wonStr(f.price, rate)})`} />}
-            </dl>
-          </div>
+        {/* 발견 정보 카드(12/2 수빈 확정 C) — 카드 없이 지도 + 구분선 줄(당근식) */}
+        <div className="mx-5 mt-8">
+          <button
+            onClick={() => {
+              setMapFocus(`post:${f.id}`)
+              closeAll()
+              setTab('map')
+            }}
+            className="relative isolate block h-[130px] w-full overflow-hidden rounded-xl"
+            style={{ background: '#F4F4F4' }}
+          >
+            <MiniMap f={f} className="absolute inset-0" />
+            <span className="t-label absolute right-2 bottom-2 z-[500] flex h-9 items-center gap-1 rounded-full bg-white px-4">
+              지도보기 <ChevronRight className="size-5" strokeWidth={1.6} />
+            </span>
+          </button>
+          <dl className="mt-2 flex flex-col">
+            <RowLine label="위치" value={f.place} />
+            <RowLine label="카테고리" value={f.category === '잡화' ? '캐릭터 · 굿즈' : f.category} />
+            {f.price != null && <RowLine label="가격" value={yenStr(f.price)} sub={`약 ${wonStr(f.price, rate).replace(/^약\s*/, '')}`} strong />}
+          </dl>
         </div>
 
-        <p className="t-cap mt-4 px-6" style={{ color: C.ter }}>
+        <p className="t-cap mt-4 px-5" style={{ color: C.ter }}>
           {f.date ?? '26.11.26'} · 좋아요 {f.thanks} · 내 여행 저장 {f.saves} · 조회 58
         </p>
 
-        {/* 댓글 */}
-        <section className="mt-8 px-6">
+        {/* 댓글(12/2 수빈 확정 A): 목록 끝 알약 입력창 + 올리기, 하단 댓글 아이콘 → 여기로 내려와 입력 */}
+        <section className="mt-8 px-5" id="comments">
           <h2 className="t-label font-semibold">댓글 {cs.length}</h2>
-          <ul className="mt-4 flex flex-col gap-4">
+          {cs.length === 0 && (
+            <p className="t-label py-8 text-center" style={{ color: C.ter, fontWeight: 400 }}>
+              아직 댓글이 없어요.
+              <br />
+              가장 먼저 댓글을 남겨 보세요.
+            </p>
+          )}
+          <ul className="mt-4 flex flex-col gap-5">
             {cs.map((c) => (
               <li key={c.id} className="flex gap-2">
-                <Avatar name={c.user} size={32} />
+                {/* 댓글 아바타·이름을 누르면 그 여행자 프로필 (12/3) */}
+                <button onClick={() => open({ type: 'author', name: c.mine ? ME_NAME : c.user })} aria-label={`${AUTHORS[c.user]?.name ?? c.user} 프로필`} className="relative shrink-0 self-start rounded-full before:absolute before:-inset-1.5 before:content-['']">
+                  <Avatar name={AUTHORS[c.user]?.name ?? c.user} size={32} />
+                </button>
                 <div>
-                  <p className="t-cap2">
-                    <b className="font-semibold">{c.user}</b> <span style={{ color: C.ter, fontWeight: 400 }}>{c.ago}</span>
+                  <p className="t-cap2 flex items-center gap-1">
+                    <button onClick={() => open({ type: 'author', name: c.mine ? ME_NAME : c.user })} className="hit font-medium" style={{ color: C.sub }}>
+                      {AUTHORS[c.user]?.name ?? c.user}
+                    </button>
+                    {(c.user === f.author || c.mine) && (
+                      <span className="t-cap rounded px-1.5" style={{ background: '#EDEDEB', color: C.sub }}>
+                        {c.mine ? '나' : '작성자'}
+                      </span>
+                    )}
+                    <span style={{ color: C.ter, fontWeight: 400 }}>· {c.ago}</span>
                   </p>
-                  <p className="t-cap mt-1" style={{ fontSize: 14, lineHeight: '20px' }}>
+                  <p className="t-cap mt-1" style={{ fontSize: 14, lineHeight: '20px', color: C.ink }}>
                     {c.text}
                   </p>
                 </div>
               </li>
             ))}
           </ul>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!text.trim()) return
-              addComment(f.id, text.trim())
-              setText('')
-            }}
-            className="mt-5"
-          >
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="댓글을 남겨 주세요" aria-label="댓글" className="t-label h-11 w-full rounded-xl border bg-white px-5 outline-none" style={{ borderColor: C.line }} />
-          </form>
+          <div className="mt-5">{form}</div>
         </section>
       </div>
 
       {/* 하단: 좋아요 · 댓글 · 공유 · 내 여행에 저장 */}
-      <div className="fixed inset-x-0 bottom-0 z-10 rounded-t-[32px] bg-white shadow-[inset_0_1px_0_#EDEDED]">
-        <div className="mx-auto flex h-[74px] max-w-[480px] items-center gap-4 px-10 pb-[env(safe-area-inset-bottom)]">
-          <button onClick={() => toggleThank(f.id)} aria-pressed={liked} className="hit t-label flex items-center gap-1" style={{ color: C.sub }}>
-            <Heart className="size-5" strokeWidth={1.6} style={liked ? { fill: C.pink, color: C.pinkLine } : undefined} />
-            {f.thanks}
-          </button>
-          <span className="t-label flex items-center gap-1" style={{ color: C.sub }}>
-            <MessageCircle className="size-5" strokeWidth={1.6} />
-            {cs.length}
-          </span>
-          <button aria-label="공유" onClick={() => notify('링크를 복사했어요')} className="hit" style={{ color: C.sub }}>
-            <Share2 className="size-5" strokeWidth={1.6} />
-          </button>
-          <button
-            onClick={() => {
-              toggleSaveFind(f)
-              notify(saved ? '내 여행에서 뺐어요' : '내 여행에 저장했어요')
-            }}
-            className="t-body-l ml-auto flex h-12 items-center gap-1 rounded-full px-5 text-white"
-            style={{ background: C.ink }}
-          >
-            {saved && <Check className="size-5" />}
+      {/* 아래 고정 바(12/3 수빈 확정 A) — 아이콘 3 + 저장 알약, 상품 상세 바와 같은 틀 */}
+      <div className="fixed inset-x-0 bottom-0 z-10 bg-white shadow-[inset_0_1px_0_#EDEDED]">
+        <div className="mx-auto flex max-w-[480px] items-center gap-2 px-5 pt-3 pb-[max(24px,env(safe-area-inset-bottom))]">
+          <div className="flex items-center gap-4">
+            <button onClick={() => toggleThank(f.id)} aria-pressed={liked} aria-label="좋아요" className="hit t-label flex min-w-11 items-center justify-center gap-1" style={{ color: C.sub }}>
+              <Heart className="size-6" strokeWidth={1.6} style={liked ? { fill: C.pink, color: C.pinkLine } : undefined} />
+              {f.thanks}
+            </button>
+            <button aria-label="댓글 쓰기" onClick={openComment} className="hit t-label flex min-w-11 items-center justify-center gap-1" style={{ color: C.sub }}>
+              <MessageCircle className="size-6" strokeWidth={1.6} />
+              {cs.length}
+            </button>
+            <button aria-label="공유" onClick={() => notify('링크를 복사했어요')} className="hit grid min-w-11 place-items-center" style={{ color: C.sub }}>
+              <Share2 className="size-6" strokeWidth={1.6} />
+            </button>
+          </div>
+          {/* 저장 알약 — 44 높이, 저장 전후 같은 폭(12/3 수빈) */}
+          <button id="save-pill" onClick={saveIt} aria-pressed={saved} className="t-label ml-auto flex h-11 w-[136px] items-center justify-center gap-1.5 rounded-full font-semibold transition-colors" style={saved ? { background: C.soft, color: C.ink } : { background: C.btn, color: '#fff' }}>
+            {saved ? <Check className="size-4" strokeWidth={2.2} /> : <Bookmark className="size-4" strokeWidth={1.8} />}
             {saved ? '저장했어요' : '내 여행에 저장'}
           </button>
         </div>
@@ -335,19 +328,33 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   )
 }
 
-function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
+/** 글 작성 사진 칸 — 모서리 12, 오른쪽 위 지우기, 첫 장은 '대표' 배지 (SEED Attachment Input) */
+function PhotoThumb({ src, first, onRemove, className }: { src: string; first: boolean; onRemove: () => void; className: string }) {
   return (
-    <div className="flex gap-6">
+    <div className={cn('relative shrink-0', className)}>
+      <img src={src} alt="" className="size-full rounded-xl object-cover" />
+      {first && (
+        <span className="t-cap absolute inset-x-0 bottom-0 grid h-6 place-items-center rounded-b-xl text-white" style={{ background: 'rgba(0,0,0,0.48)' }}>
+          대표
+        </span>
+      )}
+      <button onClick={onRemove} aria-label="사진 빼기" className="absolute -top-2.5 -right-2.5 grid size-11 place-items-center">
+        <span className="grid size-6 place-items-center rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.08)]">
+          <X className="size-3.5" strokeWidth={2.2} />
+        </span>
+      </button>
+    </div>
+  )
+}
+
+function RowLine({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
+  return (
+    <div className="t-label flex min-h-[48px] items-center gap-6 border-b py-3" style={{ borderColor: C.g3 }}>
       <dt className="w-14 shrink-0" style={{ color: C.sub, fontWeight: 400 }}>
         {label}
       </dt>
-      <dd className="t-body-m font-semibold">
-        {value}{' '}
-        {sub && (
-          <span className="t-label" style={{ color: C.sub, fontWeight: 400 }}>
-            {sub}
-          </span>
-        )}
+      <dd className={strong ? 'font-bold' : 'font-semibold'}>
+        {value} {sub && <span style={{ color: C.sub, fontWeight: 400 }}>({sub})</span>}
       </dd>
     </div>
   )
@@ -369,54 +376,87 @@ export function Profile2({ name, z }: { name: string; z: number }) {
   const a = AUTHORS[name] ?? { name, bio: '', subs: 0, cities: [] }
   const posts = finds.filter((f) => f.author === name && (f.photo || f.mine))
   const sub = following.has(name)
+  const [scrolled, setScrolled] = useState(false)
   return (
-    <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
+    <motion.div className="pk fixed inset-0 overflow-y-auto" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 120)} style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
-        <header className="flex h-[60px] items-center px-5">
+        {/* 머리: 위에 붙음, 넘기면 가운데 이름 + 아래 선 (12/3 수빈 확정 C) */}
+        <header className="sticky top-0 z-10 flex h-[60px] items-center px-5 transition-shadow" style={{ background: C.bg, boxShadow: scrolled ? 'inset 0 -1px 0 #EDEDED' : undefined }}>
           <BackButton onClick={close} />
+          <p aria-hidden={!scrolled} className="t-title pointer-events-none absolute inset-0 grid place-items-center transition-opacity" style={{ fontWeight: 600, opacity: scrolled ? 1 : 0 }}>
+            {a.name}
+          </p>
         </header>
-        {/* 프로필 정보: 왼쪽 정렬, 숫자 줄 오른쪽에 팔로우 (12/2 탐색 확정, AllTrails식) */}
-        <div className="mt-4 px-5">
-          <Avatar name={name} size={60} />
+        {/* 프로필 정보: 가운데 정렬 · 아바타 80 · 팔로우 아래 가운데 폭 136 (12/3 수빈 확정 A, 12/2 왼쪽 정렬은 폐기) */}
+        <div className="mt-4 flex flex-col items-center px-5 text-center">
+          <Avatar name={name} size={80} />
           <h1 className="t-title mt-4">{a.name}</h1>
           <p className="t-label mt-1" style={{ color: C.ter, fontWeight: 400 }}>
             {a.bio}
           </p>
-          <div className="mt-6 flex items-center justify-between gap-4">
-            <dl className="flex gap-6">
-              {[
+          <dl className="mt-6 flex gap-10">
+            {(
+              [
                 [a.subs + (sub ? 1 : 0), '팔로워'],
                 [posts.length, '포스트'],
                 [24, '여행'],
-              ].map(([n, l]) => (
-                <div key={l} className="flex flex-col-reverse gap-1">
-                  <dt className="t-cap" style={{ color: C.ter }}>
-                    {l}
-                  </dt>
-                  <dd className="t-title tabular">{n}</dd>
-                </div>
-              ))}
-            </dl>
-            {!me && (
-              <button onClick={() => toggleFollow(name)} aria-pressed={sub} className="t-body-m h-11 shrink-0 rounded-full px-5 font-semibold" style={sub ? { background: C.soft, color: C.sub } : { background: C.btn, color: '#fff' }}>
-                {sub ? '팔로잉' : '팔로우'}
-              </button>
-            )}
-          </div>
-          {me && (
-            <button onClick={() => open({ type: 'benefits' })} className="t-body-m mt-6 flex h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold">
-              내 포인트 <span className="tabular">{points.toLocaleString()}P</span>
-              <ChevronRight className="size-5" strokeWidth={1.6} />
+              ] as const
+            ).map(([n, l]) => (
+              <div key={l} className="flex flex-col-reverse items-center gap-1">
+                <dt className="t-cap" style={{ color: C.ter }}>
+                  {l}
+                </dt>
+                <dd className="t-title tabular">{n}</dd>
+              </div>
+            ))}
+          </dl>
+          {!me && (
+            <button onClick={() => toggleFollow(name)} aria-pressed={sub} className="t-body-m mt-6 h-11 w-[136px] rounded-full font-semibold" style={sub ? { background: C.soft, color: C.sub } : { background: C.btn, color: '#fff' }}>
+              {sub ? '팔로잉' : '팔로우'}
             </button>
           )}
         </div>
+        {/* 포인트 버튼: 남의 프로필 팔로우와 같은 자리, 가운데 44 알약 + 옅은 테두리 (12/3 수빈 확정 A) */}
+        {me && (
+          <div className="flex justify-center px-5">
+            <button onClick={() => open({ type: 'benefits' })} className="t-body-m mt-6 flex h-11 items-center gap-1 rounded-full border bg-white pr-3 pl-5 font-semibold" style={{ borderColor: C.line }}>
+              내 포인트 <span className="tabular ml-1">{points.toLocaleString()}P</span>
+              <ChevronRight className="size-5" strokeWidth={1.6} style={{ color: C.ter }} />
+            </button>
+          </div>
+        )}
         <section className="mt-9 px-5">
-          <SectionHead>포스트 내역</SectionHead>
-          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-6">
-            {posts.map((f) => (
-              <FindCard key={f.id} f={f} hideMeta />
-            ))}
-          </ul>
+          <SectionHead>
+            포스트{' '}
+            <span className="tabular" style={{ color: C.ter }}>
+              {posts.length}
+            </span>
+          </SectionHead>
+          {posts.length > 0 ? (
+            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-6">
+              {posts.map((f) => (
+                <FindCard key={f.id} f={f} hideMeta />
+              ))}
+            </ul>
+          ) : (
+            <div className="grid place-items-center gap-1 py-12 text-center">
+              <p className="t-body-m font-semibold">아직 올린 글이 없어요</p>
+              {me ? (
+                <>
+                  <p className="t-label" style={{ color: C.ter, fontWeight: 400 }}>
+                    여행에서 발견한 물건을 올려 보세요
+                  </p>
+                  <button onClick={() => open({ type: 'post' })} className="t-label hit mt-4 h-9 rounded-full px-4 font-semibold" style={{ background: C.btn, color: '#fff' }}>
+                    글쓰기
+                  </button>
+                </>
+              ) : (
+                <p className="t-label" style={{ color: C.ter, fontWeight: 400 }}>
+                  {a.name}님이 글을 올리면 여기에 보여요
+                </p>
+              )}
+            </div>
+          )}
         </section>
       </div>
     </motion.div>
@@ -426,7 +466,6 @@ export function Profile2({ name, z }: { name: string; z: number }) {
 /* ───────── 글쓰기 ───────── */
 type Place = { name: string; area: string; x: number; y: number; auto?: boolean }
 const CATS: Category[] = ['뷰티', '식품', '의약품', '의류', '잡화']
-let DRAFT_COUNT = 0
 
 export function Write2() {
   const { close, addFind, notify, setJustPosted, setTab, tab } = useApp()
@@ -472,66 +511,82 @@ export function Write2() {
   return (
     <motion.div className="pk fixed inset-0 z-[58] flex flex-col" style={{ background: C.bg }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}>
       <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pt-[env(safe-area-inset-top)]">
-        <header className="flex h-[60px] shrink-0 items-center justify-between px-5 pt-4">
+        {/* 머리(12/3 수빈 확정 B) — × + 가운데 제목 + 올리기 알약(상세 팔로우와 같은 36 · 14) */}
+        <header className="relative flex h-[60px] shrink-0 items-center justify-between px-5 pt-4">
           {/* 아래에서 올라온 화면이라 '닫기(×)' (12/2 탐색 확정) */}
           <IconBtn label="닫기" onClick={close} className="-ml-2">
             <X className="size-6" strokeWidth={1.6} />
           </IconBtn>
-          {/* '올리기' · 제목과 위치가 없으면 회색 (12/2 탐색 확정) */}
-          <button onClick={submit} aria-disabled={!valid} className="t-body-m h-12 rounded-full px-5 font-semibold transition-colors" style={valid ? { background: C.ink, color: '#fff' } : { background: C.soft, color: C.ter }}>
+          <h1 className="t-title pointer-events-none absolute inset-x-0 bottom-0 grid h-11 place-items-center" style={{ fontWeight: 600 }}>
+            글쓰기
+          </h1>
+          <button onClick={submit} aria-disabled={!valid} className="hit t-label h-9 rounded-full px-4 font-semibold transition-colors" style={valid ? { background: C.btn, color: '#fff' } : { background: C.soft, color: C.ter }}>
             올리기
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto pb-6">
-          {/* 사진 288×268 */}
-          <div className="no-scrollbar mt-6 flex gap-2 overflow-x-auto px-5">
+          {/* 사진(12/3 수빈 확정 D · 인스타 느낌) — 4:5 큰 사진 296×370 옆으로 넘김, 모서리 12 · × · 첫 장 '대표', 끝에 + n/10 */}
+          <div className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-5 px-5 pt-2">
             {photos.map((src, i) => (
-              <img key={i} src={src} alt="" className="h-[268px] w-[288px] shrink-0 object-cover" />
+              <PhotoThumb key={i} src={src} first={i === 0} onRemove={() => setPhotos((ps) => ps.filter((_, j) => j !== i))} className="h-[370px] w-[296px] snap-start" />
             ))}
-            <button onClick={() => file.current?.click()} className="grid h-[268px] w-[120px] shrink-0 place-items-center border border-dashed" style={{ borderColor: C.g3, color: C.ter }}>
-              <ImageIcon className="size-6" strokeWidth={1.6} />
+            <button onClick={() => file.current?.click()} aria-label="사진 추가" className="grid h-[370px] w-[96px] shrink-0 snap-start place-items-center rounded-xl" style={{ background: C.soft, color: C.sub }}>
+              <span className="grid place-items-center gap-1">
+                <Plus className="size-6" strokeWidth={1.6} />
+                <span className="t-cap tabular">{photos.length}/10</span>
+              </span>
             </button>
           </div>
           <div className="px-5">
-            <textarea
-              value={title}
-              onChange={(e) => setTitle(e.target.value.slice(0, 40))}
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
-              rows={1}
-              placeholder="제목"
-              aria-label="제목"
-              className="t-h2 field-sizing-content mt-6 w-full resize-none bg-transparent px-2 outline-none placeholder:font-medium placeholder:text-[#737370]"
-              style={{ fontWeight: 600 }}
-            />
-            <div className="h-px" style={{ background: C.g3 }} />
+            {/* 제목(12/3 수빈 확정 B) — 상세 제목과 같은 18, 0/40, 옅은 밑줄 */}
+            <div className="relative mt-6">
+              <textarea
+                value={title}
+                onChange={(e) => setTitle(e.target.value.slice(0, 40))}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                rows={1}
+                placeholder="제목"
+                aria-label="제목"
+                className="t-title field-sizing-content w-full resize-none bg-transparent py-3 pr-14 outline-none placeholder:font-medium placeholder:text-[#737370]"
+                style={{ fontWeight: 600 }}
+              />
+              <span className="t-cap tabular pointer-events-none absolute right-0 bottom-3" style={{ color: C.ter }}>
+                {title.length}/40
+              </span>
+            </div>
+            <div className="h-px" style={{ background: C.line }} />
+            {/* 위치 · 카테고리 · 가격 줄 = 상세 정보 줄과 같은 '이름 | 값 + 구분선' (12/3 확정 B) */}
             <ul className="mt-2">
-              <WriteRow icon={<MapPin className="size-5" strokeWidth={1.6} />} label={place ? place.name : '위치 추가'} on={!!place} required onClick={() => setSheet('place')} />
-              <WriteRow icon={<Grid2x2 className="size-5" strokeWidth={1.6} />} label={cat ?? '카테고리'} on={!!cat} onClick={() => setSheet('cat')} />
-              <WriteRow icon={<Tag className="size-5" strokeWidth={1.6} />} label={price ? `¥${Number(price).toLocaleString()}` : '가격 추가'} on={!!price} onClick={() => setSheet('price')} />
+              <WriteRow name="위치" value={place?.name} hint="위치 추가" required onClick={() => setSheet('place')} />
+              <WriteRow name="카테고리" value={cat ?? undefined} hint="카테고리 고르기" onClick={() => setSheet('cat')} />
+              <WriteRow name="가격" value={price ? `¥${Number(price).toLocaleString()}` : undefined} hint="가격 추가" onClick={() => setSheet('price')} />
             </ul>
-            <RichEditor
-              ref={bodyRef}
-              initial=""
-              onChange={setBody}
-              onFocus={() => setFocused(true)}
-              onBlur={() => {
-                setFocused(false)
-                window.setTimeout(() => {
-                  if (document.activeElement !== bodyRef.current) setFmt(false)
-                }, 0)
-              }}
-              placeholder={'어디서 무엇을 발견하셨나요? 마음껏 작성해주세요.\n다양한 #태그도 달 수 있어요'}
-            />
+            {/* 본문 글씨 = 상세 본문과 같은 14/24 (12/3 확정) */}
+            <div className="[&_.rich-edit]:text-[14px]! [&_.rich-edit]:leading-6!">
+              <RichEditor
+                ref={bodyRef}
+                initial=""
+                onChange={setBody}
+                onFocus={() => setFocused(true)}
+                onBlur={() => {
+                  setFocused(false)
+                  window.setTimeout(() => {
+                    if (document.activeElement !== bodyRef.current) setFmt(false)
+                  }, 0)
+                }}
+                placeholder={'어디서 무엇을 발견하셨나요? 마음껏 작성해주세요.\n다양한 #태그도 달 수 있어요'}
+              />
+            </div>
           </div>
         </div>
 
-        {/* 하단 툴바 (Apple 메모식) */}
-        <div className="shrink-0 px-4 pb-[max(34px,env(safe-area-inset-bottom))]">
+        {/* 하단 도구 막대 = 화면 끝에 붙은 흰 막대 + 위 구분선 (상세 아래 바와 같은 규칙, 12/3 확정 B) */}
+        <div className={cn('shrink-0', fmt ? 'px-5 pb-[max(34px,env(safe-area-inset-bottom))]' : 'bg-white pt-1 pb-[max(24px,env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_#EDEDED]')}>
           {fmt ? (
             <FormatPanel fs={fs} onClose={() => setFmt(false)} />
           ) : (
-            <div className={cn('flex h-12 items-center gap-2 rounded-full bg-white px-3 shadow-[0_2px_12px_rgba(0,0,0,0.08)]')}>
+            <div className="flex h-12 items-center gap-2 px-3">
               <IconBtn label="사진" onClick={() => file.current?.click()} className="size-11">
                 <ImageIcon className="size-6" strokeWidth={1.6} />
               </IconBtn>
@@ -555,15 +610,8 @@ export function Write2() {
                   Aa
                 </span>
               </IconBtn>
-              <button
-                onClick={() => {
-                  DRAFT_COUNT = 1
-                  notify('임시저장했어요')
-                }}
-                className="t-label ml-auto flex h-11 items-center gap-2 px-2"
-                style={{ color: C.gray }}
-              >
-                임시저장 <span className="tabular">{DRAFT_COUNT}</span>
+              <button onClick={() => notify('임시저장했어요')} className="t-label ml-auto flex h-11 items-center px-2" style={{ color: C.gray }}>
+                임시저장
               </button>
             </div>
           )}
@@ -615,21 +663,45 @@ export function Write2() {
   )
 }
 
-function WriteRow({ icon, label, on, required, onClick }: { icon: React.ReactNode; label: string; on: boolean; required?: boolean; onClick: () => void }) {
+function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (
-    <li>
-      <button onClick={onClick} className="flex h-11 w-full items-center gap-2 px-2 text-left">
-        <span style={{ color: C.sub }}>{icon}</span>
-        <span className="t-label flex-1 truncate font-semibold" style={{ color: on ? C.ink : C.ink }}>
-          {label}
+    <li className="border-b" style={{ borderColor: C.line }}>
+      <button onClick={onClick} className="t-label flex min-h-[48px] w-full items-center gap-6 py-3 text-left">
+        <span className="w-14 shrink-0" style={{ color: C.sub }}>
+          {name}
         </span>
-        {required && !on && (
+        <span className={cn('flex-1 truncate', value && 'font-semibold')} style={{ color: value ? C.ink : C.ter }}>
+          {value ?? hint}
+        </span>
+        {required && !value && (
           <span className="t-cap" style={{ color: C.ter }}>
             필수
           </span>
         )}
-        <ChevronRight className="size-5" strokeWidth={1.6} />
+        <ChevronRight className="size-5 shrink-0" strokeWidth={1.6} style={{ color: C.ter }} />
       </button>
     </li>
+  )
+}
+
+/** 큐레이션 커버 넘김: 카드 폭 = 화면 - 왼쪽 20 - 다음 커버 보임 44 - 사이 8 */
+function CoverCarousel({ onOpen }: { onOpen: (id: string) => void }) {
+  const { finds } = useApp()
+  return (
+    <div>
+      <div className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-pl-5 px-5">
+        {STORIES.map((s) => (
+          <button key={s.id} onClick={() => onOpen(s.id)} className="relative block h-[400px] w-[calc(100%-52px)] shrink-0 snap-start overflow-hidden rounded-xl text-left" style={{ background: C.btn }}>
+            {storyCover(s) ? <img src={storyCover(s)} alt="" className="absolute inset-0 size-full object-cover" /> : <Collage finds={s.findIds.map((id) => finds.find((f) => f.id === id)).filter((f): f is Find => !!f)} />}
+            <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/0" />
+            <span className="absolute right-5 bottom-6 left-5 text-white">
+              <span className="t-h2 block text-balance">{s.title}</span>
+              <span className="t-label mt-2 block text-white/85">{s.sub}</span>
+            </span>
+          </button>
+        ))}
+        <span className="w-3 shrink-0" aria-hidden />
+      </div>
+    </div>
   )
 }
