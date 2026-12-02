@@ -77,6 +77,9 @@ export function Magazine2() {
   )
 }
 
+/** 시안(12/2 북마크 위치): ?bm=b 작성자 줄 끝 회색 · p 사진 오른쪽 아래 작은 핀(Pinterest) — 확정 후 삭제 */
+const BM = new URLSearchParams(location.search).get('bm') ?? ''
+
 /** 발견 카드(12/2 수빈 확정 C): 사진 → 제목 → 가격 → 아바타·작성자·역 + 사진 위 흰 북마크 (29CM · Lemon8 · RedNote) */
 export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
   const { open, savedFind, toggleSaveFind, notify } = useApp()
@@ -96,7 +99,7 @@ export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
         </span>
         {f.price != null && <Price yen={f.price} size="s" className="mt-1" />}
         {avatarRow && (
-          <span className="t-cap mt-2 flex items-center gap-1.5" style={{ color: C.ter }}>
+          <span className={cn('t-cap mt-2 flex items-center gap-1.5', BM === 'b' && 'pr-6')} style={{ color: C.ter }}>
             <Avatar name={f.author} size={20} />
             <span className="truncate">
               {f.author} · {f.station ?? f.area}
@@ -111,10 +114,18 @@ export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
           toggleSaveFind(f)
           notify(saved ? '내 여행에서 뺐어요' : '내 여행에 저장했어요')
         }}
-        className="absolute top-0 right-0 grid size-11 place-items-center"
+        className={cn('absolute grid size-11 place-items-center', BM === 'b' ? '-right-3.5 -bottom-3' : BM === 'p' ? 'top-[156px] right-0' : 'top-0 right-0')}
       >
-        {/* 북마크(12/2 수빈 확정 A): 동그라미 없이 흰 아이콘 20 + 옅은 그림자 */}
-        <Bookmark size={20} strokeWidth={2} fill={saved ? '#fff' : 'none'} color="#fff" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))' }} />
+        {BM === 'b' ? (
+          <Bookmark size={16} strokeWidth={2} fill={saved ? C.ink : 'none'} color={saved ? C.ink : C.ter} />
+        ) : BM === 'p' ? (
+          <span className="grid size-6 place-items-center rounded-md bg-black/30">
+            <Bookmark size={14} strokeWidth={2} fill={saved ? '#fff' : 'none'} color="#fff" />
+          </span>
+        ) : (
+          /* 북마크(12/2 수빈 확정 A): 동그라미 없이 흰 아이콘 20 + 옅은 그림자 */
+          <Bookmark size={20} strokeWidth={2} fill={saved ? '#fff' : 'none'} color="#fff" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))' }} />
+        )}
       </button>
     </li>
   )
