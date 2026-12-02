@@ -175,3 +175,21 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ⑤ 핀터레스트 | 못 찾음 | — | 바가 보이는 핀이 없음(대부분 홈·목록) |
 
 시도한 검색어: Mobbin Pinterest pin detail · Dribbble social post detail app / product detail bottom bar · 핀터레스트 post detail app like save bar / mobile app post detail like comment share bar / travel app place detail save button ui · 비핸스 community app post detail ui / travel community app ui ux / lemon8 app ui / xiaohongshu app redesign · 21st sticky bottom action bar like bookmark · Layro like save share action bar bottom / social post like comment share. oh-my-design 무신사·KREAM 상세 화면은 카탈로그에 없음.
+
+## ③ 글 작성 · 머리 (`write-header/`, 12/3)
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① Layro | Alert dialog | https://layro.dev/@preetsuthar17/alert-dialog | 닫기 전 확인 창(폰에선 바텀시트) |
+| ① 21st | 못 찾음 | — | 'compose post header' 검색 결과가 일반 모달뿐 |
+| ③ Mobbin | Flo 새 글 | https://mobbin.com/screens/395b51f7-7903-4b29-b07f-b582497fd5a7 | 같은 문제: × + 가운데 제목 + 회색 Post |
+| ③ Mobbin | Reddit 글쓰기 | https://mobbin.com/screens/d1d28552-591a-495c-a1bb-bfc27aedbbb6 | 많이 쓰는 앱: × + Post |
+| ③ Mobbin | Lemon8 글쓰기 | https://mobbin.com/screens/dfcb734a-9ea8-45c2-a2ee-2df8242e0e7c | 같은 업종(사진 글): 가운데 제목 |
+| ③ Dribbble | Riders Create Post | https://dribbble.com/shots/27341268-Create-Post-Screen-for-Riders-mobile-app | 가운데 제목 |
+| ③ Dribbble | UI Ants Create Post | https://dribbble.com/shots/25744932-Create-Post-Mobile-App-Ui | × + 도구 아이콘 |
+| ④ 국내 | 당근 동네생활 글쓰기 | https://mobbin.com/screens/8e7ee4a4-6c6a-47e7-bdb7-2ea57fbf036b · https://mobbin.com/screens/2999f56d-2e7a-48d4-b13b-5cd530933c9b | 같은 문제: × + 제목 + '완료' 회색→검정 |
+| ④ 국내 | SEED Top Navigation | https://seed-design.io/components/top-navigation | 닫기(×)는 '입력 값이 폐기될 수 있음' — 2-depth 이상은 닫기 + 타이틀 + 보조 액션 |
+| ⑤ 핀터레스트 | Edits / 메모 앱 | https://kr.pinterest.com/pin/1127307350524474097/ · https://kr.pinterest.com/pin/1013521091158871042/ | × 또는 < + 가운데 제목 |
+| ⑤ 비핸스 | Create Post Screen | https://www.behance.net/gallery/56775185/Create-Post-Screen-Motion-App | 가운데 제목 |
+
+시도한 검색어: Mobbin create post / Lemon8 new post / Karrot write post / discard post / save draft / Threads discard thread · Dribbble create post mobile app · 핀터레스트 new post screen mobile ui write / 글쓰기 화면 앱 ui · 비핸스 create post screen app · 21st compose post modal header · Layro discard changes confirm dialog. 닫기 확인 창 화면 캡처는 Mobbin에서 못 찾음(검색 결과가 삭제 확인뿐).
