@@ -126,3 +126,19 @@
 
 oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 스냅 등 확인) → 국내 칸은 Mobbin의 당근 화면으로 대신함.
 시도한 검색어: Mobbin comments / pinterest comments / karrot comments / lemon8 comments · Dribbble comment section mobile / comments ui · 핀터레스트 comment section app ui / comments ui minimal mobile · 비핸스 comment section mobile ui / community app comments · 21st comment section · Layro comments.
+
+### ② 댓글 · MCP 추가 (수빈 요청: Layro · 21st · Magic UI) — 보드 `/mnt/project-files/explore-tab/d5-comments-mcp-refboard.jpg`
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| 21st | Activity Feed | https://21st.dev/@felipemenezes098/components/comment-thread-3 | 목록 끝 입력창 + 검정 보내기 버튼(지금 A와 같은 자리) |
+| 21st | Comment Thread | https://21st.dev/@infiniterraetincelle/components/comment-thread | 입력 위 + 답글 들여쓰기 |
+| 21st | Post Card | https://21st.dev/@shadcnui-blocks/components/card-06 | 좋아요·댓글·공유 줄(아래 고정 바 참고) |
+| 21st | Textarea Input Group | https://21st.dev/@sean0205/components/c-input-group-26 | 여러 줄 입력 + 올리기 버튼 |
+| Layro | Figma Comment | https://layro.dev/@educlopez/figma-comment | 댓글 말풍선 하나 |
+| Layro | Ai Message | https://layro.dev/@educlopez/ai-message | 말풍선 + 시간 아래 |
+| Layro | Ai Prompt | https://layro.dev/@kokonut-labs/ai-prompt | 둥근 입력창 + 오른쪽 원형 화살표 |
+| Magic UI | Animated List | https://magicui.design/docs/components/animated-list | 새 항목이 위에서 쌓이는 움직임 |
+| Magic UI | Avatar Circles | https://magicui.design/docs/components/avatar-circles | 댓글 단 사람 아바타 겹침 |
+| Magic UI | Tweet Card | https://magicui.design/docs/components/tweet-card | 이름·아이디·본문 위계 |
+
+시도한 검색어: 21st comment input / social post comments mobile · Layro comment section / reply thread chat · Magic UI 전체 컴포넌트 목록(댓글 전용 없음).
