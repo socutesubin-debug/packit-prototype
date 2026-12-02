@@ -58,7 +58,7 @@ export function Magazine2() {
       </div>
       <div className="h-4" />
 
-      {/* 큐레이션 커버(12/2 수빈 확정 A + 넘김): 여백 카드 · 모서리 12 · 높이 400 · 제목·부제 = 글 표지와 같음 · 오른쪽에 다음 커버가 보임 · 아래 넘김점 */}
+      {/* 큐레이션 커버(12/2 수빈 확정 A + 넘김): 여백 카드 · 모서리 12 · 높이 400 · 제목·부제 = 글 표지와 같음 · 오른쪽에 다음 커버가 보임(넘김 점 없음) */}
       {tab === 'all' && <CoverCarousel onOpen={(id) => open({ type: 'story', id })} />}
       <section className="mt-12 px-5">
         <SectionHead>{tab === 'tip' ? '여행자들의 팁' : tab === 'course' ? '여행자들의 코스' : '여행자들의 발견'}</SectionHead>
@@ -77,10 +77,7 @@ export function Magazine2() {
   )
 }
 
-/** 시안(12/2 북마크 덜 튀게): ?bm=a 사진 위 아이콘만 · b 작성자 줄 오른쪽 회색 — 확정 후 삭제 */
-const BM = new URLSearchParams(location.search).get('bm') ?? ''
-
-/** 발견 카드(12/2 수빈 확정 C): 사진 → 제목 → 가격 → 아바타·작성자·역 + 사진 위 저장 버튼 (29CM · Lemon8 · RedNote) */
+/** 발견 카드(12/2 수빈 확정 C): 사진 → 제목 → 가격 → 아바타·작성자·역 + 사진 위 흰 북마크 (29CM · Lemon8 · RedNote) */
 export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
   const { open, savedFind, toggleSaveFind, notify } = useApp()
   const avatarRow = !hideMeta
@@ -99,7 +96,7 @@ export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
         </span>
         {f.price != null && <Price yen={f.price} size="s" className="mt-1" />}
         {avatarRow && (
-          <span className={cn('t-cap mt-2 flex items-center gap-1.5', BM === 'b' && 'pr-6')} style={{ color: C.ter }}>
+          <span className="t-cap mt-2 flex items-center gap-1.5" style={{ color: C.ter }}>
             <Avatar name={f.author} size={20} />
             <span className="truncate">
               {f.author} · {f.station ?? f.area}
@@ -114,17 +111,10 @@ export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
           toggleSaveFind(f)
           notify(saved ? '내 여행에서 뺐어요' : '내 여행에 저장했어요')
         }}
-        className={cn('absolute grid size-11 place-items-center', BM === 'b' ? '-right-3.5 -bottom-3' : 'top-0 right-0')}
+        className="absolute top-0 right-0 grid size-11 place-items-center"
       >
-        {BM === 'a' ? (
-          <Bookmark size={20} strokeWidth={2} fill={saved ? '#fff' : 'none'} color="#fff" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))' }} />
-        ) : BM === 'b' ? (
-          <Bookmark size={16} strokeWidth={2} fill={saved ? C.ink : 'none'} color={saved ? C.ink : C.ter} />
-        ) : (
-          <span className="grid size-8 place-items-center rounded-full bg-white/90 shadow-[0_2px_8px_rgba(0,0,0,0.08)]">
-            <Bookmark size={16} strokeWidth={2} fill={saved ? C.ink : 'none'} color={C.ink} />
-          </span>
-        )}
+        {/* 북마크(12/2 수빈 확정 A): 동그라미 없이 흰 아이콘 20 + 옅은 그림자 */}
+        <Bookmark size={20} strokeWidth={2} fill={saved ? '#fff' : 'none'} color="#fff" style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.3))' }} />
       </button>
     </li>
   )
@@ -618,19 +608,13 @@ function CoverCarousel({ onOpen }: { onOpen: (id: string) => void }) {
   return (
     <div>
       <div className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-pl-5 px-5">
-        {STORIES.map((s, at) => (
+        {STORIES.map((s) => (
           <button key={s.id} onClick={() => onOpen(s.id)} className="relative block h-[400px] w-[calc(100%-52px)] shrink-0 snap-start overflow-hidden rounded-xl text-left" style={{ background: C.btn }}>
             {storyCover(s) ? <img src={storyCover(s)} alt="" className="absolute inset-0 size-full object-cover" /> : <Collage finds={s.findIds.map((id) => finds.find((f) => f.id === id)).filter((f): f is Find => !!f)} />}
             <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/0" />
             <span className="absolute right-5 bottom-6 left-5 text-white">
               <span className="t-h2 block text-balance">{s.title}</span>
               <span className="t-label mt-2 block text-white/85">{s.sub}</span>
-              {/* 넘김 점: 카드 안 부제 아래 왼쪽 (12/2 수빈) */}
-              <span className="mt-4 flex gap-1.5" aria-label={`${at + 1} / ${STORIES.length}`}>
-                {STORIES.map((x, i) => (
-                  <span key={x.id} className="h-1.5 rounded-full" style={{ width: i === at ? 16 : 6, background: i === at ? '#fff' : 'rgba(255,255,255,0.45)' }} />
-                ))}
-              </span>
             </span>
           </button>
         ))}
