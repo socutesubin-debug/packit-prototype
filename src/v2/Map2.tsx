@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Check, ChevronDown, ChevronLeft, Copy, Maximize2, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
+import { Search, Check, ChevronDown, ChevronLeft, Copy, Maximize2, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { FlagIcon } from './Magazine2'
 import { celebrateCarry } from './celebrate'
 import { TalkCard } from './TalkCard'
-import { BackButton, C, IconBtn, PillButton, Price, ProductImg, SearchCircle, MOTION } from './ui'
+import { BackButton, C, IconBtn, PillButton, Price, ProductImg, MOTION } from './ui'
 import { MapSearch } from './MapSearch'
 
 const ME: [number, number] = [35.659, 139.7006]
@@ -31,26 +31,43 @@ const meIcon = L.divIcon({
   iconAnchor: [12, 12],
   html: `<span class="relative block size-6"><span class="absolute inset-0 animate-ping rounded-full opacity-40" style="background:${C.me}"></span><span class="absolute inset-0 rounded-full border-2 border-white shadow-[0_0_16px_rgba(79,136,237,0.8)]" style="background:${C.me}"></span></span>`,
 })
+/** 지도 표시(12/3 수빈 확정 A): 매장 = 흰 동그라미, 고르면 검정 + 이름표 / 발견 = 사진 동그라미 + 깃발 배지 */
+const SH = 'box-shadow:0 2px 6px rgba(0,0,0,.08)'
 const storeIcon = (on: boolean, n = 0) => {
-  const d = on ? 40 : 32
   // 남은 '꼭 살래' 수: 하트 + 숫자 배지 (11/30 결정)
   const badge = n
-    ? `<span class="font-[family-name:var(--font-noto)] absolute -top-2 -right-3 flex h-5 items-center gap-0.5 rounded-full bg-white pr-1.5 pl-1 text-[12px] leading-5 font-bold" style="color:${C.ink};box-shadow:0 1px 4px rgba(0,0,0,.18)">${renderToStaticMarkup(<Heart className="size-3" style={{ color: C.pinkLine, fill: C.pink }} />)}${n}</span>`
+    ? `<span class="font-[family-name:var(--font-noto)] absolute -top-2 -right-3 z-[1] flex h-5 items-center gap-0.5 rounded-full bg-white pr-1.5 pl-1 text-[12px] leading-5 font-bold" style="color:${C.ink};box-shadow:0 1px 4px rgba(0,0,0,.18)">${renderToStaticMarkup(<Heart className="size-3" style={{ color: C.pinkLine, fill: C.pink }} />)}${n}</span>`
     : ''
+  const d = on ? 40 : 32
   return L.divIcon({
     className: '',
     iconSize: [d, d],
     iconAnchor: [d / 2, d / 2],
-    html: `<span class="relative grid size-full place-items-center rounded-full border-2 transition" style="background:${on ? C.btn : '#D9D9D9'};border-color:${on ? '#fff' : '#3A3A40'};color:${on ? '#fff' : '#3A3A40'}">${renderToStaticMarkup(<StoreIcon className="size-5" strokeWidth={1.6} />)}${badge}</span>`,
+    html: `<span class="relative grid size-full place-items-center rounded-full border-2 border-white" style="background:${on ? C.btn : '#fff'};color:${on ? '#fff' : C.ink};${SH}">${renderToStaticMarkup(<StoreIcon className={on ? 'size-5' : 'size-4'} strokeWidth={1.8} />)}${badge}</span>`,
   })
 }
-const flagIcon = (hot: boolean) =>
+/** 고른 매장 이름표: 다른 핀 아래에 깔리도록 따로 둔다(옆 매장 핀을 가리지 않게) */
+const labelIcon = (name: string) =>
   L.divIcon({
+    className: '',
+    iconSize: [0, 0],
+    iconAnchor: [0, -24],
+    html: `<span class="font-[family-name:var(--font-noto)] absolute top-0 left-0 -translate-x-1/2 rounded-full bg-white px-2 text-[12px] leading-5 font-semibold whitespace-nowrap" style="color:${C.ink};${SH}">${name}</span>`,
+  })
+const flagIcon = (hot: boolean, photo?: string) => {
+  if (photo) {
+    const d = hot ? 44 : 36
+    const flag = `<span class="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full border-2 border-white" style="background:${C.flag}">${renderToStaticMarkup(<Flag className="size-2.5" strokeWidth={2.4} color="#fff" />)}</span>`
+    return L.divIcon({ className: '', iconSize: [d, d], iconAnchor: [d / 2, d / 2], html: `<span class="relative block size-full${hot ? ' animate-bounce' : ''}"><img src="${photo}" alt="" class="size-full rounded-full border-2 border-white object-cover" style="${SH}" />${flag}</span>` })
+  }
+  // 사진 없는 발견(내가 막 올린 글 등)은 깃발 그대로
+  return L.divIcon({
     className: '',
     iconSize: [24, 28],
     iconAnchor: [4, 28],
     html: `<span class="block${hot ? ' animate-bounce' : ''}">${renderToStaticMarkup(<FlagIcon className="h-7 w-6" />)}</span>`,
   })
+}
 
 /** 지도 이동 제어: 선택 매장·포커스한 발견으로 부드럽게 옮긴다 */
 function Fly({ to, zoom }: { to: [number, number] | null; zoom?: number }) {
@@ -108,7 +125,15 @@ export function Map2() {
   const rail = useRef<HTMLDivElement>(null)
   const stores = STORES.filter((s) => !openOnly || s.open).sort((a, b) => (near ? a.distance - b.distance : 0))
   const flags = finds.filter((f) => f.city === '도쿄' && (f.photo || f.mine))
+  const selStore = STORES.find((x) => x.id === sel)
 
+  const backToPost = () => {
+    if (!returnTo) return
+    const id = returnTo
+    setReturnTo(null)
+    setTab('magazine')
+    open({ type: 'find', id })
+  }
   const go = (id: string, scroll = true) => {
     setSel(id)
     const s = STORES.find((x) => x.id === id)
@@ -145,7 +170,7 @@ export function Map2() {
         <Fly to={flyTo} zoom={flyZoom} />
         <Locate tick={locate} />
         <Marker position={ME} icon={meIcon} interactive={false} keyboard={false} />
-        {showFinds && flags.map((f) => <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}` || mapFocus === `post:${f.id}`)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />)}
+        {showFinds && flags.map((f) => <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}` || mapFocus === `post:${f.id}`, f.photo)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />)}
         {stores.map((s) => (
           <Marker
             key={s.id + (s.id === sel) + tripProducts.filter((p) => !p.purchased).length}
@@ -156,39 +181,25 @@ export function Map2() {
             eventHandlers={{ click: () => go(s.id) }}
           />
         ))}
+        {selStore && stores.some((x) => x.id === sel) && <Marker key={'label-' + selStore.id} position={[selStore.lat, selStore.lng]} icon={labelIcon(selStore.name)} interactive={false} keyboard={false} zIndexOffset={-1000} />}
       </MapContainer>
 
-      {/* 상단: 위치 · 검색 · 필터 */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] px-4 pt-[env(safe-area-inset-top)] transition-opacity [&>*]:pointer-events-auto" style={{ opacity: searching ? 0 : 1 }} aria-hidden={searching}>
-        <div className="flex h-[60px] items-center justify-between">
-          {returnTo ? (
-            <button
-              onClick={() => {
-                const id = returnTo
-                setReturnTo(null)
-                setTab('magazine')
-                open({ type: 'find', id })
-              }}
-              className="t-body-m flex h-11 items-center gap-1 rounded-full bg-white pr-4 pl-2 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]"
-            >
+      {/* 위쪽: 돋보기 칩 + 거르기 칩 한 줄 (12/3 수빈 확정 A) */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[10] pt-[env(safe-area-inset-top)] transition-opacity [&>*]:pointer-events-auto" style={{ opacity: searching ? 0 : 1 }} aria-hidden={searching}>
+        <div className="no-scrollbar flex h-[60px] items-center gap-2 overflow-x-auto px-4">
+          {returnTo && (
+            <button onClick={backToPost} className="t-label flex h-9 shrink-0 items-center gap-1 rounded-full bg-white pr-3 pl-2 font-semibold shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
               <ChevronLeft className="size-5" strokeWidth={1.6} />
               글로 돌아가기
             </button>
-          ) : (
-            <button className="t-body-m flex h-11 items-center gap-2 rounded-full bg-white px-4 font-semibold shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
-              <MapPin className="size-5" strokeWidth={1.6} />
-              도쿄 • 시부야
-            </button>
           )}
           {!searching && (
-            <motion.div layoutId="map-search" transition={MOTION.standard} className="rounded-full">
-              <SearchCircle onClick={() => setSearching(true)} />
-            </motion.div>
+            <motion.button layoutId="map-search" transition={MOTION.standard} aria-label="검색" onClick={() => setSearching(true)} className="hit grid size-9 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.06)]">
+              <Search className="size-5" strokeWidth={1.6} />
+            </motion.button>
           )}
-        </div>
-        <div className="flex w-max gap-2">
           <MapChip on={showFinds} onClick={() => setShowFinds((v) => !v)}>
-            <Flag className="size-5" strokeWidth={1.6} />
+            <Flag className="size-4" strokeWidth={1.8} />
             여행자 발견
           </MapChip>
           <MapChip on={near} onClick={() => setNear((v) => !v)}>
@@ -226,7 +237,7 @@ export function Map2() {
       </AnimatePresence>
 
       {/* 지도 출처 표기 */}
-      <p className={`t-cap2 absolute left-5 z-[10] bottom-[calc(352px+env(safe-area-inset-bottom))] rounded-full bg-white/80 px-2`} style={{ color: C.sub }}>
+      <p className={`t-cap2 absolute left-5 z-[10] rounded-full bg-white/80 px-2`} style={{ color: C.sub, bottom: `calc(${MC_UP}px + env(safe-area-inset-bottom))` }}>
         <a href="https://openfreemap.org" target="_blank" rel="noreferrer">
           OpenFreeMap
         </a>{' '}
@@ -241,7 +252,7 @@ export function Map2() {
       </p>
 
       {/* 내 위치로 */}
-      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] bottom-[calc(352px+env(safe-area-inset-bottom))] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`}>
+      <IconBtn label="내 위치로" onClick={() => setLocate((n) => n + 1)} className={`absolute right-6 z-[10] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.08)]`} style={{ bottom: `calc(${MC_UP}px + env(safe-area-inset-bottom))` }}>
         <Crosshair className="size-6" strokeWidth={1.6} />
       </IconBtn>
 
@@ -265,7 +276,7 @@ export function Map2() {
 
 function MapChip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} aria-pressed={on} className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 shadow-[0_2px_6px_rgba(0,0,0,0.04)] transition" style={on ? { background: C.gray, color: '#fff' } : { background: '#fff', color: C.sub }}>
+    <button onClick={onClick} aria-pressed={on} className="hit t-label flex h-9 items-center gap-1 rounded-full px-3 shrink-0 whitespace-nowrap shadow-[0_2px_6px_rgba(0,0,0,0.06)] transition" style={on ? { background: C.btn, color: '#fff' } : { background: '#fff', color: C.ink }}>
       {children}
     </button>
   )
@@ -301,19 +312,20 @@ export function StoreThumb({ s, className, big }: { s: Store; className?: string
  * 폭 200 · 사진 4:3(200×150) · 이름 16/600 · 정보 14 회색 · 총 높이 230.
  * 종류 칩은 사진 왼쪽 위, 길찾기는 사진 오른쪽 아래 동그라미(44). 카드를 누르면 상세로.
  */
+/** 아래 매장 카드(12/3 수빈 확정 A · 가로 카드): 왼쪽 사진 80 + 종류 · 이름 · 정보 + 오른쪽 길찾기 44, 높이 104 → 내 위치 버튼·출처 표기는 카드 위 16 */
+const MC_UP = 232
+
 function StoreCard({ s }: { s: Store }) {
   const { open, notify } = useApp()
   const walk = Math.max(1, Math.round(s.distance / 80))
   return (
-    <div className="relative w-[200px] shrink-0 snap-start overflow-hidden rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
-      <button onClick={() => open({ type: 'store', id: s.id })} className="block w-full text-left">
-        <span className="relative block h-[150px] w-full">
-          <StoreThumb s={s} big className="size-full" />
-          <span className="t-cap2 absolute top-2 left-2 flex h-6 items-center rounded-full bg-white/90 px-2 font-semibold" style={{ color: C.ink }}>
+    <div className="relative w-[calc(100vw-56px)] max-w-[340px] shrink-0 snap-start rounded-2xl bg-white shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
+      <button onClick={() => open({ type: 'store', id: s.id })} className="flex w-full items-center gap-3 p-3 pr-14 text-left">
+        <StoreThumb s={s} big className="size-20 shrink-0 overflow-hidden rounded-xl" />
+        <span className="min-w-0">
+          <span className="t-cap2 block" style={{ color: C.ter }}>
             {s.kind}
           </span>
-        </span>
-        <span className="block p-4">
           <span className="block truncate text-[16px] leading-6 font-semibold">{s.name}</span>
           <span className="mt-1 flex h-5 gap-2 overflow-hidden text-[14px] leading-5 whitespace-nowrap" style={{ color: C.sub }}>
             <span style={{ color: s.open ? C.open : C.ter }}>{s.open ? '영업중' : '영업 종료'}</span>
@@ -322,7 +334,7 @@ function StoreCard({ s }: { s: Store }) {
           </span>
         </span>
       </button>
-      <button aria-label={`${s.name} 길찾기`} onClick={() => notify(`${s.name}까지 도보 ${walk}분이에요`)} className="absolute top-[98px] right-2 grid size-11 place-items-center rounded-full text-white shadow-[0_2px_8px_rgba(0,0,0,0.16)]" style={{ background: C.gray }}>
+      <button aria-label={`${s.name} 길찾기`} onClick={() => notify(`${s.name}까지 도보 ${walk}분이에요`)} className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full" style={{ background: '#F2F2F0', color: C.ink }}>
         <Route className="size-5" strokeWidth={1.6} />
       </button>
     </div>
