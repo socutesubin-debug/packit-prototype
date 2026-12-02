@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { FormatPanel, PlaceSheet, RichEditor, useFormatState } from '@/screens/Finds'
 import { htmlToText, sanitize } from '@/lib/rich'
 import { celebrateReward } from './celebrate'
-import { Avatar, BackButton, C, IconBtn, ME_NAME, PointBadge, Screen, SectionHead, Sheet2, wonStr, yenStr, MOTION } from './ui'
+import { Avatar, BackButton, C, IconBtn, ME_NAME, PointBadge, Price, Screen, SectionHead, Sheet2, wonStr, yenStr, MOTION } from './ui'
 import { MiniMap } from './Map2'
 
 const TABS = [
@@ -96,8 +96,26 @@ export function Magazine2() {
   )
 }
 
+/* 시안(12/2 탐색 4번): ?fc=b 홈과 같은 순서(장소 → 이름 → 가격·원화), 작성자는 상세에서 · c b + 맨 위 줄에 '장소 · 작성자' */
+const FC_VER = (typeof location !== 'undefined' && new URLSearchParams(location.search).get('fc')) || 'now'
 export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
   const { open } = useApp()
+  if (FC_VER !== 'now')
+    return (
+      <li>
+        <button onClick={() => open({ type: 'find', id: f.id })} className="block w-full text-left">
+          <FindImage f={f} className="h-[200px] w-full" />
+          <span className="t-cap mt-2 block truncate" style={{ color: C.ter }}>
+            {f.station ?? f.area}
+            {FC_VER === 'c' && !hideMeta && ` · ${f.author}`}
+          </span>
+          <span className="t-label mt-1 line-clamp-2 block" style={{ fontWeight: 500 }}>
+            {f.title}
+          </span>
+          {f.price != null && <Price yen={f.price} size="s" className="mt-1" />}
+        </button>
+      </li>
+    )
   return (
     <li>
       <button onClick={() => open({ type: 'find', id: f.id })} className="block w-full text-left">
