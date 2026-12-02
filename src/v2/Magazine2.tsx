@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Bookmark, Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Plus, Share2, Tag, X } from 'lucide-react'
+import { Bookmark, Check, ChevronRight, Heart, Image as ImageIcon, MessageCircle, Plus, Share2, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import cups1 from '@/assets/photos/cups1.jpg'
 import cups2 from '@/assets/photos/cups2.jpg'
@@ -440,10 +440,9 @@ export function Write2() {
   const [, setFocused] = useState(false)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
-  const WF = typeof location !== 'undefined' && new URLSearchParams(location.search).has('wf')
-  const [place, setPlace] = useState<Place | null>(WF ? ({ name: '도쿄 캐릭터 스트리트 B1F 미피 스타일', area: '도쿄역', x: 50, y: 50 } as Place) : null)
-  const [cat, setCat] = useState<Category | null>(WF ? ('캐릭터 · 굿즈' as Category) : null)
-  const [price, setPrice] = useState(WF ? '5390' : '')
+  const [place, setPlace] = useState<Place | null>(null)
+  const [cat, setCat] = useState<Category | null>(null)
+  const [price, setPrice] = useState('')
   const [sheet, setSheet] = useState<null | 'place' | 'cat' | 'price'>(null)
   const [photos, setPhotos] = useState<string[]>([cups1, cups2])
   const file = useRef<HTMLInputElement>(null)
@@ -522,11 +521,11 @@ export function Write2() {
               </span>
             </div>
             <div className="h-px" style={{ background: C.line }} />
-            {/* 위치 · 카테고리 · 가격 줄 시안 ?wr=a|b|c (12/3) */}
-            <ul className={cn(WR === 'b' ? 'mt-2' : 'mt-3')}>
-              <WriteRow v={WR} icon={<MapPin className="size-5" strokeWidth={1.6} />} name="위치" value={place?.name} hint="위치 추가" required onClick={() => setSheet('place')} />
-              <WriteRow v={WR} icon={<Grid2x2 className="size-5" strokeWidth={1.6} />} name="카테고리" value={cat ?? undefined} hint="카테고리 고르기" onClick={() => setSheet('cat')} />
-              <WriteRow v={WR} icon={<Tag className="size-5" strokeWidth={1.6} />} name="가격" value={price ? `¥${Number(price).toLocaleString()}` : undefined} hint="가격 추가" onClick={() => setSheet('price')} />
+            {/* 위치 · 카테고리 · 가격 줄 = 상세 정보 줄과 같은 '이름 | 값 + 구분선' (12/3 확정 B) */}
+            <ul className="mt-2">
+              <WriteRow name="위치" value={place?.name} hint="위치 추가" required onClick={() => setSheet('place')} />
+              <WriteRow name="카테고리" value={cat ?? undefined} hint="카테고리 고르기" onClick={() => setSheet('cat')} />
+              <WriteRow name="가격" value={price ? `¥${Number(price).toLocaleString()}` : undefined} hint="가격 추가" onClick={() => setSheet('price')} />
             </ul>
             <RichEditor
               ref={bodyRef}
@@ -633,52 +632,21 @@ export function Write2() {
   )
 }
 
-const WR = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('wr') ?? 'a') : 'a'
-
-function WriteRow({ v, icon, name, value, hint, required, onClick }: { v: string; icon: React.ReactNode; name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
-  const need =
-    required && !value ? (
-      <span className="t-cap" style={{ color: C.ter }}>
-        필수
-      </span>
-    ) : null
-  if (v === 'b')
-    return (
-      <li className="border-b" style={{ borderColor: C.line }}>
-        <button onClick={onClick} className="t-label flex min-h-[48px] w-full items-center gap-6 py-3 text-left">
-          <span className="w-14 shrink-0" style={{ color: C.sub }}>
-            {name}
-          </span>
-          <span className={cn('flex-1 truncate', value && 'font-semibold')} style={{ color: value ? C.ink : C.ter }}>
-            {value ?? hint}
-          </span>
-          {need}
-          <ChevronRight className="size-5 shrink-0" strokeWidth={1.6} style={{ color: C.ter }} />
-        </button>
-      </li>
-    )
-  if (v === 'c')
-    return (
-      <li>
-        <button onClick={onClick} className="flex min-h-[56px] w-full items-center gap-3 py-2 text-left">
-          <span style={{ color: C.sub }}>{icon}</span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="t-label font-semibold">{name}</span>
-            <span className="t-cap truncate" style={{ color: value ? C.ink : C.ter }}>
-              {value ?? hint}
-            </span>
-          </span>
-          {need}
-          <ChevronRight className="size-5 shrink-0" strokeWidth={1.6} style={{ color: C.ter }} />
-        </button>
-      </li>
-    )
+function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (
-    <li>
-      <button onClick={onClick} className="flex h-12 w-full items-center gap-3 text-left">
-        <span style={{ color: C.sub }}>{icon}</span>
-        <span className="t-label flex-1 truncate font-semibold">{value ?? hint}</span>
-        {need}
+    <li className="border-b" style={{ borderColor: C.line }}>
+      <button onClick={onClick} className="t-label flex min-h-[48px] w-full items-center gap-6 py-3 text-left">
+        <span className="w-14 shrink-0" style={{ color: C.sub }}>
+          {name}
+        </span>
+        <span className={cn('flex-1 truncate', value && 'font-semibold')} style={{ color: value ? C.ink : C.ter }}>
+          {value ?? hint}
+        </span>
+        {required && !value && (
+          <span className="t-cap" style={{ color: C.ter }}>
+            필수
+          </span>
+        )}
         <ChevronRight className="size-5 shrink-0" strokeWidth={1.6} style={{ color: C.ter }} />
       </button>
     </li>
