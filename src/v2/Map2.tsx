@@ -31,12 +31,39 @@ const meIcon = L.divIcon({
   iconAnchor: [12, 12],
   html: `<span class="relative block size-6"><span class="absolute inset-0 animate-ping rounded-full opacity-40" style="background:${C.me}"></span><span class="absolute inset-0 rounded-full border-2 border-white shadow-[0_0_16px_rgba(79,136,237,0.8)]" style="background:${C.me}"></span></span>`,
 })
-const storeIcon = (on: boolean, n = 0) => {
-  const d = on ? 40 : 32
+/** 지도 표시 시안 ?mp=now|a|b|c (12/3) */
+const MP = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('mp') ?? 'now') : 'now'
+const SH = 'box-shadow:0 2px 6px rgba(0,0,0,.08)'
+const storeIcon = (on: boolean, n = 0, name = '') => {
   // 남은 '꼭 살래' 수: 하트 + 숫자 배지 (11/30 결정)
   const badge = n
-    ? `<span class="font-[family-name:var(--font-noto)] absolute -top-2 -right-3 flex h-5 items-center gap-0.5 rounded-full bg-white pr-1.5 pl-1 text-[12px] leading-5 font-bold" style="color:${C.ink};box-shadow:0 1px 4px rgba(0,0,0,.18)">${renderToStaticMarkup(<Heart className="size-3" style={{ color: C.pinkLine, fill: C.pink }} />)}${n}</span>`
+    ? `<span class="font-[family-name:var(--font-noto)] absolute -top-2 -right-3 z-[1] flex h-5 items-center gap-0.5 rounded-full bg-white pr-1.5 pl-1 text-[12px] leading-5 font-bold" style="color:${C.ink};box-shadow:0 1px 4px rgba(0,0,0,.18)">${renderToStaticMarkup(<Heart className="size-3" style={{ color: C.pinkLine, fill: C.pink }} />)}${n}</span>`
     : ''
+  const icon = (sz: string) => renderToStaticMarkup(<StoreIcon className={sz} strokeWidth={1.8} />)
+  const label = on && name && MP !== 'now' ? `<span class="font-[family-name:var(--font-noto)] absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-full bg-white px-2 text-[12px] leading-5 font-semibold whitespace-nowrap" style="color:${C.ink};${SH}">${name}</span>` : ''
+  if (MP === 'a') {
+    const d = on ? 40 : 32
+    return L.divIcon({ className: '', iconSize: [d, d], iconAnchor: [d / 2, d / 2], html: `<span class="relative grid size-full place-items-center rounded-full border-2 border-white" style="background:${on ? C.btn : '#fff'};color:${on ? '#fff' : C.ink};${SH}">${icon(on ? 'size-5' : 'size-4')}${badge}${label}</span>` })
+  }
+  if (MP === 'b') {
+    const d = on ? 40 : 32
+    return L.divIcon({
+      className: '',
+      iconSize: [d, d + 6],
+      iconAnchor: [d / 2, d + 6],
+      html: `<span class="relative block size-full"><span class="absolute top-0 left-0 grid place-items-center border-2 border-white" style="width:${d}px;height:${d}px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${on ? C.btn : '#fff'};${SH}"><span style="transform:rotate(45deg);color:${on ? '#fff' : C.ink}">${icon(on ? 'size-5' : 'size-4')}</span></span>${badge}${label}</span>`,
+    })
+  }
+  if (MP === 'c') {
+    const d = on ? 40 : 32
+    return L.divIcon({
+      className: '',
+      iconSize: [d, d],
+      iconAnchor: [d / 2, d / 2],
+      html: `<span class="relative grid size-full place-items-center rounded-[10px] border-[3px] border-white" style="background:${on ? C.btn : '#fff'};color:${on ? '#fff' : C.ink};${SH}">${icon(on ? 'size-5' : 'size-4')}${badge}${label}</span>`,
+    })
+  }
+  const d = on ? 40 : 32
   return L.divIcon({
     className: '',
     iconSize: [d, d],
@@ -44,13 +71,37 @@ const storeIcon = (on: boolean, n = 0) => {
     html: `<span class="relative grid size-full place-items-center rounded-full border-2 transition" style="background:${on ? C.btn : '#D9D9D9'};border-color:${on ? '#fff' : '#3A3A40'};color:${on ? '#fff' : '#3A3A40'}">${renderToStaticMarkup(<StoreIcon className="size-5" strokeWidth={1.6} />)}${badge}</span>`,
   })
 }
-const flagIcon = (hot: boolean) =>
-  L.divIcon({
+const flagIcon = (hot: boolean, photo?: string) => {
+  const flagBadge = (sz: number) => `<span class="absolute -right-1 -bottom-1 grid place-items-center rounded-full border-2 border-white" style="width:${sz}px;height:${sz}px;background:${C.flag}">${renderToStaticMarkup(<Flag className="size-2.5" strokeWidth={2.4} color="#fff" />)}</span>`
+  if (MP === 'a' && photo) {
+    const d = hot ? 44 : 36
+    return L.divIcon({ className: '', iconSize: [d, d], iconAnchor: [d / 2, d / 2], html: `<span class="relative block size-full${hot ? ' animate-bounce' : ''}"><img src="${photo}" class="size-full rounded-full border-2 border-white object-cover" style="${SH}" />${flagBadge(18)}</span>` })
+  }
+  if (MP === 'b' && photo) {
+    const d = hot ? 44 : 36
+    return L.divIcon({
+      className: '',
+      iconSize: [d, d + 6],
+      iconAnchor: [d / 2, d + 6],
+      html: `<span class="relative block size-full${hot ? ' animate-bounce' : ''}"><span class="absolute top-0 left-0 block overflow-hidden border-2" style="width:${d}px;height:${d}px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border-color:${C.flag};${SH}"><img src="${photo}" class="size-full object-cover" style="transform:rotate(45deg) scale(1.4)" /></span></span>`,
+    })
+  }
+  if (MP === 'c' && photo) {
+    const w = hot ? 44 : 36
+    return L.divIcon({
+      className: '',
+      iconSize: [w, w + 8],
+      iconAnchor: [w / 2, (w + 8) / 2],
+      html: `<span class="relative block size-full${hot ? ' animate-bounce' : ''}" style="transform:rotate(-6deg)"><span class="block size-full bg-white p-[3px] pb-[9px]" style="${SH}"><img src="${photo}" class="block w-full object-cover" style="height:${w - 6}px" /></span><span class="absolute -top-2 left-1/2 block h-3 w-5 -translate-x-1/2 rotate-3" style="background:${C.flag};opacity:.9"></span></span>`,
+    })
+  }
+  return L.divIcon({
     className: '',
     iconSize: [24, 28],
     iconAnchor: [4, 28],
     html: `<span class="block${hot ? ' animate-bounce' : ''}">${renderToStaticMarkup(<FlagIcon className="h-7 w-6" />)}</span>`,
   })
+}
 
 /** 지도 이동 제어: 선택 매장·포커스한 발견으로 부드럽게 옮긴다 */
 function Fly({ to, zoom }: { to: [number, number] | null; zoom?: number }) {
@@ -152,12 +203,12 @@ export function Map2() {
         <Fly to={flyTo} zoom={flyZoom} />
         <Locate tick={locate} />
         <Marker position={ME} icon={meIcon} interactive={false} keyboard={false} />
-        {showFinds && flags.map((f) => <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}` || mapFocus === `post:${f.id}`)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />)}
+        {showFinds && flags.map((f) => <Marker key={f.id} position={findLatLng(f)} icon={flagIcon(mapFocus === `f:${f.id}` || mapFocus === `post:${f.id}`, f.photo)} title={`발견: ${f.title}`} eventHandlers={{ click: () => open({ type: 'find', id: f.id }) }} />)}
         {stores.map((s) => (
           <Marker
             key={s.id + (s.id === sel) + tripProducts.filter((p) => !p.purchased).length}
             position={[s.lat, s.lng]}
-            icon={storeIcon(s.id === sel, tripProducts.filter((p) => p.priority === 'must' && !p.purchased && p.storeIds.includes(s.id)).length)}
+            icon={storeIcon(s.id === sel, tripProducts.filter((p) => p.priority === 'must' && !p.purchased && p.storeIds.includes(s.id)).length, s.name)}
             title={s.name}
             zIndexOffset={s.id === sel ? 1000 : 0}
             eventHandlers={{ click: () => go(s.id) }}

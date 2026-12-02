@@ -19,3 +19,22 @@
 
 못 찾음: Layro(지도 컴포넌트는 점 지도 하나), Behance('store map app ui', 'map app pin marker' 두 번 모두 빗나감).
 검색어: Mobbin 'map filter chips', 'map search bar', 'google maps', 'store locator', 'nearby map pins'.
+
+## ② 지도 표시(매장 아이콘 · 발견 깃발) — `markers/`
+
+보드: `/mnt/project-files/map-tab/m2-markers-refboard.jpg`, 시안 `m2-markers-drafts.jpg` (`?mp=now|a|b|c`).
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| Mobbin | OpenTable 지도 | https://mobbin.com/screens/0e16b7f7-e24e-48c4-87ce-afab5ba1f9cf | 같은 문제: 작은 아이콘 핀 + 가게 이름, 고르면 말풍선 |
+| Mobbin | Airbnb 근처 장소 | (Mobbin 검색 'nearby stores map' 2번째) | 많이 쓰는 앱: 안 고른 핀은 작게, 고른 핀은 큰 검정 + 하트 — Packit과 같은 구조 |
+| Mobbin | Klook 지도 | (Mobbin 검색 'map with photo pins' 3번째) | 같은 업종(여행, 도쿄): 사진을 넣은 핀 + 아래 카드 |
+| Mobbin | Glovo 핀 | https://mobbin.com/screens/ef91407d-ba53-42fe-acd9-a4d90d25b96d | 물방울 핀 안 아이콘 |
+| Mobbin | Cash App 매장 찾기 | (Mobbin 검색 'nearby stores map' 5번째) | 매장 로고 동그라미 + 겹치면 숫자 묶음 |
+| Dribbble | strangehelix Map Pin Component | https://dribbble.com/shots/27075099 | 핀 상태 5가지(점·숫자·로고·아이콘·사진) |
+| Dribbble | Social Discovery Location App | https://dribbble.com/shots/27848682 | 사람 글은 얼굴 동그라미 핀 — 발견 깃발과 같은 문제 |
+| 핀터레스트 | A beautiful map of places to go | https://kr.pinterest.com/pin/838021443206580756/ | Packit 'PLAY' 콘셉트: 사진·로고를 스티커처럼 |
+| 핀터레스트 | AllTrails 지도 | https://kr.pinterest.com/pin/1069464242781853240/ | 멀면 점, 가까우면 사진 핀 |
+| 국내 | 직방 · 카카오T · 트리플 DESIGN.md | oh-my-design.kr/design-systems/zigbang · kakaot · triple | 핀 크기 고정 + 옅은 그림자 / 고른 표시만 강조 / 핀 누르면 카드 |
+| MCP | 21st mapcn MarkerLabel · wensity Marker | https://21st.dev/@mapcn/components/mapcn-marker-label · https://21st.dev/@wensity/components/marker | 핀 + 이름표, 상태별 핀 |
+| 못 찾음 | Layro(지도 핀 없음), 비핸스('map marker app', 'travel map pin ui'), 다방(핀 기록 없음) | | |
