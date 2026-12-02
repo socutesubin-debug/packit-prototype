@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { FormatPanel, PlaceSheet, RichEditor, useFormatState } from '@/screens/Finds'
 import { htmlToText, sanitize } from '@/lib/rich'
 import { celebrateReward } from './celebrate'
-import { Avatar, BackButton, C, IconBtn, ME_NAME, Screen, SectionHead, Sheet2, wonStr, yenStr, MOTION } from './ui'
+import { Avatar, BackButton, C, IconBtn, ME_NAME, PointBadge, Screen, SectionHead, Sheet2, wonStr, yenStr, MOTION } from './ui'
 import { MiniMap } from './Map2'
 
 const TABS = [
@@ -37,15 +37,18 @@ export function Magazine2() {
   const list = finds.filter((f) => f.city === '도쿄' && (tab === 'all' ? !!f.photo || f.mine : kindOf(f) === tab))
   return (
     <Screen>
-      {/* 텍스트 탭 */}
-      <nav className="flex h-10 items-end gap-6 px-4" role="tablist">
-        {TABS.map((t) => (
-          <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
-            {t.label}
-            {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
-          </button>
-        ))}
-      </nav>
+      {/* 텍스트 탭 + 오른쪽 MY·포인트(12/2, 홈·캐리어와 같은 자리) */}
+      <div className="flex h-[78px] items-center justify-between pt-3 pr-5 pl-4">
+        <nav className="flex items-center gap-6" role="tablist">
+          {TABS.map((t) => (
+            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="hit t-body-m relative h-8" style={{ color: tab === t.id ? C.ink : C.ter, fontWeight: tab === t.id ? 600 : 500 }}>
+              {t.label}
+              {tab === t.id && <motion.span layoutId="magtab" className="absolute inset-x-0 -bottom-px h-0.5" style={{ background: C.ink }} />}
+            </button>
+          ))}
+        </nav>
+        <PointBadge />
+      </div>
       <div className="h-px" style={{ background: C.line }} />
 
       {tab === 'all' && (
@@ -54,12 +57,12 @@ export function Magazine2() {
           <button onClick={() => open({ type: 'story', id: 'st1' })} className="relative block h-[468px] w-full overflow-hidden text-left">
             <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/0 to-black/0" />
-            <span className="absolute top-2 left-1/2 flex -translate-x-1/2 gap-1">
+            <span className="absolute bottom-5 left-5 flex gap-1">
               <span className="h-1.5 w-9 rounded-full bg-white" />
               <span className="h-1.5 w-3 rounded-full bg-white/60" />
               <span className="h-1.5 w-3 rounded-full bg-white/60" />
             </span>
-            <span className="t-h1 absolute right-5 bottom-8 left-5 text-white">
+            <span className="t-h1 absolute right-5 bottom-10 left-5 text-white">
               도쿄에서 발견한,
               <br />
               오래 간직하고 싶은 물건들
@@ -132,7 +135,10 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   const fol = following.has(f.author)
   const lines = f.story.split('\n')
   const tags = lines.filter((l) => l.trim().startsWith('#')).join(' ')
-  const body = lines.filter((l) => !l.trim().startsWith('#')).join('\n').trim()
+  const body = lines
+    .filter((l) => !l.trim().startsWith('#'))
+    .join('\n')
+    .trim()
   const kindLabel = { find: '발견', tip: '팁', course: '코스', ask: '질문' }[kindOf(f)]
   return (
     <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
@@ -243,8 +249,7 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
                 <Avatar name={c.user} size={32} />
                 <div>
                   <p className="t-cap2">
-                    <b className="font-semibold">{c.user}</b>{' '}
-                    <span style={{ color: C.ter, fontWeight: 400 }}>{c.ago}</span>
+                    <b className="font-semibold">{c.user}</b> <span style={{ color: C.ter, fontWeight: 400 }}>{c.ago}</span>
                   </p>
                   <p className="t-cap mt-1" style={{ fontSize: 14, lineHeight: '20px' }}>
                     {c.text}
@@ -336,7 +341,7 @@ export function Profile2({ name, z }: { name: string; z: number }) {
     <motion.div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
         <header className="flex h-[60px] items-center px-5">
-          <BackButton onClick={close} circle />
+          <BackButton onClick={close} />
         </header>
         <div className="mt-4 flex flex-col items-center text-center">
           <Avatar name={name} size={60} />
@@ -432,7 +437,7 @@ export function Write2() {
     <motion.div className="pk fixed inset-0 z-[58] flex flex-col" style={{ background: C.bg }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 24 }}>
       <div className="mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col pt-[env(safe-area-inset-top)]">
         <header className="flex h-[60px] shrink-0 items-center justify-between px-5 pt-4">
-          <BackButton onClick={close} circle label="취소" />
+          <BackButton onClick={close} label="취소" />
           <button onClick={submit} aria-disabled={!valid} className="t-body-m h-12 rounded-full px-5 font-semibold text-white" style={{ background: C.ink, opacity: valid ? 1 : 0.9 }}>
             글쓰기
           </button>
@@ -448,7 +453,17 @@ export function Write2() {
             </button>
           </div>
           <div className="px-5">
-            <textarea value={title} onChange={(e) => setTitle(e.target.value.slice(0, 40))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} rows={1} placeholder="제목" aria-label="제목" className="t-h2 field-sizing-content mt-6 w-full resize-none bg-transparent px-2 outline-none placeholder:font-medium placeholder:text-[#737370]" style={{ fontWeight: 600 }} />
+            <textarea
+              value={title}
+              onChange={(e) => setTitle(e.target.value.slice(0, 40))}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              rows={1}
+              placeholder="제목"
+              aria-label="제목"
+              className="t-h2 field-sizing-content mt-6 w-full resize-none bg-transparent px-2 outline-none placeholder:font-medium placeholder:text-[#737370]"
+              style={{ fontWeight: 600 }}
+            />
             <div className="h-px" style={{ background: C.g3 }} />
             <ul className="mt-2">
               <WriteRow icon={<MapPin className="size-5" strokeWidth={1.6} />} label={place ? place.name : '위치 추가'} on={!!place} onClick={() => setSheet('place')} />
