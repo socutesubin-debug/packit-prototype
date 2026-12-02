@@ -965,8 +965,8 @@ export const NEARBY_PLACES = [
 
 export const SEED_COMMENTS: Record<string, Comment[]> = {
   g1: [
-    { id: 'kg1', user: '도쿄산책', text: '캐릭터 스트리트 구경하려면 시간을 넉넉하게 잡는 걸 추천해요!', ago: '25분전' },
-    { id: 'kg2', user: '민트초코', text: '다음 주 도쿄 가는데 바로 저장했어요! 너무 귀여워요', ago: '8분전' },
+    { id: 'kg1', user: '도쿄산책', text: '캐릭터 스트리트 구경하려면 시간을 넉넉하게 잡는 걸 추천해요!', ago: '25분 전' },
+    { id: 'kg2', user: '민트초코', text: '다음 주 도쿄 가는데 바로 저장했어요! 너무 귀여워요', ago: '8분 전' },
   ],
   f7: [
     { id: 'k1', user: '민트초코', text: '병 반납하면 10엔 돌려줘요! 저도 어제 마셨어요', ago: '1시간 전' },
