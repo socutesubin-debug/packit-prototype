@@ -26,3 +26,24 @@
 | 11 | 핀터레스트 | magazine app | https://kr.pinterest.com/pin/613193305510968555/ | 같은 문제: 작은 커버 + 목록 |
 | 12 | 핀터레스트 | MO. 매거진 | https://kr.pinterest.com/pin/146367056628076469/ | 같은 문제: 큰 제목 커버 |
 | 13 | 비핸스 | Worldpackers | https://www.behance.net/gallery/60173777/Worldpackers-Experiences-Brand-and-App-Design-UX-UI | 같은 업종(여행 체험): 사진 위 큰 제목 카드 |
+
+## ④ 발견 카드 (12/2) — `cards/`
+
+보드: `cards/00-board.jpg` · 수정 전: `/mnt/project-files/explore-tab/s4-cards-before.png`
+
+| # | 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|---|
+| 01 | MCP | 21st Product Card | https://21st.dev/@deltacomponents/components/product-card | 연한 배경 칸 + 이름·분류 왼쪽, 가격 오른쪽 |
+| 02 | MCP | Layro Product Card | https://layro.dev/@educlopez/product-card | 사진 위 배지, 별점·가격·담기 버튼 |
+| 03 | Mobbin | Lemon8 #hellolemon8 | https://mobbin.com/search/apps/ios?content_type=screens&q=lemon8 (화면 후보 01811bb9-8e8a-454f-879d-86210af0e9d8) | 같은 문제: 사용자 글 2열, 2줄 제목 + 작성자·하트 |
+| 04 | Mobbin | TikTok 커뮤니티 | https://mobbin.com/screens/d87cc8ec-9606-478c-ab05-ccbc77a7b66c | 많이 쓰는 앱: 제목·작성자·좋아요 |
+| 05 | Mobbin | AllTrails 커뮤니티 | https://mobbin.com/screens/f5ef8caa-d168-4bc0-a2c0-b4fcdde1d50e | 여행 업종: 작성자 줄 + 사진 + 장소 |
+| 06 | Dribbble | LinkHaven | https://dribbble.com/shots/26210703-LinkHaven-Mobile-App-Design | 저장 앱의 사진 카드 |
+| 07 | Dribbble | VibeShare | https://dribbble.com/shots/27523012-VibeShare-Creator-First-Social-Ecosystem-Mobile-App | 커뮤니티: 사진 위 작성자 + 반응 수 |
+| 08 | 국내 | 29CM 모바일 BEST | https://oh-my-design.kr/design-systems/29cm#screens | 쇼핑: 사진 위 하트, 브랜드 → 2줄 이름 → 가격 → 하트 수 |
+| 09 | 국내 | 당근 동네 이야기 | https://oh-my-design.kr/design-systems/karrot#screens | 동네 글: 제목 · 동네·시간 · 반응, 오른쪽 사진 |
+| 10 | 수빈 | Surf Coffee | `docs/references/home-2026-12-02/surf-coffee-baklashkin.jpg` | 홈 탭 기준: 카드 배경 없이 이름 · 용량 · 가격 |
+| 11 | 핀터레스트 | RedNote 프로필 | https://kr.pinterest.com/pin/1136384918480896883/ | 같은 문제: 2열 사진 + 제목 + 작성자·하트 |
+| 12 | 핀터레스트 | REDNote 피드 | https://kr.pinterest.com/pin/836402962021075470/ | 사진 높이가 제각각인 매이슨리 |
+
+검색어: Mobbin `lemon8` · `pinterest home feed` · `rednote` · `community posts grid price` / Dribbble `travel community feed app` · `pinterest style feed mobile` / 21st·Layro `product card` / 핀터레스트 `rednote app ui`. 오늘의집은 oh-my-design에 화면 캡처가 없어 글(카드: 투명 · 정사각 · 여백 없음)만 확인. 비핸스는 핀터레스트에서 2개를 채워 이번엔 열지 않음.
