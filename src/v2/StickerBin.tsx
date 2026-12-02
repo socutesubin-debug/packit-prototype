@@ -21,6 +21,18 @@ export function StickerBin2({ z }: { z: number }) {
   const [openId, setOpenId] = useState<string | null>(null)
   const [pick, setPick] = useState<PackSticker | null>(null)
   const [choose, setChoose] = useState(false)
+  const [undo, setUndo] = useState<{ tripId: string; made: Trip['made']; stickers: Trip['stickers'] } | null>(null)
+  const undoTimer = useRef<number>(0)
+  /* 버리기: 팩에서 빼고, 캐리어에 붙어 있던 같은 스티커도 떼요. 4초 동안 되돌릴 수 있어요 */
+  const trash = (id: string) => {
+    const t = trips.find((x) => (x.made ?? []).some((m) => m.id === id))
+    if (!t) return
+    setUndo({ tripId: t.id, made: t.made, stickers: t.stickers })
+    updateTrip(t.id, { made: (t.made ?? []).filter((m) => m.id !== id), stickers: t.stickers.filter((s) => s.from !== id) })
+    setPick((p) => (p?.id === id ? null : p))
+    clearTimeout(undoTimer.current)
+    undoTimer.current = window.setTimeout(() => setUndo(null), 4000)
+  }
   const W = Math.min(typeof window === 'undefined' ? 402 : window.innerWidth, 480) - 40
   const opened = packs.find((p) => p.id === openId) ?? null
   const shut = () => {
@@ -66,7 +78,7 @@ export function StickerBin2({ z }: { z: number }) {
           </motion.ul>
 
           {/* 누른 팩이 그 자리에서 펼쳐져요 */}
-          <AnimatePresence>{opened && <OpenPack key={opened.id} pack={opened} pick={pick} onPick={(s) => setPick((x) => (x?.id === s.id ? null : s))} onClose={shut} />}</AnimatePresence>
+          <AnimatePresence>{opened && <OpenPack key={opened.id} pack={opened} pick={pick} onPick={(s) => setPick((x) => (x?.id === s.id ? null : s))} onClose={shut} made={new Set((trips.find((t) => t.id === opened.id)?.made ?? []).map((m) => m.id))} onTrash={trash} />}</AnimatePresence>
         </div>
 
         {/* + : 사진으로 스티커 만들기 입구 (다음 작업) — 보관함을 닫을 때 같이 사라져요(propagate) */}
@@ -89,6 +101,27 @@ export function StickerBin2({ z }: { z: number }) {
         </AnimatePresence>
 
         {maker.ui}
+
+        {/* 버린 뒤 4초 동안 되돌리기 */}
+        <AnimatePresence>
+          {undo && (
+            <motion.div className="fixed inset-x-0 bottom-[112px] z-30 mx-auto max-w-[480px] px-5" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={MOTION.enter}>
+              <div className="flex h-14 items-center justify-between rounded-[16px] pr-2 pl-5 text-white" style={{ background: C.btn, boxShadow: '0 4px 16px rgba(0,0,0,0.08)' }}>
+                <span className="t-body-m">스티커를 버렸어요</span>
+                <button
+                  className="t-body-m h-11 rounded-[12px] px-4 font-semibold"
+                  style={{ color: '#fff', background: 'rgba(255,255,255,0.12)' }}
+                  onClick={() => {
+                    updateTrip(undo.tripId, { made: undo.made, stickers: undo.stickers })
+                    setUndo(null)
+                  }}
+                >
+                  되돌리기
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* 고른 스티커를 붙이러 가기 */}
         <AnimatePresence>
@@ -118,46 +151,58 @@ export function StickerBin2({ z }: { z: number }) {
 }
 
 /** 펼친 팩: 흰 헤더 + 비닐 안에 스티커가 다 보임. 스티커를 누르면 살짝 들려요 */
-function OpenPack({ pack, pick, onPick, onClose }: { pack: Pack; pick: PackSticker | null; onPick: (s: PackSticker) => void; onClose: () => void }) {
+function OpenPack({ pack, pick, onPick, onClose, made, onTrash }: { pack: Pack; pick: PackSticker | null; onPick: (s: PackSticker) => void; onClose: () => void; made: Set<string>; onTrash: (id: string) => void }) {
+  const drag = useTrashDrag(onTrash)
   return (
-    <motion.div
-      layoutId={`bag-${pack.id}`}
-      className="absolute inset-x-5 top-0 z-[5] overflow-hidden rounded-[8px]"
-      style={{ background: 'linear-gradient(160deg,rgba(255,255,255,0.98) 0%,rgba(244,244,246,0.96) 100%)', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.08)' }}
-      transition={MOTION.page}
-    >
-      <div className="relative flex items-start justify-between bg-white px-5 pt-6 pb-5" style={{ boxShadow: 'inset 0 -1px 0 rgba(0,0,0,0.06)' }}>
-        <span className="absolute top-3 left-1/2 h-3 w-12 -translate-x-1/2 rounded-full" style={{ background: '#EDEDEF', boxShadow: 'inset 0 1px 1px rgba(0,0,0,0.12)' }} />
-        <div>
-          <p className="t-title font-bold">{pack.title}</p>
-          <p className="t-cap mt-1" style={{ color: C.ter }}>
-            {pack.sub} · {pack.items.length} stickers
-          </p>
+    <>
+      <motion.div
+        layoutId={`bag-${pack.id}`}
+        className="absolute inset-x-5 top-0 z-[5] overflow-hidden rounded-[8px]"
+        style={{ background: 'linear-gradient(160deg,rgba(255,255,255,0.98) 0%,rgba(244,244,246,0.96) 100%)', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.08)' }}
+        transition={MOTION.page}
+      >
+        <div className="relative flex items-start justify-between bg-white px-5 pt-6 pb-5" style={{ boxShadow: 'inset 0 -1px 0 rgba(0,0,0,0.06)' }}>
+          <span className="absolute top-3 left-1/2 h-3 w-12 -translate-x-1/2 rounded-full" style={{ background: '#EDEDEF', boxShadow: 'inset 0 1px 1px rgba(0,0,0,0.12)' }} />
+          <div>
+            <p className="t-title font-bold">{pack.title}</p>
+            <p className="t-cap mt-1" style={{ color: C.ter }}>
+              {pack.sub} · {pack.items.length} stickers
+            </p>
+          </div>
+          <button aria-label="팩 닫기" onClick={onClose} className="-mr-2 grid size-10 place-items-center">
+            <X className="size-6" strokeWidth={1.6} />
+          </button>
         </div>
-        <button aria-label="팩 닫기" onClick={onClose} className="-mr-2 grid size-10 place-items-center">
-          <X className="size-6" strokeWidth={1.6} />
-        </button>
-      </div>
-      <motion.ul className="grid grid-cols-3 gap-4 p-5" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.18 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
-        {pack.items.map((it) => {
-          const on = pick?.id === it.id
-          return (
-            <li key={it.id} className="grid aspect-square place-items-center">
-              <motion.button
-                aria-label="스티커 고르기"
-                aria-pressed={on}
-                onClick={() => onPick(it)}
-                className={cn('grid size-full place-items-center rounded-[8px]', on && 'bg-black/[0.04]')}
-                animate={on ? { scale: 1.08, rotate: 4, filter: 'drop-shadow(0 6px 6px rgba(0,0,0,0.08))' } : { scale: 1, rotate: 0, filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }}
-                transition={MOTION.standard}
-              >
-                <StickerFace s={it} className="w-[80px]" />
-              </motion.button>
-            </li>
-          )
-        })}
-      </motion.ul>
-    </motion.div>
+        <motion.ul className="grid grid-cols-3 gap-4 p-5" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.18 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+          {pack.items.map((it) => {
+            const on = pick?.id === it.id
+            return (
+              <li key={it.id} className="grid aspect-square place-items-center">
+                <motion.button
+                  aria-label={made.has(it.id) ? '내가 만든 스티커 — 고르기, 끌어서 버리기' : '스티커 고르기'}
+                  aria-pressed={on}
+                  onClick={() => (drag.justDropped() ? undefined : onPick(it))}
+                  {...(made.has(it.id) ? drag.bind(it) : {})}
+                  className={cn('relative grid size-full place-items-center rounded-[8px]', on && 'bg-black/[0.04]')}
+                  animate={drag.dragging?.id === it.id ? { opacity: 0.25, scale: 0.92 } : drag.pressing === it.id ? { scale: 0.94, rotate: -2 } : on ? { scale: 1.08, rotate: 4, filter: 'drop-shadow(0 6px 6px rgba(0,0,0,0.08))' } : { scale: 1, rotate: 0, opacity: 1, filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }}
+                  transition={MOTION.standard}
+                >
+                  <StickerFace s={it} className="w-[80px]" />
+                  {/* 내가 만든 스티커 표시 */}
+                  {made.has(it.id) && <span className="absolute top-0 right-0 size-2 rounded-full" style={{ background: C.ink }} />}
+                </motion.button>
+              </li>
+            )
+          })}
+        </motion.ul>
+        {made.size > 0 && (
+          <p className="t-cap px-5 pb-5" style={{ color: C.ter }}>
+            ● 내가 만든 스티커는 꾹 누른 채 끌어서 쓰레기통에 버릴 수 있어요
+          </p>
+        )}
+      </motion.div>
+      {drag.layer}
+    </>
   )
 }
 
@@ -301,7 +346,9 @@ function usePhotoStickers(add: (tripId: string, src: string) => void): { pick: (
       </AnimatePresence>
     </>
   )
-  return { pick: () => input.current?.click(), busy, ui }
+  /* 누끼 모델은 Vercel 링크(와 개발 화면)에만 올라가 있어요 — claude.ai 링크에서는 안내만 */
+  const canCut = /vercel\.app$|^localhost$|^127\./.test(location.hostname)
+  return { pick: () => (canCut ? input.current?.click() : notify('사진으로 스티커 만들기는 Vercel 링크(packit-prototype.vercel.app)에서 할 수 있어요')), busy, ui }
 }
 
 /** 어느 여행 팩에 넣을지 고르는 바텀시트 (사진 날짜가 어느 여행에도 안 맞을 때) */
@@ -340,4 +387,121 @@ function AskPack({ src, onPick, onSkip }: { src: string; onPick: (tripId: string
       </motion.div>
     </motion.div>
   )
+}
+
+/* ── 내가 만든 스티커 버리기 ─────────────────────────────── */
+/** 버리는 쓰레기통: 옆에서 본 리브드 금속 통(캐리어와 같은 재질 느낌). 스티커가 위에 오면 뚜껑이 열려요 */
+function TrashCan({ open, hot }: { open: boolean; hot: boolean }) {
+  return (
+    <motion.div className="relative h-[76px] w-[64px]" animate={{ scale: hot ? 1.12 : 1, y: hot ? -4 : 0 }} transition={MOTION.standard} style={{ filter: 'drop-shadow(0 6px 10px rgba(0,0,0,0.08))' }}>
+      {/* 뚜껑 */}
+      <motion.span className="absolute top-0 left-[2px] h-[12px] w-[60px] rounded-[6px]" style={{ originX: 0.06, originY: 1, background: 'linear-gradient(180deg,#d9dcdf,#a8acb0)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.6)' }} animate={{ rotate: open ? -28 : 0, y: open ? -6 : 0 }} transition={MOTION.standard}>
+        <span className="absolute -top-[6px] left-1/2 h-[6px] w-[16px] -translate-x-1/2 rounded-t-[4px]" style={{ background: '#9ea2a6' }} />
+      </motion.span>
+      {/* 몸통 */}
+      <span className="absolute top-[14px] left-[6px] h-[62px] w-[52px] overflow-hidden rounded-b-[10px] rounded-t-[4px]" style={{ background: 'linear-gradient(90deg,#b7bbbf 0%,#e4e7ea 35%,#c9cdd1 60%,#9fa3a7 100%)' }}>
+        <span className="absolute inset-0" style={{ background: 'repeating-linear-gradient(90deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 8px)' }} />
+      </span>
+    </motion.div>
+  )
+}
+
+/** 꾹 누르면(0.4초) 스티커가 들리고 쓰레기통이 나타나요. 끌어서 통에 넣으면 버려요 (12/2 확정 A — 고르기 탭과 헷갈리지 않게).
+ *  팩 카드는 잘림(overflow-hidden)이 있어서, 끄는 동안은 화면 맨 위 층에 떠 있는 복제본을 움직여요. */
+function useTrashDrag(onTrash: (id: string) => void) {
+  const [pressing, setPressing] = useState<string | null>(null)
+  const [dragging, setDragging] = useState<{ id: string; s: PackSticker; x: number; y: number } | null>(null)
+  const [hot, setHot] = useState(false)
+  const [gone, setGone] = useState<{ s: PackSticker; x: number; y: number } | null>(null)
+  const can = useRef<HTMLDivElement>(null)
+  const dropped = useRef(false)
+  const overCan = (x: number, y: number) => {
+    const r = can.current?.getBoundingClientRect()
+    return !!r && x > r.left - 24 && x < r.right + 24 && y > r.top - 32 && y < r.bottom + 16
+  }
+  const bind = (s: PackSticker) => ({
+    onPointerDown: (e: React.PointerEvent) => {
+      const sx = e.clientX
+      const sy = e.clientY
+      let started = false
+      const start = (x: number, y: number) => {
+        started = true
+        setPressing(null)
+        setDragging({ id: s.id, s, x, y })
+        navigator.vibrate?.(10)
+      }
+      const timer = window.setTimeout(() => start(sx, sy), 400)
+      setPressing(s.id)
+      const move = (ev: PointerEvent) => {
+        if (!started && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) cancel()
+        if (started) {
+          setDragging((d) => d && { ...d, x: ev.clientX, y: ev.clientY })
+          setHot(overCan(ev.clientX, ev.clientY))
+        }
+      }
+      const cancel = () => {
+        clearTimeout(timer)
+        setPressing(null)
+        off()
+      }
+      const up = (ev: PointerEvent) => {
+        clearTimeout(timer)
+        setPressing(null)
+        off()
+        if (!started) return
+        dropped.current = true
+        setTimeout(() => (dropped.current = false), 60)
+        if (overCan(ev.clientX, ev.clientY)) {
+          setGone({ s, x: ev.clientX, y: ev.clientY })
+          onTrash(s.id)
+        }
+        setDragging(null)
+        setHot(false)
+      }
+      const off = () => {
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', up)
+        window.removeEventListener('pointercancel', cancel)
+      }
+      window.addEventListener('pointermove', move)
+      window.addEventListener('pointerup', up)
+      window.addEventListener('pointercancel', cancel)
+    },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  })
+  const showCan = !!dragging || !!gone
+  const layer = (
+    <>
+      {/* 쓰레기통: 끄는 동안만 오른쪽 아래에 나타나요 */}
+      <AnimatePresence>
+        {showCan && (
+          <motion.div ref={can} className="fixed right-[max(24px,calc(50vw-216px))] bottom-[calc(28px+env(safe-area-inset-bottom))] z-30" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={MOTION.enter}>
+            <TrashCan open={hot || !!gone} hot={hot} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {/* 끌고 있는 스티커 */}
+      {dragging && (
+        <motion.div className="pointer-events-none fixed top-0 left-0 z-40" style={{ x: dragging.x - 44, y: dragging.y - 44 }} initial={{ scale: 1 }} animate={{ scale: hot ? 0.7 : 1.08, rotate: hot ? -8 : 4, filter: 'drop-shadow(0 8px 10px rgba(0,0,0,0.08))' }} transition={MOTION.standard}>
+          <StickerFace s={dragging.s} className="w-[88px]" />
+        </motion.div>
+      )}
+      {/* 통 안으로 쏙 들어가는 모습 */}
+      <AnimatePresence>
+        {gone && (
+          <motion.div
+            key="gone"
+            className="pointer-events-none fixed top-0 left-0 z-[35]"
+            initial={{ x: gone.x - 44, y: gone.y - 44, scale: 0.7, opacity: 1 }}
+            animate={{ x: (can.current?.getBoundingClientRect().left ?? gone.x) - 12, y: (can.current?.getBoundingClientRect().top ?? gone.y) + 4, scale: 0.2, opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.4, 0, 1, 1] }}
+            onAnimationComplete={() => setGone(null)}
+          >
+            <StickerFace s={gone.s} className="w-[88px]" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+  return { bind, pressing, dragging, layer, justDropped: () => dropped.current }
 }
