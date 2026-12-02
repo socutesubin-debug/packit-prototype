@@ -171,6 +171,8 @@ const NAV: { tab: Tab; label: string; Icon: typeof House }[] = [
   { tab: 'carry', label: '캐리어', Icon: Luggage },
 ]
 
+const NV = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('nv') : null
+
 /** 하단 네비: 흰 알약(아이콘 4개) + 오른쪽 FAB — 탭마다 FAB 기능이 달라요 */
 export function BottomNav2() {
   const { tab, setTab, open, overlays, notify } = useApp()
@@ -182,6 +184,42 @@ export function BottomNav2() {
         <nav aria-label="메인 메뉴" className="pointer-events-auto flex h-[60px] items-center gap-0 rounded-full bg-white px-1 shadow-[0_4px_16px_rgba(0,0,0,0.06)]">
           {NAV.map(({ tab: t, label, Icon }) => {
             const on = tab === t
+            // 시안 ?nv=a 글자 항상 · b 고른 탭만 글자 펼침 · c 아이콘만 + 고른 탭 검정
+            if (NV === 'a')
+              return (
+                <button key={t} aria-current={on ? 'page' : undefined} onClick={() => setTab(t)} className="flex h-[52px] w-16 flex-col items-center justify-center gap-0.5 rounded-full transition" style={{ background: on ? C.line : 'transparent', color: on ? C.ink : C.ter }}>
+                  <Icon className="size-5" strokeWidth={on ? 2 : 1.6} />
+                  <span className="text-[12px] leading-4" style={{ fontWeight: on ? 700 : 500 }}>
+                    {label}
+                  </span>
+                </button>
+              )
+            if (NV === 'b')
+              return (
+                <motion.button
+                  layout
+                  key={t}
+                  aria-label={label}
+                  aria-current={on ? 'page' : undefined}
+                  onClick={() => setTab(t)}
+                  className="flex h-[52px] items-center justify-center gap-1.5 rounded-full"
+                  style={{ background: on ? C.line : 'transparent', color: on ? C.ink : C.ter, paddingInline: on ? 16 : 0, width: on ? 'auto' : 52 }}
+                  transition={MOTION.standard}
+                >
+                  <Icon className="size-6 shrink-0" strokeWidth={on ? 2 : 1.6} />
+                  {on && (
+                    <span className="t-label whitespace-nowrap" style={{ fontWeight: 700 }}>
+                      {label}
+                    </span>
+                  )}
+                </motion.button>
+              )
+            if (NV === 'c')
+              return (
+                <button key={t} aria-label={label} aria-current={on ? 'page' : undefined} onClick={() => setTab(t)} className="grid h-[52px] w-16 place-items-center rounded-full transition" style={{ background: on ? C.btn : 'transparent', color: on ? '#fff' : C.ter }}>
+                  <Icon className="size-6" strokeWidth={on ? 2 : 1.6} />
+                </button>
+              )
             return (
               <button key={t} aria-label={label} aria-current={on ? 'page' : undefined} onClick={() => setTab(t)} className="grid h-[52px] w-16 place-items-center rounded-full transition" style={{ background: on ? C.line : 'transparent' }}>
                 <Icon className="size-6" strokeWidth={1.6} />
