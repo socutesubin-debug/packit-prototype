@@ -7,12 +7,6 @@ import { cn } from '@/lib/utils'
 import { C, MOTION, Price, ProductImg } from './ui'
 import { MOOD, MoodIcon } from './Product2'
 
-/** 비교 시안 (확정 후 하나만 남김)
- *  떠다님: a = 무중력처럼 천천히 둥둥 / b = 놓여 있다가 흔들거나 건드리면 미끄러짐
- *  평가 카드: a = 지금 가운데 카드(3단계) / b = 3단계 + 이유 칩 / c = 안 한 물건 차례로 평가 */
-export type FloatVer = 'a' | 'b'
-export type CardVer = 'a' | 'b' | 'c'
-
 /* 처음 놓이는 자리 (같은 데이터면 늘 같은 배치) — 영역 기준 % */
 const SPOTS = [
   { x: 28, y: 14, r: 0 },
@@ -30,12 +24,13 @@ const OUTLINE: Record<Review['mood'], string> = { good: '#3FCB5A', soso: C.good,
 const ITEM = { w: 80, h: 96 }
 
 /**
- * 캐리어 내부: 산 물건이 자유롭게 놓여 있고 물리 엔진(matter.js)으로 움직여요.
+ * 캐리어 내부 (12/2 확정): 산 물건이 무중력처럼 천천히 떠다니고 물리 엔진(matter.js)으로 부딪혀요.
+ * 가설: 떠다니는 물건을 탭해 평가 → 캐리어를 보며 추억 → 재구매
  * - 물건을 톡 → 통 튀고 평가 카드가 열려요
  * - 빈 곳을 잡고 흔들면 물건이 덜컹거려요
  * - 폰을 기울이면 쏠리고, 세게 흔들면 덜컹거려요 (센서가 허락된 곳에서만)
  */
-export function FreeInside({ items, float, onRate }: { items: Product[]; float: FloatVer; onRate: (p: Product) => void }) {
+export function FreeInside({ items, onRate }: { items: Product[]; onRate: (p: Product) => void }) {
   const area = useRef<HTMLDivElement>(null)
   const els = useRef<(HTMLButtonElement | null)[]>([])
   const eng = useRef<{ engine: Matter.Engine; bodies: Matter.Body[] } | null>(null)
@@ -52,15 +47,14 @@ export function FreeInside({ items, float, onRate }: { items: Product[]; float: 
     const engine = Matter.Engine.create({ gravity: { x: 0, y: 0, scale: 0.001 } })
     const t = 80
     const walls = [Matter.Bodies.rectangle(W / 2, -t / 2, W + t * 2, t, { isStatic: true }), Matter.Bodies.rectangle(W / 2, H + t / 2, W + t * 2, t, { isStatic: true }), Matter.Bodies.rectangle(-t / 2, H / 2, t, H + t * 2, { isStatic: true }), Matter.Bodies.rectangle(W + t / 2, H / 2, t, H + t * 2, { isStatic: true })]
-    const floaty = float === 'a'
     const bodies = list.map((_, i) => {
       const sp = SPOTS[i]
-      return Matter.Bodies.rectangle((sp.x / 100) * W, (sp.y / 100) * H, ITEM.w * 0.8, ITEM.h * 0.8, { angle: (sp.r * Math.PI) / 180, chamfer: { radius: 12 }, frictionAir: floaty ? 0.012 : 0.1, friction: 0.1, restitution: floaty ? 0.7 : 0.35, density: 0.002 })
+      return Matter.Bodies.rectangle((sp.x / 100) * W, (sp.y / 100) * H, ITEM.w * 0.8, ITEM.h * 0.8, { angle: (sp.r * Math.PI) / 180, chamfer: { radius: 12 }, frictionAir: 0.012, friction: 0.1, restitution: 0.7, density: 0.002 })
     })
     Matter.Composite.add(engine.world, [...walls, ...bodies])
     eng.current = { engine, bodies }
     /* 둥둥: 물건마다 다른 박자로 아주 살짝 밀어 줘요 (같은 데이터면 늘 같은 움직임) */
-    if (floaty) bodies.forEach((b, i) => Matter.Body.setVelocity(b, { x: Math.cos(i * 2.1) * 0.35, y: Math.sin(i * 1.7) * 0.35 }))
+    bodies.forEach((b, i) => Matter.Body.setVelocity(b, { x: Math.cos(i * 2.1) * 0.35, y: Math.sin(i * 1.7) * 0.35 }))
     let raf = 0
     let last = performance.now()
     let tick = 0
@@ -68,7 +62,7 @@ export function FreeInside({ items, float, onRate }: { items: Product[]; float: 
       Matter.Engine.update(engine, Math.min(32, now - last))
       last = now
       tick++
-      if (floaty && tick % 90 === 0)
+      if (tick % 90 === 0)
         bodies.forEach((b, i) => {
           if (b.speed < 0.25) Matter.Body.setVelocity(b, { x: b.velocity.x + Math.cos(tick * 0.01 + i * 2.1) * 0.3, y: b.velocity.y + Math.sin(tick * 0.013 + i * 1.7) * 0.3 })
           Matter.Body.setAngularVelocity(b, b.angularVelocity * 0.5 + Math.sin(tick * 0.02 + i) * 0.002)
@@ -85,7 +79,7 @@ export function FreeInside({ items, float, onRate }: { items: Product[]; float: 
       Matter.Engine.clear(engine)
       eng.current = null
     }
-  }, [list.map((p) => p.id).join(), float])
+  }, [list.map((p) => p.id).join()])
 
   /* 폰 기울기 → 쏠림, 세게 흔들기 → 덜컹 */
   useEffect(() => {
@@ -209,7 +203,7 @@ export function InsideHint() {
   )
 }
 
-/* ── 평가 카드 시안 B · C ─────────────────────────────── */
+/* ── 평가 카드 (12/2 확정: 3단계 + 이유 칩) ─────────────────── */
 const TAGS: Record<Review['mood'], string[]> = {
   good: ['또 살래요', '선물용으로 좋아요', '가성비 좋아요', '현지에서만 살 수 있어요'],
   soso: ['한 번이면 충분해요', '가격이 아쉬워요', '기대만큼은 아니에요'],
@@ -293,7 +287,7 @@ function Sheet({ children, onClose, label }: { children: React.ReactNode; onClos
   )
 }
 
-/** 시안 B: 3단계 + 이유 칩 */
+/** 평가 카드: 3단계를 고르면 이유 칩이 나와요. '또 살래요'는 재구매 신호 */
 export function RateChips({ p, onClose }: { p: Product; onClose: () => void }) {
   const { notify } = useApp()
   return (
@@ -306,44 +300,6 @@ export function RateChips({ p, onClose }: { p: Product; onClose: () => void }) {
           onClose()
         }}
       />
-    </Sheet>
-  )
-}
-
-/** 시안 C: 누른 물건부터, 아직 평가 안 한 물건을 차례로 (진행 막대) */
-export function RateQueue({ first, items, onClose }: { first: Product; items: Product[]; onClose: () => void }) {
-  const { notify } = useApp()
-  const [queue] = useState(() => [first, ...items.filter((x) => x.id !== first.id && !x.myMood)])
-  const [i, setI] = useState(0)
-  const p = queue[i]
-  return (
-    <Sheet onClose={onClose} label="차례로 평가하기">
-      <div className="mb-6 flex items-center gap-3">
-        <span className="h-1 flex-1 overflow-hidden rounded-full" style={{ background: C.bg }}>
-          <motion.span className="block h-full rounded-full" style={{ background: C.ink }} animate={{ width: `${(i / queue.length) * 100}%` }} transition={MOTION.standard} />
-        </span>
-        <span className="t-cap tabular" style={{ color: C.ter }}>
-          {i + 1}/{queue.length}
-        </span>
-        <button onClick={onClose} className="t-label h-11 px-1" style={{ color: C.sub }}>
-          그만하기
-        </button>
-      </div>
-      <AnimatePresence mode="wait">
-        <motion.div key={p.id} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={MOTION.standard}>
-          <RateBody
-            p={p}
-            withTags={false}
-            onDone={() => {
-              if (i + 1 < queue.length) setI(i + 1)
-              else {
-                notify(`${queue.length}개 모두 평가했어요`)
-                onClose()
-              }
-            }}
-          />
-        </motion.div>
-      </AnimatePresence>
     </Sheet>
   )
 }
