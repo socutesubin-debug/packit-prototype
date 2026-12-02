@@ -301,3 +301,24 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ④ 국내 | 당근 모임장 소개 | https://mobbin.com/screens/4bef2bcf-13bc-4492-b667-59ce7abf44cf | 아바타 옆 이름 + 온도 |
 
 정렬별: 가운데(A) = TravelMate · 핀터레스트 2개 · 비핸스 Microfinance / 왼쪽(지금·B) = TradingView · Travel App · 당근 프로필 / 아바타 옆 숫자(C) = Lemon8. Layro는 카드형 프로필만 있어 못 찾음.
+
+## ④ 여행자 프로필 · 포인트 버튼 (`profile-points/`, 12/3)
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① 21st | Wallet Card 2 | https://21st.dev/@beratberkayg/components/wallet-card-2 | 잔액 + 아래 줄 |
+| ① 21st | Cashback Partners Card | https://21st.dev/@kavikatiyar/components/card-1 | 제목 + 오른쪽 화살표 |
+| ① Layro | 못 찾음 | — | 'points balance rewards' 결과가 커서 컴포넌트뿐 |
+| ③ Mobbin | Brainly 프로필 | https://mobbin.com/screens/4dc0681a-1ab5-4bbf-b5fa-31f1a3ed0208 | 같은 문제: 숫자 칸에 Points |
+| ③ Mobbin | Citi Bike 포인트 | https://mobbin.com/screens/6b09317a-eab2-4835-a47f-283d7be30bfb | 가운데 숫자 2칸 |
+| ③ Mobbin | Discord 프로필 | https://mobbin.com/screens/f7648582-1cd3-416d-8903-58d67cd86d86 | 많이 쓰는 앱: Orbs Balance 꽉 찬 줄 |
+| ③ Dribbble | Arcone Profile | https://dribbble.com/shots/27883301-Arcone-Profile-Activity | 프로필 아래 포인트 칸 |
+| ③ Dribbble | Sports Fan Rewards | https://dribbble.com/shots/27926925-Sports-Community-Feed-Fan-Rewards-Mobile-App-UI-Design | 커뮤니티 + 포인트 |
+| ④ 국내 | 토스 혜택 | https://mobbin.com/screens/3efb3938-1c44-4544-82cc-e670517f1342 | 국내 대표 앱: 제목 옆 작은 P 알약 |
+| ④ 국내 | 토스 내 포인트 | https://mobbin.com/screens/3c434742-869c-4a67-952e-16abfaca53ff | 큰 숫자 + 줄 |
+| ④ 국내 | 당근 프로필 매너온도 | https://mobbin.com/screens/c1d01159-41e0-4855-8ca4-e60a397d5861 | 프로필 아래 꽉 찬 칸 |
+| ⑤ 핀터레스트 | Klarna Rewards | https://kr.pinterest.com/pin/1079949185696579356/ | 꽉 찬 포인트 카드 + > |
+| ⑤ 핀터레스트 | Rewards 등급 | https://kr.pinterest.com/pin/421438477653841538/ | 포인트 + 등급 |
+| ⑤ 비핸스 | 못 찾음 | — | 'loyalty points app profile', 'user profile mobile app ui' 모두 표지·다른 화면 |
+
+시도한 검색어: Mobbin profile points balance / Musinsa my page(빗나감) / Toss points · Dribbble profile rewards points mobile · 핀터레스트 profile page points rewards app ui · 21st reward points balance card chevron · Layro points balance rewards.

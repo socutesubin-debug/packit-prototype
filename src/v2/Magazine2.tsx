@@ -406,6 +406,15 @@ export function Profile2({ name, z }: { name: string; z: number }) {
                 <dd className="t-title tabular">{n}</dd>
               </div>
             ))}
+            {me && PP === 'b' && (
+              <button onClick={() => open({ type: 'benefits' })} className="flex flex-col-reverse items-center gap-1">
+                <dt className="t-cap flex items-center" style={{ color: C.ter }}>
+                  포인트
+                  <ChevronRight className="size-3" strokeWidth={2} />
+                </dt>
+                <dd className="t-title tabular">{points.toLocaleString()}</dd>
+              </button>
+            )}
           </dl>
           {!me && (
             <button onClick={() => toggleFollow(name)} aria-pressed={sub} className="t-body-m mt-6 h-11 w-[136px] rounded-full font-semibold" style={sub ? { background: C.soft, color: C.sub } : { background: C.btn, color: '#fff' }}>
@@ -413,14 +422,34 @@ export function Profile2({ name, z }: { name: string; z: number }) {
             </button>
           )}
         </div>
-        <div className="px-5">
-          {me && (
+        {/* 포인트 버튼 시안 ?pp=now|a|b|c (12/3) */}
+        {me && PP === 'now' && (
+          <div className="px-5">
             <button onClick={() => open({ type: 'benefits' })} className="t-body-m mt-6 flex h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold">
               내 포인트 <span className="tabular">{points.toLocaleString()}P</span>
               <ChevronRight className="size-5" strokeWidth={1.6} />
             </button>
-          )}
-        </div>
+          </div>
+        )}
+        {me && PP === 'a' && (
+          <div className="flex justify-center px-5">
+            <button onClick={() => open({ type: 'benefits' })} className="t-body-m mt-6 flex h-11 items-center gap-1 rounded-full border bg-white pr-3 pl-5 font-semibold" style={{ borderColor: C.line }}>
+              내 포인트 <span className="tabular ml-1">{points.toLocaleString()}P</span>
+              <ChevronRight className="size-5" strokeWidth={1.6} style={{ color: C.ter }} />
+            </button>
+          </div>
+        )}
+        {me && PP === 'c' && (
+          <div className="px-5">
+            <button onClick={() => open({ type: 'benefits' })} className="mt-6 flex h-14 w-full items-center gap-3 rounded-2xl bg-white px-5 text-left">
+              <span className="t-label flex-1" style={{ color: C.sub }}>
+                내 포인트
+              </span>
+              <span className="t-body-m tabular font-semibold">{points.toLocaleString()}P</span>
+              <ChevronRight className="size-5" strokeWidth={1.6} style={{ color: C.ter }} />
+            </button>
+          </div>
+        )}
         <section className="mt-9 px-5">
           <SectionHead>포스트 내역</SectionHead>
           <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-6">
@@ -633,6 +662,8 @@ export function Write2() {
     </motion.div>
   )
 }
+
+const PP = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('pp') ?? 'now') : 'now'
 
 function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (
