@@ -165,7 +165,7 @@
 .rich b { font-weight: 700; }
 .rich [style*="background-color"] { padding: 0 2px; border-radius: 2px; }
 .rich-read { font-size: 14px; line-height: 24px; color: var(--color-ink-2, #333); }
-.rich-edit:empty::before, .rich-edit[data-empty="true"]::before { content: attr(data-ph); color: #B9B9B2; white-space: pre-line; pointer-events: none; position: absolute; }
+.rich-edit:empty::before, .rich-edit[data-empty="true"]::before { content: attr(data-ph); color: var(--ph, #B9B9B2); white-space: pre-line; pointer-events: none; position: absolute; }
 .rich-read h2, .rich-read h3, .rich-read blockquote { color: var(--color-ink); }
 
 /* ───────── Packit 디자인 시스템 (피그마 시안2) — 모든 치수는 짝수 ───────── */

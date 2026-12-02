@@ -233,3 +233,19 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ④ 국내 | SEED List | https://seed-design.io/components/list | 당근 규격: 제목 + 설명 두 줄 줄, 오른쪽 > |
 | ⑤ 비핸스 | Create Post Screen | https://www.behance.net/gallery/56775185/Create-Post-Screen-Motion-App | 아이콘 + 이름 줄 |
 | ⑤ 핀터레스트 | 못 찾음 | — | '글쓰기 화면 앱 ui', 'add location tag people post settings mobile ui' 모두 빗나감 |
+
+## ③ 글 작성 · 본문 (`write-body/`, 12/3)
+
+앞 섹션(머리 · 제목)에서 찾은 화면 중 본문 칸이 보이는 것을 다시 썼어요. 링크는 위 표와 같아요.
+
+| 칸 | 이름 | 고른 이유 |
+|---|---|---|
+| ① 21st | Textarea https://21st.dev/@originui/components/textarea | 짧은 회색 안내 한 줄 |
+| ① Layro | 못 찾음 | text-editors 분류 'post body editor placeholder' 결과 없음 |
+| ③ Mobbin | Lemon8 글쓰기 | 같은 업종: 작은 회색 안내 + 아이디어·해시태그 칩(해시태그 기능이 있을 때만 안내) |
+| ③ Mobbin | Flo New post | 많이 쓰는 앱: 'What's on your mind?' 한 줄 질문 |
+| ③ Dribbble | Riders Create Post | 상자 + 글자 수 |
+| ④ 국내 | 당근 동네생활 글쓰기 | 국내 대표 앱: 여러 줄 예시 안내 |
+| ④ 국내 | SEED Text Input https://seed-design.io/components/text-input | 회색 안내 문구 칸 규격 |
+| ⑤ 비핸스 | Create Post | 설명 상자 |
+| ⑤ 핀터레스트 | Edits | 메모식 본문 |
