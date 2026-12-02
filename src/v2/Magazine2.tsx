@@ -228,12 +228,12 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
           </dl>
         </div>
 
-        <p className="t-cap mt-4 px-6" style={{ color: C.ter }}>
+        <p className="t-cap mt-4 px-5" style={{ color: C.ter }}>
           {f.date ?? '26.11.26'} · 좋아요 {f.thanks} · 내 여행 저장 {f.saves} · 조회 58
         </p>
 
         {/* 댓글 */}
-        <section className="mt-8 px-6">
+        <section className="mt-8 px-5">
           <h2 className="t-label font-semibold">댓글 {cs.length}</h2>
           <ul className="mt-4 flex flex-col gap-4">
             {cs.map((c) => (
