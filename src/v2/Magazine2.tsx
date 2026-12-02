@@ -1,11 +1,10 @@
 import { motion } from 'motion/react'
 import { Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag, X } from 'lucide-react'
 import { useRef, useState } from 'react'
-import cover from '@/assets/photos/mag-cover.jpg'
 import cups1 from '@/assets/photos/cups1.jpg'
 import cups2 from '@/assets/photos/cups2.jpg'
 import { ProductArt } from '@/components/art/ProductArt'
-import { AUTHORS } from '@/lib/data'
+import { AUTHORS, STORIES, storyCover } from '@/lib/data'
 import { useApp } from '@/lib/store'
 import type { Category, Find } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -14,6 +13,7 @@ import { htmlToText, sanitize } from '@/lib/rich'
 import { celebrateReward } from './celebrate'
 import { Avatar, BackButton, C, IconBtn, ME_NAME, PointBadge, Price, Screen, SectionHead, Sheet2, wonStr, yenStr, MOTION } from './ui'
 import { MiniMap } from './Map2'
+import { Collage } from './Editorial2'
 
 const TABS = [
   { id: 'all', label: '전체' },
@@ -58,21 +58,8 @@ export function Magazine2() {
       </div>
       <div className="h-4" />
 
-      {/* 큐레이션 커버(12/2 수빈 확정 A): 여백 카드 · 모서리 12 · 높이 400 · 사진 위 제목·부제 (29CM · DICE) */}
-      {tab === 'all' && (
-        <button onClick={() => open({ type: 'story', id: 's-crafts' })} className="relative mx-5 block h-[400px] w-[calc(100%-40px)] overflow-hidden rounded-xl text-left">
-          <img src={cover} alt="" className="absolute inset-0 size-full object-cover" />
-          <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/0" />
-          <span className="absolute right-5 bottom-6 left-5 text-white">
-            <span className="t-h2 block">
-              도쿄에서 발견한,
-              <br />
-              오래 간직하고 싶은 물건들
-            </span>
-            <span className="t-label mt-2 block text-white/85">장인의 손길과 지역의 이야기가 담긴 물건들</span>
-          </span>
-        </button>
-      )}
+      {/* 큐레이션 커버(12/2 수빈 확정 A + 넘김): 여백 카드 · 모서리 12 · 높이 400 · 제목·부제 = 글 표지와 같음 · 오른쪽에 다음 커버가 보임 · 아래 넘김점 */}
+      {tab === 'all' && <CoverCarousel onOpen={(id) => open({ type: 'story', id })} />}
       <section className="mt-12 px-5">
         <SectionHead>{tab === 'tip' ? '여행자들의 팁' : tab === 'course' ? '여행자들의 코스' : '여행자들의 발견'}</SectionHead>
         <ul className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-6">
@@ -589,5 +576,40 @@ function WriteRow({ icon, label, on, required, onClick }: { icon: React.ReactNod
         <ChevronRight className="size-5" strokeWidth={1.6} />
       </button>
     </li>
+  )
+}
+
+/** 큐레이션 커버 넘김: 카드 폭 = 화면 - 왼쪽 20 - 다음 커버 보임 44 - 사이 8 */
+function CoverCarousel({ onOpen }: { onOpen: (id: string) => void }) {
+  const { finds } = useApp()
+  const [at, setAt] = useState(0)
+  return (
+    <div>
+      <div
+        className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-pl-5 px-5"
+        onScroll={(e) => {
+          const el = e.currentTarget
+          const w = (el.firstElementChild as HTMLElement | null)?.offsetWidth ?? 1
+          setAt(Math.round(el.scrollLeft / (w + 8)))
+        }}
+      >
+        {STORIES.map((s) => (
+          <button key={s.id} onClick={() => onOpen(s.id)} className="relative block h-[400px] w-[calc(100%-52px)] shrink-0 snap-start overflow-hidden rounded-xl text-left" style={{ background: C.btn }}>
+            {storyCover(s) ? <img src={storyCover(s)} alt="" className="absolute inset-0 size-full object-cover" /> : <Collage finds={s.findIds.map((id) => finds.find((f) => f.id === id)).filter((f): f is Find => !!f)} />}
+            <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/0" />
+            <span className="absolute right-5 bottom-6 left-5 text-white">
+              <span className="t-h2 block text-balance">{s.title}</span>
+              <span className="t-label mt-2 block text-white/85">{s.sub}</span>
+            </span>
+          </button>
+        ))}
+        <span className="w-3 shrink-0" aria-hidden />
+      </div>
+      <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
+        {STORIES.map((s, i) => (
+          <span key={s.id} className="h-1.5 rounded-full transition-all" style={{ width: i === at ? 16 : 6, background: i === at ? C.ink : '#D4D4D0' }} />
+        ))}
+      </div>
+    </div>
   )
 }
