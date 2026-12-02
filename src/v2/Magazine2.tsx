@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import { Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag, X } from 'lucide-react'
+import { Bookmark, Check, ChevronRight, Grid2x2, Heart, Image as ImageIcon, MapPin, MessageCircle, Share2, Tag, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import cups1 from '@/assets/photos/cups1.jpg'
 import cups2 from '@/assets/photos/cups2.jpg'
@@ -78,21 +78,51 @@ export function Magazine2() {
 }
 
 /* 발견 카드(12/2 탐색 확정): 맨 위 '역 · 작성자' → 제목 → 엔화 + 원화, 사진 모서리 12. 프로필은 상세의 작성자 줄에서 연다 */
+/** 시안(12/2 발견 카드): ?fc=a 저장 버튼 · b 아바타 줄 · c 둘 다 — 확정 후 삭제 */
+const FC = new URLSearchParams(location.search).get('fc') ?? ''
 export function FindCard({ f, hideMeta }: { f: Find; hideMeta?: boolean }) {
-  const { open } = useApp()
+  const { open, savedFind, toggleSaveFind, notify } = useApp()
+  const saveBtn = FC === 'a' || FC === 'c'
+  const avatarRow = (FC === 'b' || FC === 'c') && !hideMeta
+  const saved = savedFind(f.id)
   return (
-    <li>
+    <li className="relative">
       <button onClick={() => open({ type: 'find', id: f.id })} className="block w-full text-left">
         <FindImage f={f} className="h-[200px] w-full overflow-hidden rounded-xl" />
-        <span className="t-cap mt-2 block truncate" style={{ color: C.ter }}>
-          {f.station ?? f.area}
-          {!hideMeta && ` · ${f.author}`}
-        </span>
-        <span className="t-label mt-1 line-clamp-2 block" style={{ fontWeight: 500 }}>
+        {!avatarRow && (
+          <span className="t-cap mt-2 block truncate" style={{ color: C.ter }}>
+            {f.station ?? f.area}
+            {!hideMeta && ` · ${f.author}`}
+          </span>
+        )}
+        <span className={cn('t-label line-clamp-2 block', avatarRow ? 'mt-2' : 'mt-1')} style={{ fontWeight: 500 }}>
           {f.title}
         </span>
         {f.price != null && <Price yen={f.price} size="s" className="mt-1" />}
+        {avatarRow && (
+          <span className="t-cap mt-2 flex items-center gap-1.5" style={{ color: C.ter }}>
+            <Avatar name={f.author} size={20} />
+            <span className="truncate">
+              {f.author} · {f.station ?? f.area}
+            </span>
+          </span>
+        )}
       </button>
+      {saveBtn && (
+        <button
+          aria-label={saved ? '내 여행에서 빼기' : '내 여행에 저장'}
+          aria-pressed={saved}
+          onClick={() => {
+            toggleSaveFind(f)
+            notify(saved ? '내 여행에서 뺐어요' : '내 여행에 저장했어요')
+          }}
+          className="absolute top-0 right-0 grid size-11 place-items-center"
+        >
+          <span className="grid size-8 place-items-center rounded-full bg-white/90">
+            <Bookmark size={16} strokeWidth={2} fill={saved ? C.ink : 'none'} color={C.ink} />
+          </span>
+        </button>
+      )}
     </li>
   )
 }
