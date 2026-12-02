@@ -289,3 +289,15 @@ oh-my-design 화면은 로그아웃 상태로 찍혀 댓글이 없음(무신사 
 | ⑤ 비핸스 | Daily UI 1-10 | https://www.behance.net/gallery/110179713/DailyUI-1-10 | 로고 + 아이콘 머리 |
 
 시도한 검색어: Mobbin Karrot user profile(빗나감) / other user profile follow / Lemon8 profile / Ohouse user profile(빗나감) / Karrot manner temperature · Dribbble travel app user profile · 핀터레스트 community app user profile page ui · 비핸스 user profile mobile app ui · 21st profile header back button name sticky · Layro profile header.
+
+## ④ 여행자 프로필 · 프로필 정보 (`profile-info/`, 12/3)
+
+머리 섹션에서 찾은 화면을 정렬 기준으로 다시 묶었어요(링크는 위 표). 새로 찾은 것만 적어요.
+
+| 칸 | 이름 | 링크 | 고른 이유 |
+|---|---|---|---|
+| ① 21st | Profile Hover Card | https://21st.dev/@isaiahbjork/components/profile-hover-card | 이름·소개·숫자 + 꽉 찬 팔로우 |
+| ① 21st | Follow Button Group | https://21st.dev/@shadcnspace/components/button-group-09 | 팔로잉 상태 + 팔로워 수 |
+| ④ 국내 | 당근 모임장 소개 | https://mobbin.com/screens/4bef2bcf-13bc-4492-b667-59ce7abf44cf | 아바타 옆 이름 + 온도 |
+
+정렬별: 가운데(A) = TravelMate · 핀터레스트 2개 · 비핸스 Microfinance / 왼쪽(지금·B) = TradingView · Travel App · 당근 프로필 / 아바타 옆 숫자(C) = Lemon8. Layro는 카드형 프로필만 있어 못 찾음.

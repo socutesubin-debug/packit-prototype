@@ -388,34 +388,80 @@ export function Profile2({ name, z }: { name: string; z: number }) {
             </p>
           )}
         </header>
-        {/* 프로필 정보: 왼쪽 정렬, 숫자 줄 오른쪽에 팔로우 (12/2 탐색 확정, AllTrails식) */}
-        <div className="mt-4 px-5">
-          <Avatar name={name} size={60} />
-          <h1 className="t-title mt-4">{a.name}</h1>
-          <p className="t-label mt-1" style={{ color: C.ter, fontWeight: 400 }}>
-            {a.bio}
-          </p>
-          <div className="mt-6 flex items-center justify-between gap-4">
-            <dl className="flex gap-6">
-              {[
-                [a.subs + (sub ? 1 : 0), '팔로워'],
-                [posts.length, '포스트'],
-                [24, '여행'],
-              ].map(([n, l]) => (
-                <div key={l} className="flex flex-col-reverse gap-1">
-                  <dt className="t-cap" style={{ color: C.ter }}>
-                    {l}
-                  </dt>
-                  <dd className="t-title tabular">{n}</dd>
-                </div>
-              ))}
-            </dl>
-            {!me && (
-              <button onClick={() => toggleFollow(name)} aria-pressed={sub} className="t-body-m h-11 shrink-0 rounded-full px-5 font-semibold" style={sub ? { background: C.soft, color: C.sub } : { background: C.btn, color: '#fff' }}>
+        {/* 프로필 정보 시안 ?pi=now|a|b|c (12/3) — 지금: 왼쪽 정렬, 숫자 줄 오른쪽에 팔로우 */}
+        {(() => {
+          const stats = [
+            [a.subs + (sub ? 1 : 0), '팔로워'],
+            [posts.length, '포스트'],
+            [24, '여행'],
+          ] as const
+          const follow = (cls: string) =>
+            !me && (
+              <button onClick={() => toggleFollow(name)} aria-pressed={sub} className={cn('t-body-m h-11 shrink-0 rounded-full px-5 font-semibold', cls)} style={sub ? { background: C.soft, color: C.sub } : { background: C.btn, color: '#fff' }}>
                 {sub ? '팔로잉' : '팔로우'}
               </button>
-            )}
-          </div>
+            )
+          const Stat = ({ n, l, center }: { n: number; l: string; center?: boolean }) => (
+            <div className={cn('flex flex-col-reverse gap-1', center && 'items-center')}>
+              <dt className="t-cap" style={{ color: C.ter }}>
+                {l}
+              </dt>
+              <dd className="t-title tabular">{n}</dd>
+            </div>
+          )
+          if (PI === 'a')
+            return (
+              <div className="mt-4 flex flex-col items-center px-5 text-center">
+                <Avatar name={name} size={80} />
+                <h1 className="t-title mt-4">{a.name}</h1>
+                <p className="t-label mt-1" style={{ color: C.ter, fontWeight: 400 }}>
+                  {a.bio}
+                </p>
+                <dl className="mt-6 flex gap-10">
+                  {stats.map(([n, l]) => (
+                    <Stat key={l} n={n} l={l} center />
+                  ))}
+                </dl>
+                {follow('mt-6 w-[136px]')}
+              </div>
+            )
+          if (PI === 'c')
+            return (
+              <div className="mt-4 px-5">
+                <div className="flex items-center gap-6">
+                  <Avatar name={name} size={80} />
+                  <dl className="flex flex-1 justify-around">
+                    {stats.map(([n, l]) => (
+                      <Stat key={l} n={n} l={l} center />
+                    ))}
+                  </dl>
+                </div>
+                <h1 className="t-title mt-4">{a.name}</h1>
+                <p className="t-label mt-1" style={{ color: C.ter, fontWeight: 400 }}>
+                  {a.bio}
+                </p>
+                {follow('mt-4 w-full')}
+              </div>
+            )
+          return (
+            <div className="mt-4 px-5">
+              <Avatar name={name} size={PI === 'b' ? 64 : 60} />
+              <h1 className="t-title mt-4">{a.name}</h1>
+              <p className="t-label mt-1" style={{ color: C.ter, fontWeight: 400 }}>
+                {a.bio}
+              </p>
+              <div className="mt-6 flex items-center justify-between gap-4">
+                <dl className="flex gap-6">
+                  {stats.map(([n, l]) => (
+                    <Stat key={l} n={n} l={l} />
+                  ))}
+                </dl>
+                {follow(PI === 'b' ? 'w-[112px]' : '')}
+              </div>
+            </div>
+          )
+        })()}
+        <div className="px-5">
           {me && (
             <button onClick={() => open({ type: 'benefits' })} className="t-body-m mt-6 flex h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold">
               내 포인트 <span className="tabular">{points.toLocaleString()}P</span>
@@ -637,6 +683,8 @@ export function Write2() {
 }
 
 const PH = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('ph') ?? 'now') : 'now'
+
+const PI = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('pi') ?? 'now') : 'now'
 
 function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (
