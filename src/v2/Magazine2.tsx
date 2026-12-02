@@ -282,21 +282,21 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
               가장 먼저 댓글을 남겨 보세요.
             </p>
           )}
-          <ul className={cn('mt-4 flex flex-col', CR ? 'gap-5' : 'gap-4')}>
+          <ul className="mt-4 flex flex-col gap-5">
             {cs.map((c) => (
               <li key={c.id} className="flex gap-2">
                 <Avatar name={AUTHORS[c.user]?.name ?? c.user} size={32} />
                 <div>
                   <p className="t-cap2 flex items-center gap-1">
-                    <b className={CR === 'b' ? 'font-medium' : 'font-semibold'} style={CR === 'b' ? { color: C.sub } : undefined}>
+                    <b className="font-medium" style={{ color: C.sub }}>
                       {AUTHORS[c.user]?.name ?? c.user}
                     </b>
-                    {CR && (c.user === f.author || c.mine) && (
+                    {(c.user === f.author || c.mine) && (
                       <span className="t-cap rounded px-1.5" style={{ background: '#EDEDEB', color: C.sub }}>
                         {c.mine ? '나' : '작성자'}
                       </span>
                     )}
-                    <span style={{ color: C.ter, fontWeight: 400 }}>{CR ? `· ${c.ago}` : c.ago}</span>
+                    <span style={{ color: C.ter, fontWeight: 400 }}>· {c.ago}</span>
                   </p>
                   <p className="t-cap mt-1" style={{ fontSize: 14, lineHeight: '20px', color: C.ink }}>
                     {c.text}
@@ -340,7 +340,6 @@ export function FindDetail2({ id, z }: { id: string; z: number }) {
   )
 }
 
-const CR = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('cr') : null
 const CI = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('ci') : null
 
 function RowLine({ label, value, sub, strong }: { label: string; value: string; sub?: string; strong?: boolean }) {
