@@ -31,6 +31,8 @@ export interface Product {
   memo: string
   purchased: boolean
   myMood?: Review['mood']
+  /** 평가할 때 고른 이유 칩 (또 살래요 · 선물용 …) */
+  myTags?: string[]
   storeIds: string[]
   pickRate: number
   reviews: Review[]

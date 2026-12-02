@@ -8,6 +8,7 @@ import type { Product, Review, StickerKind, Trip } from '@/lib/types'
 import { cn, shortRange, uid } from '@/lib/utils'
 import { MOOD, MoodIcon } from './Product2'
 import type { Suitcase3DHandle } from './Suitcase3D'
+import { FreeInside, InsideHint, RateChips, RateQueue, type CardVer, type FloatVer } from './CarryInside'
 import { packsOf, PackBag, SecurityBin, StickerFace, StickerTextures, faceKey, TactileSticker, type Pack, type PackSticker } from './StickerPack'
 import { BackButton, C, IconBtn, PointBadge, Price, ProductImg, Screen, wonStr, yenStr, MOTION, CenterCard, SegTabs } from './ui'
 
@@ -74,13 +75,13 @@ export function Carry2() {
 
 /** 목록 카드 사진 만들기: 화면 밖의 3D 캐리어 하나로 여행마다 차례로 찍어요. 스티커가 바뀌면 그 여행만 다시 찍어요 */
 const isUpcoming = (t: Trip) => t.end >= new Date().toISOString().slice(0, 10)
-function CarrierShots({ trips, onShots }: { trips: Trip[]; onShots: (m: Record<string, string>) => void }) {
+export function CarrierShots({ trips, onShots, withStickers }: { trips: Trip[]; onShots: (m: Record<string, string>) => void; /** 다가오는 여행도 스티커를 붙인 채로 찍기 (내부 문 열기용) */ withStickers?: boolean }) {
   const cam = useRef<Suitcase3DHandle>(null)
   const [tex, setTex] = useState<Map<string, HTMLCanvasElement>>(new Map())
   const done = useRef<Record<string, string>>({})
   const sigs = useRef<Record<string, string>>({})
-  const faces = trips.filter((t) => !isUpcoming(t)).flatMap((t) => t.stickers)
-  const key = trips.map((t) => t.id + t.suitcase.color + (isUpcoming(t) ? '' : JSON.stringify(t.stickers))).join('|') + tex.size
+  const faces = trips.filter((t) => !(!withStickers && isUpcoming(t))).flatMap((t) => t.stickers)
+  const key = trips.map((t) => t.id + t.suitcase.color + (!withStickers && isUpcoming(t) ? '' : JSON.stringify(t.stickers))).join('|') + tex.size
   useEffect(() => {
     let stop = false
     const run = async () => {
@@ -88,7 +89,7 @@ function CarrierShots({ trips, onShots }: { trips: Trip[]; onShots: (m: Record<s
       let changed = false
       for (const t of trips) {
         if (stop || !cam.current) return
-        const st = isUpcoming(t) ? [] : t.stickers
+        const st = !withStickers && isUpcoming(t) ? [] : t.stickers
         if (st.some((s) => !tex.has(faceKey(s)))) continue // 스티커 그림이 준비되면 다시 찍어요
         const sig = t.suitcase.color + JSON.stringify(st)
         if (sigs.current[t.id] === sig) continue
@@ -435,6 +436,8 @@ const OUTLINE: Record<Review['mood'], string> = { good: '#3FCB5A', soso: C.good,
 
 function Inside({ tripId }: { tripId: string }) {
   const { products, rate } = useApp()
+  const [float, setFloat] = useState<FloatVer>('a')
+  const [card, setCard] = useState<CardVer>('b')
   const bought = products.filter((p) => p.tripId === tripId && p.purchased)
   const [list, setList] = useState(false)
   const [ask, setAsk] = useState<Product | null>(null)
@@ -444,26 +447,29 @@ function Inside({ tripId }: { tripId: string }) {
       <div className="relative flex-1">
         {!bought.length && <EmptyInside />}
         {!list ? (
-          bought.slice(0, SPOTS.length).map((p, i) => {
-            const sp = SPOTS[i]
-            const o = p.myMood ? OUTLINE[p.myMood] : null
-            return (
-              <motion.button
-                key={p.id}
-                onClick={() => setAsk(p)}
-                aria-label={`${p.name} 후기 남기기`}
-                className="absolute -translate-x-1/2 -translate-y-1/2"
-                style={{ left: `${sp.x}%`, top: `${sp.y}%`, rotate: sp.r }}
-                initial={{ y: -40, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: i * 0.08, type: 'spring', damping: 14 }}
-              >
-                <span className="block" style={o ? { filter: `drop-shadow(2px 0 0 ${o}) drop-shadow(-2px 0 0 ${o}) drop-shadow(0 2px 0 ${o}) drop-shadow(0 -2px 0 ${o})` } : undefined}>
-                  <ProductImg p={p} className="max-h-[80px] max-w-[64px]" />
+          bought.length > 0 && (
+            <>
+              {/* 비교 시안 고르기 */}
+              <div className="absolute top-0 inset-x-5 z-20 flex justify-between">
+                <span className="flex gap-1">
+                  {(['a', 'b'] as const).map((v) => (
+                    <button key={v} onClick={() => setFloat(v)} className="t-cap h-7 rounded-full px-3" style={{ background: float === v ? C.ink : '#fff', color: float === v ? '#fff' : C.sub }}>
+                      {v === 'a' ? '둥둥' : '놓임'}
+                    </button>
+                  ))}
                 </span>
-              </motion.button>
-            )
-          })
+                <span className="flex gap-1">
+                  {(['a', 'b', 'c'] as const).map((v) => (
+                    <button key={v} onClick={() => setCard(v)} className="t-cap h-7 rounded-full px-3" style={{ background: card === v ? C.ink : '#fff', color: card === v ? '#fff' : C.sub }}>
+                      {v === 'a' ? '평가A 지금' : v === 'b' ? 'B 이유칩' : 'C 차례로'}
+                    </button>
+                  ))}
+                </span>
+              </div>
+              <FreeInside key={float} items={bought} float={float} onRate={setAsk} />
+              <InsideHint />
+            </>
+          )
         ) : (
           <ul className="mt-6 flex flex-col gap-2 px-5">
             {bought.map((p) => (
@@ -497,12 +503,14 @@ function Inside({ tripId }: { tripId: string }) {
           <List className="size-6" strokeWidth={1.6} />
         </IconBtn>
       </div>
-      <AnimatePresence>{ask && <ReviewPop p={ask} onClose={() => setAsk(null)} />}</AnimatePresence>
+      <AnimatePresence>
+        {ask && (list || card === 'a' ? <ReviewPop key="a" p={ask} onClose={() => setAsk(null)} /> : card === 'b' ? <RateChips key="b" p={products.find((x) => x.id === ask.id) ?? ask} onClose={() => setAsk(null)} /> : <RateQueue key="c" first={ask} items={bought} onClose={() => setAsk(null)} />)}
+      </AnimatePresence>
     </>
   )
 }
 
-function ReviewPop({ p, onClose }: { p: Product; onClose: () => void }) {
+export function ReviewPop({ p, onClose }: { p: Product; onClose: () => void }) {
   const { update, notify } = useApp()
   return (
     <CenterCard label="이 상품은 어땠나요?" onClose={onClose}>
