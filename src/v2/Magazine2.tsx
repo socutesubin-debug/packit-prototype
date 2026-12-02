@@ -374,19 +374,15 @@ export function Profile2({ name, z }: { name: string; z: number }) {
   const posts = finds.filter((f) => f.author === name && (f.photo || f.mine))
   const sub = following.has(name)
   const [scrolled, setScrolled] = useState(false)
-  // 머리 시안 ?ph=now|a|b|c (12/3)
-  const headTitle = PH === 'a' ? a.name : PH === 'b' ? '프로필' : PH === 'c' ? a.name : null
-  const showTitle = PH === 'c' ? scrolled : true
   return (
     <motion.div className="pk fixed inset-0 overflow-y-auto" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 120)} style={{ zIndex: z, background: C.bg }} initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={MOTION.page}>
       <div className="mx-auto w-full max-w-[480px] pt-[env(safe-area-inset-top)] pb-[calc(120px+env(safe-area-inset-bottom))]">
-        <header className={cn('relative flex h-[60px] items-center px-5', PH !== 'now' && 'sticky top-0 z-10 transition-shadow')} style={PH !== 'now' ? { background: C.bg, boxShadow: scrolled ? 'inset 0 -1px 0 #EDEDED' : undefined } : undefined}>
+        {/* 머리: 위에 붙음, 넘기면 가운데 이름 + 아래 선 (12/3 수빈 확정 C) */}
+        <header className="sticky top-0 z-10 flex h-[60px] items-center px-5 transition-shadow" style={{ background: C.bg, boxShadow: scrolled ? 'inset 0 -1px 0 #EDEDED' : undefined }}>
           <BackButton onClick={close} />
-          {headTitle && (
-            <p className="t-title pointer-events-none absolute inset-0 grid place-items-center transition-opacity" style={{ fontWeight: 600, opacity: showTitle ? 1 : 0 }}>
-              {headTitle}
-            </p>
-          )}
+          <p aria-hidden={!scrolled} className="t-title pointer-events-none absolute inset-0 grid place-items-center transition-opacity" style={{ fontWeight: 600, opacity: scrolled ? 1 : 0 }}>
+            {a.name}
+          </p>
         </header>
         {/* 프로필 정보: 가운데 정렬 · 아바타 80 · 팔로우 아래 가운데 폭 136 (12/3 수빈 확정 A, 12/2 왼쪽 정렬은 폐기) */}
         <div className="mt-4 flex flex-col items-center px-5 text-center">
@@ -637,8 +633,6 @@ export function Write2() {
     </motion.div>
   )
 }
-
-const PH = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('ph') ?? 'now') : 'now'
 
 function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (
