@@ -430,7 +430,6 @@ export function Profile2({ name, z }: { name: string; z: number }) {
 /* ───────── 글쓰기 ───────── */
 type Place = { name: string; area: string; x: number; y: number; auto?: boolean }
 const CATS: Category[] = ['뷰티', '식품', '의약품', '의류', '잡화']
-let DRAFT_COUNT = 0
 
 export function Write2() {
   const { close, addFind, notify, setJustPosted, setTab, tab } = useApp()
@@ -546,17 +545,12 @@ export function Write2() {
           </div>
         </div>
 
-        {/* 하단 도구 막대 시안 ?tb=now|a|b|c (12/3) */}
-        <div
-          className={cn(
-            'shrink-0',
-            TB === 'b' || TB === 'c' ? (fmt ? 'px-5 pb-[max(34px,env(safe-area-inset-bottom))]' : 'bg-white pt-1 pb-[max(24px,env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_#EDEDED]') : TB === 'now' ? 'px-4 pb-[max(34px,env(safe-area-inset-bottom))]' : 'px-5 pb-[max(34px,env(safe-area-inset-bottom))]',
-          )}
-        >
+        {/* 하단 도구 막대 = 화면 끝에 붙은 흰 막대 + 위 구분선 (상세 아래 바와 같은 규칙, 12/3 확정 B) */}
+        <div className={cn('shrink-0', fmt ? 'px-5 pb-[max(34px,env(safe-area-inset-bottom))]' : 'bg-white pt-1 pb-[max(24px,env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_#EDEDED]')}>
           {fmt ? (
             <FormatPanel fs={fs} onClose={() => setFmt(false)} />
           ) : (
-            <div className={cn('flex items-center gap-2', TB === 'b' || TB === 'c' ? 'h-12 px-3' : 'h-12 rounded-full bg-white px-3 shadow-[0_2px_12px_rgba(0,0,0,0.08)]')}>
+            <div className="flex h-12 items-center gap-2 px-3">
               <IconBtn label="사진" onClick={() => file.current?.click()} className="size-11">
                 <ImageIcon className="size-6" strokeWidth={1.6} />
               </IconBtn>
@@ -580,18 +574,9 @@ export function Write2() {
                   Aa
                 </span>
               </IconBtn>
-              {TB !== 'c' && (
-                <button
-                  onClick={() => {
-                    DRAFT_COUNT = 1
-                    notify('임시저장했어요')
-                  }}
-                  className="t-label ml-auto flex h-11 items-center gap-2 px-2"
-                  style={{ color: C.gray }}
-                >
-                  임시저장 {TB === 'now' && <span className="tabular">{DRAFT_COUNT}</span>}
-                </button>
-              )}
+              <button onClick={() => notify('임시저장했어요')} className="t-label ml-auto flex h-11 items-center px-2" style={{ color: C.gray }}>
+                임시저장
+              </button>
             </div>
           )}
         </div>
@@ -641,8 +626,6 @@ export function Write2() {
     </motion.div>
   )
 }
-
-const TB = typeof location !== 'undefined' ? (new URLSearchParams(location.search).get('tb') ?? 'now') : 'now'
 
 function WriteRow({ name, value, hint, required, onClick }: { name: string; value?: string; hint: string; required?: boolean; onClick: () => void }) {
   return (
