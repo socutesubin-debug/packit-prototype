@@ -81,3 +81,17 @@ Dribbble 'luggage configurator'는 결과 없음 → 'suitcase website'로 바�
 | 수빈 지정 | 네이버 지도 웹 | https://map.naver.com | 내장 브라우저 안전 제한으로 열지 못함 |
 
 Mobbin · Dribbble · MCP는 이번엔 수빈이 지정한 지도 3개로 대신함.
+
+## 8. 우선순위 정하기 (웹)
+보드: r8-priority-refs.jpg · 시안: r8-priority-drafts.jpg (지금 카드 스와이프 · A 세 칸 끌어 놓기 · B 묶음 순위 목록 · C 둘 중 하나). 모두 팝업 카드 대신 홈 자리에서 바로 정하는 '우선순위 정하기' 화면.
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| Mobbin | Productboard 홈 꾸미기 | https://mobbin.com/screens/04a71ca4-a93d-4fab-a119-4e0a9cb38cdc | 손잡이로 끌어 순서 바꾸기 |
+| Mobbin | Webflow 구조 정리 | https://mobbin.com/screens/66e808ae-5b59-4b95-97fa-1e77595dea62 | 칸에 끌어 넣기 |
+| Dribbble | Kanban Board UI | https://dribbble.com/shots/26563282-Kanban-Board-UI | 상태별 칸에 끌어 놓기 |
+| Dribbble | This or That | https://dribbble.com/shots/26219024-This-or-That-Gloss-vs-Matte | 두 개 중 하나 고르기 |
+| MCP | 21st Sortable Grouped List · Reorder List | https://21st.dev/@shadcnspace/components/sortable-03 · https://21st.dev/@ddoemonn/components/reorder-list | 묶음 안에서 순서 바꾸기 |
+| 국내 | 못 찾음 | — | 우선순위를 정하는 화면이 있는 국내 서비스를 찾지 못함(무신사 좋아요·29CM 검색은 정렬만 있음) |
+
+가정: '정하지 않은 물건' · '정하지 않음' 이름, A의 '안 살래' 칸 안내 문구, C의 '비슷해요 · 건너뛰기'.
