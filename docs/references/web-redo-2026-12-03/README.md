@@ -57,3 +57,16 @@ Layro: date-pickers 검색 결과 없음. 핀터레스트·비핸스: 이번엔 
 | MCP | 21st Rating With Review Summary · Callout | https://21st.dev/@sean0205/components/c-rating-6 · https://21st.dev/@alwkala/components/callout | 평점 요약 막대 / 메모 상자 |
 
 Layro: reviews 검색은 Reviews Carousel만(모바일에서 이미 씀). 핀터레스트·비핸스 생략.
+
+## 10. 여행 만들기 3/3 캐리어 고르기 (웹)
+보드: r10-carrier-refs.jpg · 시안: r10-carrier-drafts.jpg (지금 화이트 하나 · A 색 5개 한 줄 · B 가운데 큰 캐리어 + 아래 색 줄 · C 왼쪽 색 목록 + 오른쪽 캐리어). 색 5개는 앱 SUITCASE_COLORS 그대로.
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| Mobbin | Fabric 꾸미기 | https://mobbin.com/screens/3c61b15a-20f9-4499-9882-f41f79773640 | 큰 물건 + 옆 색 칸 |
+| Mobbin | Givingli 카드 꾸미기 | https://mobbin.com/screens/b33e0752-c151-4eb6-8a09-12488bb08e42 | 왼쪽 색 패널 + 큰 미리보기 |
+| Dribbble | Jetvoyage · Carrion | https://dribbble.com/shots/25203657-Suitcase-App-Website · https://dribbble.com/shots/21164810-Carrion-Suitcase-Marketplace-Website-Animation | 같은 물건(캐리어)을 가운데 크게 |
+| 국내 | 무신사 캐리어 상세 | https://www.musinsa.com/products/2962848 | 국내 쇼핑에서 익숙한 큰 사진 + 오른쪽 옵션 |
+| MCP | 21st Animated Color Selector · HeroUI ColorSwatchPicker | https://21st.dev/@starc007/components/color-selector · https://21st.dev/@hero_ui/components/heroui-color-swatch-picker | 고른 색 둘레 고리 |
+
+Dribbble 'luggage configurator'는 결과 없음 → 'suitcase website'로 바꿔 찾음. 29CM 검색 주소는 404. Layro: color-picker(자유 색 고르기라 맞지 않음).
