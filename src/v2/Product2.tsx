@@ -132,7 +132,7 @@ export function Product2({ id, z }: { id: string; z: number }) {
           <h2 className="t-body-m mt-8 font-semibold">
             구매 후기 <span style={{ color: C.ter }}>{p.reviews.length}</span>
           </h2>
-          {/* 후기: 위로 쌓인 카드 + 점·화살표 (11/30 확정) */}
+          {/* 후기: 가로로 넘기는 카드 + 점 (12/3 수빈) */}
           {p.reviews.length ? (
             <ReviewCarousel reviews={p.reviews} />
           ) : (

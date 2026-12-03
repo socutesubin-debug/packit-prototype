@@ -1,9 +1,9 @@
 /*
  * 제품 상세 부분들 (11/30 확정) — 가격 · 환율 · 메모 · 후기
  */
-import { motion, useReducedMotion, type PanInfo } from 'motion/react'
+import { motion } from 'motion/react'
 import { Check, ChevronLeft, ChevronRight, Pencil, X } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useApp } from '@/lib/store'
 import type { Product, Review } from '@/lib/types'
 import { NumberFlow } from './kit/NumberFlow'
@@ -90,13 +90,13 @@ export function PriceCard({ p }: { p: Product }) {
   )
 }
 
-/** 메모 — 포스트잇(11/30 확정): 흰 종이 + 테이프, 살짝 기울임. 누르면 쓰기 */
+/** 메모 — 포스트잇(11/30 확정, 12/3 수빈: 기울임 없이 정면으로): 흰 종이 + 테이프. 누르면 쓰기 */
 export function MemoSticky({ p }: { p: Product }) {
   const { update } = useApp()
   return (
-    <div className="relative mt-8 px-2">
-      <motion.label whileTap={{ rotate: 0 }} className="relative block -rotate-[1.5deg] rounded-sm bg-white px-5 pt-6 pb-5 shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
-        <span aria-hidden className="absolute -top-2 left-1/2 h-5 w-20 -translate-x-1/2 rotate-[2deg] rounded-[2px]" style={{ background: 'rgba(160,160,155,0.28)' }} />
+    <div className="relative mt-8">
+      <label className="relative block rounded-sm bg-white px-5 pt-6 pb-5 shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+        <span aria-hidden className="absolute -top-2 left-1/2 h-5 w-20 -translate-x-1/2 rounded-[2px]" style={{ background: 'rgba(160,160,155,0.28)' }} />
         <span className="t-cap2 block" style={{ color: C.ter }}>
           나만의 메모
         </span>
@@ -108,77 +108,51 @@ export function MemoSticky({ p }: { p: Product }) {
           className="t-body-m field-sizing-content mt-1 min-h-12 w-full resize-none bg-transparent outline-none placeholder:text-[#737370]"
           style={{ fontWeight: 500, lineHeight: '24px', backgroundImage: `repeating-linear-gradient(transparent 0 23px, ${C.line} 23px 24px)` }}
         />
-      </motion.label>
+      </label>
     </div>
   )
 }
 
-/** 후기 — 위로 쌓인 카드(11/30 확정, Layro Reviews Carousel 벤치마킹): 다음 후기가 위로 살짝 비치게 쌓이고, 아래 점·화살표로 넘김 */
+/** 후기 — 가로로 넘기는 카드(12/3 수빈: 겹치지 말고 가로 슬라이드). 다음 카드가 오른쪽에 살짝 보이고, 손가락으로 넘긴다. 아래 점은 지금 위치만 보여 준다 */
 export function ReviewCarousel({ reviews }: { reviews: Review[] }) {
   const [i, setI] = useState(0)
-  const reduce = useReducedMotion()
+  const row = useRef<HTMLDivElement>(null)
   if (!reviews.length) return null
-  const max = reviews.length - 1
-  const go = (n: number) => setI(Math.min(Math.max(n, 0), max))
-  const onEnd = (_: unknown, info: PanInfo) => {
-    if (info.offset.x < -60) go(i + 1)
-    else if (info.offset.x > 60) go(i - 1)
+  const onScroll = () => {
+    const el = row.current
+    if (!el) return
+    const first = el.children[0] as HTMLElement | undefined
+    const step = first ? first.offsetWidth + 12 : 1
+    setI(Math.min(reviews.length - 1, Math.max(0, Math.round(el.scrollLeft / step))))
   }
   return (
     <div className="mt-4">
-      <div className="relative h-[176px]" onKeyDown={(e) => (e.key === 'ArrowRight' ? go(i + 1) : e.key === 'ArrowLeft' ? go(i - 1) : null)}>
-        {reviews.map((r, idx) => {
-          const k = idx - i
-          if (k > 2) return null
-          const past = k < 0
-          return (
-            <motion.figure
-              key={idx}
-              aria-hidden={k !== 0}
-              drag={k === 0 && reviews.length > 1 ? 'x' : false}
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={0.5}
-              onDragEnd={onEnd}
-              initial={false}
-              animate={{ y: reduce ? 0 : past ? 24 : k * -12, scale: reduce ? 1 : past ? 1 : 1 - k * 0.06, opacity: past ? 0 : 1 }}
-              transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 250, damping: 24, mass: 0.6 }}
-              className="absolute inset-x-0 bottom-0 h-[148px] cursor-grab rounded-2xl bg-white p-4 active:cursor-grabbing"
-              style={{ zIndex: reviews.length - idx, pointerEvents: k === 0 ? 'auto' : 'none', boxShadow: '0 2px 12px rgba(0,0,0,0.06)' }}
-            >
-              <span aria-hidden className="absolute top-2 right-4 text-[40px] leading-10 font-bold" style={{ color: C.line }}>
-                “
+      <div ref={row} onScroll={onScroll} role="list" tabIndex={0} aria-label="구매 후기 · 옆으로 넘겨 보세요" className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {reviews.map((r, idx) => (
+          <figure key={idx} role="listitem" className="relative h-[148px] w-[296px] shrink-0 snap-start rounded-2xl bg-white p-4">
+            <span aria-hidden className="absolute top-2 right-4 text-[40px] leading-10 font-bold" style={{ color: C.line }}>
+              “
+            </span>
+            <blockquote className="t-body-m line-clamp-3 pr-6" style={{ fontWeight: 500 }}>
+              {r.text}
+            </blockquote>
+            <figcaption className="t-cap absolute inset-x-4 bottom-4 flex items-center gap-2 border-t pt-3" style={{ color: C.ter, borderColor: C.line }}>
+              <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5" style={{ background: C.bg, color: C.sub }}>
+                <MoodIcon mood={r.mood} className="size-3.5" />
+                {MOOD[r.mood].label}
               </span>
-              <blockquote className="t-body-m line-clamp-3 pr-6" style={{ fontWeight: 500 }}>
-                {r.text}
-              </blockquote>
-              <figcaption className="t-cap absolute inset-x-4 bottom-4 flex items-center gap-2 border-t pt-3" style={{ color: C.ter, borderColor: C.line }}>
-                <span className="flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5" style={{ background: C.bg, color: C.sub }}>
-                  <MoodIcon mood={r.mood} className="size-3.5" />
-                  {MOOD[r.mood].label}
-                </span>
-                <span className="truncate">
-                  {r.trip} | {r.user}
-                </span>
-              </figcaption>
-            </motion.figure>
-          )
-        })}
+              <span className="truncate">
+                {r.trip} | {r.user}
+              </span>
+            </figcaption>
+          </figure>
+        ))}
       </div>
       {reviews.length > 1 && (
-        <div className="mt-2 flex items-center justify-center gap-2">
-          <button aria-label="이전 후기" disabled={i === 0} onClick={() => go(i - 1)} className="hit grid size-8 place-items-center rounded-full disabled:opacity-30" style={{ background: C.line }}>
-            <ChevronLeft className="size-4" strokeWidth={1.8} />
-          </button>
-          <div className="flex items-center gap-1.5 px-2">
-            {reviews.map((_, idx) => (
-              <button key={idx} aria-label={`후기 ${idx + 1}`} aria-current={idx === i} onClick={() => go(idx)} className="hit grid h-8 place-items-center">
-                <motion.span animate={{ width: idx === i ? 24 : 8 }} transition={MOTION.standard} className="block h-2 rounded-full" style={{ background: idx === i ? C.ink : C.line }} />
-              </button>
-            ))}
-          </div>
-          <button aria-label="다음 후기" disabled={i === max} onClick={() => go(i + 1)} className="hit grid size-8 place-items-center rounded-full disabled:opacity-30" style={{ background: C.line }}>
-            <ChevronRight className="size-4" strokeWidth={1.8} />
-          </button>
+        <div aria-hidden className="mt-4 flex h-2 items-center justify-center gap-1.5">
+          {reviews.map((_, idx) => (
+            <motion.span key={idx} animate={{ width: idx === i ? 24 : 8 }} transition={MOTION.standard} className="block h-2 rounded-full" style={{ background: idx === i ? C.ink : C.line }} />
+          ))}
         </div>
       )}
     </div>
