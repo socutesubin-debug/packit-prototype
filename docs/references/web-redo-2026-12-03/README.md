@@ -109,3 +109,4 @@ Mobbin · Dribbble · MCP는 이번엔 수빈이 지정한 지도 3개로 대신
 | Dribbble | Watch.fun Profile Desktop | https://dribbble.com/shots/27601558-Watch-fun-Profile-Page-Desktop-Web-App | 왼쪽 프로필 단 + 오른쪽 목록 |
 | MCP | 못 찾음 | — | 21st 'user profile page' → 팀 그리드·통계만, Layro 'profile page' → 프로필 수정 창·메뉴만 |
 | Mobbin | 못 찾음 | — | 웹 'user profile' 무료 검색 결과 2개(v0, Customer.io)뿐, 프로필 화면 아님 |
+시안: r12-profile-drafts.jpg (지금 · A · B · C) → **수빈 A 확정**.
