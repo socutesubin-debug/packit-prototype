@@ -40,7 +40,7 @@ export function Carry2() {
           <ArrowDownUp className="size-5" strokeWidth={1.6} style={{ color: C.sub, transform: newest ? 'none' : 'scaleY(-1)', transition: 'transform 250ms' }} />
         </IconBtn>
       </div>
-      <ul className="mt-4 grid grid-cols-2 gap-4 px-5">
+      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 px-5">
         {list.map((t) => {
           const bought = products.filter((p) => p.tripId === t.id && p.purchased).length
           return (

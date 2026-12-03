@@ -62,7 +62,7 @@ export function Magazine2() {
       {tab === 'all' && <CoverCarousel onOpen={(id) => open({ type: 'story', id })} />}
       <section className="mt-12 px-5">
         <SectionHead>{tab === 'tip' ? '여행자들의 팁' : tab === 'course' ? '여행자들의 코스' : '여행자들의 발견'}</SectionHead>
-        <ul className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-6">
+        <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-6">
           {list.map((f) => (
             <FindCard key={f.id} f={f} />
           ))}
@@ -433,7 +433,7 @@ export function Profile2({ name, z }: { name: string; z: number }) {
             </span>
           </SectionHead>
           {posts.length > 0 ? (
-            <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-6">
+            <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-6">
               {posts.map((f) => (
                 <FindCard key={f.id} f={f} hideMeta />
               ))}

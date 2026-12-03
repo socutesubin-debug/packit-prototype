@@ -40,7 +40,7 @@ export function StickerBin2({ z }: { z: number }) {
     setPick(null)
   }
   /* 2열 진열 크기 */
-  const gap = 16
+  const gap = 12
   const bagW = Math.floor((W - gap) / 2 / 2) * 2
   return (
     <div className="pk fixed inset-0 overflow-y-auto" style={{ zIndex: z }}>
