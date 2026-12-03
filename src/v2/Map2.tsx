@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { Search, Check, ChevronDown, ChevronLeft, Copy, Maximize2, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
+import { Search, Check, ChevronDown, ChevronLeft, Copy, MessageSquareText, ChevronRight, Clock, Crosshair, Flag, Heart, MapPin, Route, Share2, Store as StoreIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -403,7 +403,7 @@ export function Store2({ id, z }: { id: string; z: number }) {
                         <Copy className="size-4" strokeWidth={1.6} /> 일본어 주소 복사
                       </button>
                       <button onClick={() => setAddrCard(true)} className="hit t-cap2 flex h-9 items-center gap-1 rounded-full px-3 font-semibold" style={{ background: C.line, color: C.ink }}>
-                        <Maximize2 className="size-4" strokeWidth={1.6} /> 크게 보기
+                        <MessageSquareText className="size-4" strokeWidth={1.6} /> 현지어 카드
                       </button>
                     </div>
                   </>
