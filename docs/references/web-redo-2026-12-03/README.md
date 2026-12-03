@@ -70,3 +70,14 @@ Layro: reviews 검색은 Reviews Carousel만(모바일에서 이미 씀). 핀터
 | MCP | 21st Animated Color Selector · HeroUI ColorSwatchPicker | https://21st.dev/@starc007/components/color-selector · https://21st.dev/@hero_ui/components/heroui-color-swatch-picker | 고른 색 둘레 고리 |
 
 Dribbble 'luggage configurator'는 결과 없음 → 'suitcase website'로 바꿔 찾음. 29CM 검색 주소는 404. Layro: color-picker(자유 색 고르기라 맞지 않음).
+
+## 7. 지도 (웹)
+보드: r7-map-refs.jpg · 시안: r7-map-drafts.jpg (지금 · A 구글식 + 목록 옆 상세 패널 · B 카카오식 · C 지금 + 지도 도구)
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| 수빈 지정 | 구글 지도 웹 (검색 결과 · 매장 상세) | https://www.google.com/maps/search/drugstore+shibuya | 일본 여행자가 가장 많이 쓰는 지도, 목록 옆 상세 패널 |
+| 수빈 지정 | 카카오맵 웹 | https://map.kakao.com/?q=올리브영 명동 | 국내 사용자가 익숙: 탭 + A·B·C 핀 + 이 지역 재검색 (일본은 검색 안 됨) |
+| 수빈 지정 | 네이버 지도 웹 | https://map.naver.com | 내장 브라우저 안전 제한으로 열지 못함 |
+
+Mobbin · Dribbble · MCP는 이번엔 수빈이 지정한 지도 3개로 대신함.
