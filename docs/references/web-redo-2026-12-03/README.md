@@ -43,3 +43,17 @@ Layro: date-pickers 검색 결과 없음. 핀터레스트·비핸스: 이번엔 
 | MCP | 21st originui 표 · diceui 칸반 | https://21st.dev/@originui/components/table · https://21st.dev/@diceui/components/kanban | 표 / 칸반 기본형 |
 
 핀터레스트·비핸스: 이번엔 생략.
+
+## 4. 제품 상세 (웹) — 구매 후기 전부 · 메모
+보드: r4-product-refs.jpg · 시안: r4-product-drafts.jpg (지금 · A 사진 아래 후기 전체 · B 오른쪽 열에 후기 전체 · C 아래 전체 폭 후기 카드 3열). 세 시안 모두 모바일과 같은 '나만의 메모' 포스트잇을 버튼 아래에 되살림.
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| Mobbin | Klook 후기 | https://mobbin.com/screens/80189e65-37ee-4326-b094-fd0bb1a1f95c | 여행: 본문에 후기 카드 3장 + 전체 보기 |
+| Mobbin | Plausible 메모 | https://mobbin.com/screens/a8ff1448-8e59-4c73-a8df-dbadb766aa1e | 나만 보는 메모 칸 |
+| Dribbble | Customer Reviews Section | https://dribbble.com/shots/27433377-Customer-Reviews-Section-UI | 후기 카드 3열 |
+| Dribbble | Book Aggregator Sticky Note | https://dribbble.com/shots/25601067-Book-Aggregator-Website-Unique-Sticky-Note-UI | 상품 옆 포스트잇 메모 |
+| 국내 | 올리브영 상품 상세 | https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=A000000219553 | 쇼핑: 사진 아래 리뷰, 오른쪽 구매 칸 고정 |
+| MCP | 21st Rating With Review Summary · Callout | https://21st.dev/@sean0205/components/c-rating-6 · https://21st.dev/@alwkala/components/callout | 평점 요약 막대 / 메모 상자 |
+
+Layro: reviews 검색은 Reviews Carousel만(모바일에서 이미 씀). 핀터레스트·비핸스 생략.
