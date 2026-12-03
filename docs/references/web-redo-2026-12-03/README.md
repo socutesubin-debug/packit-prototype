@@ -29,3 +29,17 @@ Layro: date-pickers 검색 결과 없음. 핀터레스트·비핸스: 이번엔 
 | MCP | 21st Upload Dropzone Empty | https://21st.dev/@arihantcodes_1f7b8c4d/components/upload-empty | 빈칸 안 설명 + 버튼 |
 | MCP | 21st First Item Empty State | https://21st.dev/@dhxwhy/components/first-item-empty-state | 빈 줄이 첫 항목으로 |
 | MCP | Layro Empty | https://layro.dev/@preetsuthar17/empty | 기본 빈 화면 (캡처 안 함) |
+
+## 3. 홈 리스트 (웹)
+보드: r3-home-list-refs.jpg · 시안: r3-home-list-drafts.jpg (지금 한 줄 104·화면 1482 · A 표 한 줄 56 · B 2열 리스트 · C 우선순위별 3열)
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| Mobbin | Going 위시리스트 | https://mobbin.com/screens/308976e7-d021-4a4f-816a-3d6d9ba66e77 | 여행 찜 목록을 묶어서 보여 줌 |
+| Mobbin | Klook 위시리스트 | https://mobbin.com/screens/390a5248-1918-4765-a7e7-cc882874d87b | 여행 쇼핑: 촘촘한 격자 |
+| Dribbble | 재고 관리 표 | https://dribbble.com/shots/26840232-Inventory-Management-Dashboard | 낮은 줄 + 칸 정렬 |
+| Dribbble | 칸반 2개 | https://dribbble.com/shots/25817216-Task-Management-Saas-Web-App-Kanban-Board-Task-Lists · https://dribbble.com/shots/27446925-Support-Tickets-Kanban-SaaS-Dashboard-UI-Ticket-Management | 상태별 칸으로 나눠 길이 줄임 |
+| 국내 | 다나와 상품 목록 | https://search.danawa.com/?query=선크림 | 쇼핑 가격 비교 줄(익숙함) |
+| MCP | 21st originui 표 · diceui 칸반 | https://21st.dev/@originui/components/table · https://21st.dev/@diceui/components/kanban | 표 / 칸반 기본형 |
+
+핀터레스트·비핸스: 이번엔 생략.
