@@ -95,3 +95,17 @@ Mobbin · Dribbble · MCP는 이번엔 수빈이 지정한 지도 3개로 대신
 | 국내 | 못 찾음 | — | 우선순위를 정하는 화면이 있는 국내 서비스를 찾지 못함(무신사 좋아요·29CM 검색은 정렬만 있음) |
 
 가정: '정하지 않은 물건' · '정하지 않음' 이름, A의 '안 살래' 칸 안내 문구, C의 '비슷해요 · 건너뛰기'.
+
+## 12. 여행자 프로필 (웹) · 배치
+보드: r12-profile-refs.jpg · 지금: /mnt/project-files/web/r12-profile-8posts.png (샘플 포스트 8개로 늘림, 12/3 수빈)
+
+| 칸 | 레퍼런스 | 링크 | 고른 이유 |
+|---|---|---|---|
+| 국내 | 오늘의집 사용자 페이지 | https://ohou.se/users/14510615 | 커뮤니티 사용자 페이지, 왼쪽 프로필 카드 고정 + 오른쪽 사진 묶음 (oh-my-design ohouse) |
+| 국내 | 브런치 작가 페이지 | https://brunch.co.kr/@brunch | 가운데 한 단, 숫자 → 탭 → 글 (많이 쓰는 국내 서비스) |
+| 핀터레스트 | 프로필 | https://www.pinterest.com/pinterest/ | 왼쪽 정보 + 오른쪽 큰 대표 사진, 아래 사진 그리드 (사진 모음 서비스) |
+| 비핸스 | 작가 프로필 | https://www.behance.net/hawkstyle | 왼쪽 프로필 칸 + 오른쪽 작업 그리드 |
+| Dribbble | Meeet web user profile | https://dribbble.com/shots/23721223-Meeet-web-user-profile-page | 커버 + 아바타 + 숫자 + 탭 (커뮤니티) |
+| Dribbble | Watch.fun Profile Desktop | https://dribbble.com/shots/27601558-Watch-fun-Profile-Page-Desktop-Web-App | 왼쪽 프로필 단 + 오른쪽 목록 |
+| MCP | 못 찾음 | — | 21st 'user profile page' → 팀 그리드·통계만, Layro 'profile page' → 프로필 수정 창·메뉴만 |
+| Mobbin | 못 찾음 | — | 웹 'user profile' 무료 검색 결과 2개(v0, Customer.io)뿐, 프로필 화면 아님 |
