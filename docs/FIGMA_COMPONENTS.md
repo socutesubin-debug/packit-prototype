@@ -23,5 +23,5 @@
 - 12/5 시작 탭 컴포넌트판 5장이 지워져 있어서 수빈 결정(다시 만들기)으로 같은 구성으로 다시 만듦
 - 12/5 제품 상세 4장(x2000~ y4524): 15 제품 상세 · 15-1 우선순위 메뉴 · 15-2 현지어 카드 · 16 구매 후기. 컴포넌트 보드 「5-3 콤포넌트 · 제품 상세」(40:1914): DetailHeader · PriorityPill · PriceCard · MemoCard · ReviewCard · ReviewRow · ActionPill · PageDots + 아이콘 3개(thumbs-up · pencil · message-square-text, 아이콘 세트에 없어서 옛 화면에서 옮김)
 - 담기 시트 06~09는 수빈이 「상자」 컴포넌트로 직접 짜는 중이라 보류(누가 할지 질문 중)
-- 남은 것: AI 분석 · 스와이프(옛 화면이 지워져 앱 코드 기준으로 다시)
+- 12/5 AI 분석 · 스와이프 3장(x4200~ y2346, 앱 코드 Home2.tsx Analyze2·Swipe2 기준으로 다시): 10 찾는 중 · 10-1 다 찾음 · 11 스와이프. 컴포넌트 보드 「5-4 콤포넌트 · AI 분석 · 스와이프」(45:2251): CloseHeader · ScanRow(켬/끔/찾는 중) · SkeletonRow · SwipeCard · DecisionButton(안 살래/고민/꼭 살래) · DecisionTag. 샘플 상품은 피그마에 있는 4개만 씀(앱은 8개를 찾음)
 - 작은 차이: 후기 평가 아이콘이 옛 화면은 초록·주황, 새 화면은 회색 선 아이콘 / 우선순위 메뉴 '꼭 살래' 앞 하트 없음(MenuItem 그대로)
