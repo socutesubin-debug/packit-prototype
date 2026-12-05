@@ -17,3 +17,11 @@
 - 기존 컴포넌트 보강: Button에 Soft 변형 + 글자 속성, Chip에 Outline 변형 + 글자 속성, TripProgress 막대가 폭에 맞게 늘어나도록
 - 옮기며 빠졌던 것 되살림(앱 코드 CreateTrip.tsx 대조): 검색 칸·지역 칩 테두리 #DCDCDA, 캐리어 색 동그라미 얇은 테두리(흰색이 바탕에 묻혔음), 예산 시트 아래 버튼 2개(나중에 정할게요 / 금액을 입력해 주세요)와 딤
 - 남은 확인: #DCDCDA는 변수에 없음(테두리 변수 추가 여부) · 2열 카드 폭 175(칸 사이 12라서 홀수)
+
+## ② 홈 탭 (12/3 ~ 12/5)
+- 12/3 새 화면 5장: 05 빈 화면(x3700 y2346) · 12 그리드 · 13 리스트 · 13-1 여행 바꾸기 메뉴 · 13-2 정렬 메뉴(x2000~ y3435). 컴포넌트 보드 「5-2 콤포넌트 · 홈 탭」(32:896): TripHeader · PriorityMark · ProductCard · ProductRow · SortBar · EmptySlot · Tooltip · MenuItem · TripMenuItem
+- 12/5 시작 탭 컴포넌트판 5장이 지워져 있어서 수빈 결정(다시 만들기)으로 같은 구성으로 다시 만듦
+- 12/5 제품 상세 4장(x2000~ y4524): 15 제품 상세 · 15-1 우선순위 메뉴 · 15-2 현지어 카드 · 16 구매 후기. 컴포넌트 보드 「5-3 콤포넌트 · 제품 상세」(40:1914): DetailHeader · PriorityPill · PriceCard · MemoCard · ReviewCard · ReviewRow · ActionPill · PageDots + 아이콘 3개(thumbs-up · pencil · message-square-text, 아이콘 세트에 없어서 옛 화면에서 옮김)
+- 담기 시트 06~09는 수빈이 「상자」 컴포넌트로 직접 짜는 중이라 보류(누가 할지 질문 중)
+- 남은 것: AI 분석 · 스와이프(옛 화면이 지워져 앱 코드 기준으로 다시)
+- 작은 차이: 후기 평가 아이콘이 옛 화면은 초록·주황, 새 화면은 회색 선 아이콘 / 우선순위 메뉴 '꼭 살래' 앞 하트 없음(MenuItem 그대로)
