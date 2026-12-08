@@ -47,3 +47,12 @@
 - 매장 시트는 사진 위로 32 겹침(오토레이아웃 간격 -32). 길찾기 버튼은 아래 고정.
 - LocalCard는 제품 상세 15-2 현지어 카드에도 쓸 수 있는 모양(15-2는 아직 묶음 프레임 그대로).
 - 보드: /mnt/project-files/figma-comp/c9-map-before-after.jpg · c9-map-components.jpg
+
+## ⑤ 캐리어 탭 (12/8)
+
+- 화면 6장(모바일 페이지 y9634, x2000부터 482 간격, 이름표 64:3521): 24 목록 64:3163 · 25 스티커 보관함 64:3237 · 26 꾸미기 64:3271 · 26-1 스티커 팩 열림 64:3333 · 27 내부 64:3391 · 27-1 평가 카드 64:3431. 옛 화면(4:5329 · 4:5399 · 4:5358 · 5:9081 · 4:5425 · 4:5445)은 그대로 둠.
+- 콤포넌트 보드 5-7(63:3247): CenterHeader · CarrierCard · CountRow · StickerTrayButton · StickerPackCard · Barcode · LuggageTag · Sticker · TotalBar · RatingButton(평가 × 고름) · RatedProduct · QuestionLabel · TextLink.
+- SegTabs를 변형 세트로 바꿈(63:3253, 고름=1/2, 문구 속성 탭 1·탭 2). 27 내부는 고름=2.
+- 캐리어 3D·스티커 사진·상품 누끼는 이미지 채움 그대로(그림으로만 둠).
+- 보드: /mnt/project-files/figma-comp/c10-carrier-before-after.jpg · c10-carrier-components.jpg
+- 이로써 모바일 다섯 탭(시작·홈·발견·지도·캐리어) 컴포넌트판 완료. 담기 시트 06~09는 수빈이 「상자」로 직접.
