@@ -37,7 +37,7 @@
 ## ③ 발견 탭 (12/8)
 - 새 화면 4장(모바일 x2000~ y6142, 라벨 y6030 「발견 탭 · 컴포넌트판」): 17 매거진 홈(높이 1676) · 18 작성글 상세(1236) · 19 글쓰기(874) · 20 여행자 프로필(874). 사진은 옛 화면 이미지를 그대로 씀.
 - 컴포넌트 보드 「5-5 콤포넌트 · 발견 탭」(53:2384) 21개: AvatarS(20/32/40/80) · PillSmall(진함/연함/비활성 × 36/44) · TabHeader · CoverCard · FindCard(피드/프로필 × 저장 끔/켬) · AuthorBar · InfoRow · FormRow(비었음/채움) · CommentItem · CommentInput · ReactionCount · SavePill(끔/켬) · PhotoThumb · ProfileStat · TitleCount(18/14) · WriteHeader · MapPreview · TitleInput · WriteToolbar · DetailActionBar.
-- 발견 그리드는 옛 화면·앱 그대로 카드 174 + 칸 사이 14(짝수). 홈 그리드(칸 사이 12, 카드 175)와 다름 — 맞출지는 확인 필요.
+- 발견 그리드는 옛 화면·앱 그대로 카드 174 + 칸 사이 14(짝수). 홈 그리드(칸 사이 12, 카드 175)와 다름 → 12/8 수빈 결정: 짝수 규칙대로 174 + 14로 통일.
 - 보드: /mnt/project-files/figma-comp/c8-explore-before-after.jpg · c8-explore-components.jpg
 
 ## ④ 지도 탭 (12/8)
@@ -56,3 +56,9 @@
 - 캐리어 3D·스티커 사진·상품 누끼는 이미지 채움 그대로(그림으로만 둠).
 - 보드: /mnt/project-files/figma-comp/c10-carrier-before-after.jpg · c10-carrier-components.jpg
 - 이로써 모바일 다섯 탭(시작·홈·발견·지도·캐리어) 컴포넌트판 완료. 담기 시트 06~09는 수빈이 「상자」로 직접.
+
+## 2열 그리드 통일 (12/8, 수빈 결정)
+
+- 모든 2열 카드 줄을 카드 174 + 칸 사이 14로 맞춤: 05 홈 빈 화면 · 12 홈 그리드 · 13-1 · 13-2 · 02 여행 만들기 1/3.
+- 원본도 174로: ProductCard(사진 1:1 174×174) · EmptySlot(점선 칸 174×174) · DestinationCard(사진 4:5 174×218).
+- 보드: /mnt/project-files/figma-comp/c11-grid-174-14.jpg
