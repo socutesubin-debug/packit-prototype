@@ -39,3 +39,11 @@
 - 컴포넌트 보드 「5-5 콤포넌트 · 발견 탭」(53:2384) 21개: AvatarS(20/32/40/80) · PillSmall(진함/연함/비활성 × 36/44) · TabHeader · CoverCard · FindCard(피드/프로필 × 저장 끔/켬) · AuthorBar · InfoRow · FormRow(비었음/채움) · CommentItem · CommentInput · ReactionCount · SavePill(끔/켬) · PhotoThumb · ProfileStat · TitleCount(18/14) · WriteHeader · MapPreview · TitleInput · WriteToolbar · DetailActionBar.
 - 발견 그리드는 옛 화면·앱 그대로 카드 174 + 칸 사이 14(짝수). 홈 그리드(칸 사이 12, 카드 175)와 다름 — 맞출지는 확인 필요.
 - 보드: /mnt/project-files/figma-comp/c8-explore-before-after.jpg · c8-explore-components.jpg
+
+## ④ 지도 탭 (12/8)
+- 새 화면 4장(모바일 x2000~ y7989, 라벨 y7877 「지도 탭 · 컴포넌트판」): 21 지도 · 21-1 지도 · 검색 · 22 매장 상세(높이 1492) · 23 매장 상세 · 주소 크게 보기. 지도 바탕은 옛 화면 타일 15장을 묶은 MapBase 컴포넌트.
+- 컴포넌트 보드 「5-6 콤포넌트 · 지도 탭」(58:2698): MapChip(검색 / 글자 끔·켬, 아이콘 swap + 아이콘 보이기) · StorePin(고름 끔/켬, 하트 보이기·하트 수·매장 이름) · FindPin · MyLocation · Checkbox(체크 끔/켬) · StoreCard · MapSearchBar · RecentRow · StoreTitle · MiniPill · InfoLine · OpenLine · GroupTitle · CollapseRow · ChecklistRow(샀어요 끔/켬) · NearbyCard · LocalCard · MapBase.
+- 아이콘 세트에 없던 4개를 옛 화면에서 옮겨 컴포넌트로: Icon/copy · Icon/maximize-2 · Icon/route · Icon/mic.
+- 매장 시트는 사진 위로 32 겹침(오토레이아웃 간격 -32). 길찾기 버튼은 아래 고정.
+- LocalCard는 제품 상세 15-2 현지어 카드에도 쓸 수 있는 모양(15-2는 아직 묶음 프레임 그대로).
+- 보드: /mnt/project-files/figma-comp/c9-map-before-after.jpg · c9-map-components.jpg
