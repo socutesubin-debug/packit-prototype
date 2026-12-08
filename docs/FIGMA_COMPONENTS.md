@@ -25,3 +25,17 @@
 - 담기 시트 06~09: 12/6 수빈 결정 — 수빈이 「상자」 컴포넌트로 직접 짬(Claude는 건너뜀)
 - 12/5 AI 분석 · 스와이프 3장(x4200~ y2346, 앱 코드 Home2.tsx Analyze2·Swipe2 기준으로 다시): 10 찾는 중 · 10-1 다 찾음 · 11 스와이프. 컴포넌트 보드 「5-4 콤포넌트 · AI 분석 · 스와이프」(45:2251): CloseHeader · ScanRow(켬/끔/찾는 중) · SkeletonRow · SwipeCard · DecisionButton(안 살래/고민/꼭 살래) · DecisionTag. 샘플 상품은 피그마에 있는 4개만 씀(앱은 8개를 찾음)
 - 작은 차이: 후기 평가 아이콘이 옛 화면은 초록·주황, 새 화면은 회색 선 아이콘 / 우선순위 메뉴 '꼭 살래' 앞 하트 없음(MenuItem 그대로)
+
+## 컴포넌트 속성 규칙 (12/8 수빈 요청)
+- 문구 = Text 속성, 아이콘 = Instance swap(아이콘 38개를 추천 목록으로), 켜고 끄는 레이어 = Boolean, 상태·스타일 = Variant.
+- 안쪽에 넣은 부품(아바타·가격·버튼 등)은 「노출된 인스턴스」로 켜서 바깥에서 바로 문구를 바꿀 수 있게 함.
+- 12/8 결정: 버튼 '눌림' 상태는 Variant로 만들지 않음 — 수빈 「앱 그대로」(앱은 누를 때 0.99로 줄어들기만 함). 기본/비활성만.
+- 12/8 점검·보강(시작·홈·제품 상세): Avatar 이니셜 · MY 포인트 · SegTabs 탭 1·2 · SectionHead 제목 · NavItem 글자+아이콘 · TextField 안내 글·입력 값 · PlaceRow 장소+변경 보이기 · DateField 안내 글·기간+지우기 보이기 · PickerRow 안내 글·값+화살표 보이기 · CalendarDay 날짜 · DestinationCard 도시·동네 · Calendar 월 · AmountInput 금액·환산 · PriorityMark 브랜드 · IconButton·FAB·CloseHeader 아이콘 swap · DetailHeader 왼쪽/오른쪽 아이콘 swap + 오른쪽 아이콘 보이기 · PriorityPill 하트 보이기 · ReviewCard 평가 아이콘 swap.
+- 일부러 고정한 글자: 현지 가격 · 나만의 메모 · 환율 라벨 · 따옴표 · 'P' 등 디자인 글자, SocialButton·TripProgress·DecisionButton처럼 변형 이름이 곧 글자인 것.
+- 알아 둘 점: Variant 묶음에 Text 속성을 걸면 모든 변형이 같은 기본 문구를 보여 줌(예: PillSmall은 기본 '버튼', FormRow 채움도 '위치 추가'). 화면에서는 인스턴스마다 문구를 넣음.
+
+## ③ 발견 탭 (12/8)
+- 새 화면 4장(모바일 x2000~ y6142, 라벨 y6030 「발견 탭 · 컴포넌트판」): 17 매거진 홈(높이 1676) · 18 작성글 상세(1236) · 19 글쓰기(874) · 20 여행자 프로필(874). 사진은 옛 화면 이미지를 그대로 씀.
+- 컴포넌트 보드 「5-5 콤포넌트 · 발견 탭」(53:2384) 21개: AvatarS(20/32/40/80) · PillSmall(진함/연함/비활성 × 36/44) · TabHeader · CoverCard · FindCard(피드/프로필 × 저장 끔/켬) · AuthorBar · InfoRow · FormRow(비었음/채움) · CommentItem · CommentInput · ReactionCount · SavePill(끔/켬) · PhotoThumb · ProfileStat · TitleCount(18/14) · WriteHeader · MapPreview · TitleInput · WriteToolbar · DetailActionBar.
+- 발견 그리드는 옛 화면·앱 그대로 카드 174 + 칸 사이 14(짝수). 홈 그리드(칸 사이 12, 카드 175)와 다름 — 맞출지는 확인 필요.
+- 보드: /mnt/project-files/figma-comp/c8-explore-before-after.jpg · c8-explore-components.jpg
